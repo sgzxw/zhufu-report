@@ -26,6 +26,11 @@
   .note { background:#fff8e6; border:1px solid #f5d98b; border-radius:8px; padding:10px 14px; font-size:13px; margin:10px 0; }
   .strong-note { background:#fdf2f4; border:1px solid #e8a4b0; border-radius:8px; padding:10px 14px; font-size:13px; margin:10px 0; }
   .footer { text-align:center; color:var(--muted); font-size:12px; margin-top:24px; }
+  .proto-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:12px 0; }
+  .proto-grid figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .proto-grid img { width:100%; display:block; }
+  .proto-grid figcaption { font-size:12px; text-align:center; color:var(--ink); padding:6px 4px; background:#fafafa; border-top:1px solid var(--line); }
+  @media (max-width:720px){ .proto-grid { grid-template-columns:repeat(2,1fr); } }
 </style>
 </head>
 <body>
@@ -33,8 +38,6 @@
 
 <header class="hero">
   <h1>线下门店「团长-团员」拉新分佣功能 · 产品设计方案</h1>
-  <p><span class="badge">版本 V2.0 汇报版</span><span class="badge">2026-12-02</span><span class="badge">状态：待评审</span></p>
-  <p>珠海免税 · 线下门店拉新奖励活动 | 参考线上免税MALL分销界面风格，独立模块建设</p>
 </header>
 
 <section>
@@ -164,7 +167,14 @@
     <tr><td>管理后台</td><td>合伙人审核、团员关系与换绑记录、佣金规则配置、佣金流水、提现审核、数据看板</td></tr>
   </table>
   <h3>6.2 界面原型（参考线上分销界面）</h3>
-  <p>界面风格与信息架构参考线上免税MALL现有分销模块，包括：分销主页（可提现/今日收益/待结算/累计收益、推广服务、推广业绩）、我的客户（绑定列表）、客户订单（状态筛选与佣金展示）、收支记录、分销合伙人招募令海报（保存图片/发给好友）。线下版本在此基础上：<b>去掉「下级管理」</b>、文案由「客户」改为「团员」、入口独立并仅对线下合伙人可见、数据与线上完全隔离。</p>
+  <p>界面风格与信息架构参考线上免税MALL现有分销模块（以下为线上现役界面截图）。线下版本在此基础上：<b>去掉「下级管理」</b>（线下仅团长/团员两级）、文案由「客户」改为「团员」、入口独立并仅对线下合伙人可见、数据与线上完全隔离。</p>
+  <div class="proto-grid">
+    <figure><img src="images/01-fenxiao-home.jpg" alt="分销主页"><figcaption>① 分销主页 → 线下改「分佣主页」</figcaption></figure>
+    <figure><img src="images/02-my-members.jpg" alt="我的客户"><figcaption>② 我的客户 → 「我的团员」</figcaption></figure>
+    <figure><img src="images/03-member-orders.jpg" alt="客户订单"><figcaption>③ 客户订单 → 「团员订单」</figcaption></figure>
+    <figure><img src="images/04-income-records.jpg" alt="收支记录"><figcaption>④ 收支记录 → 「收支明细」</figcaption></figure>
+    <figure><img src="images/05-recruit-poster.jpg" alt="招募令海报"><figcaption>⑤ 招募令海报 → 「合伙人招募海报」</figcaption></figure>
+  </div>
 </section>
 
 <section>
