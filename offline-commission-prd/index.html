@@ -26,11 +26,21 @@
   .note { background:#fff8e6; border:1px solid #f5d98b; border-radius:8px; padding:10px 14px; font-size:13px; margin:10px 0; }
   .strong-note { background:#fdf2f4; border:1px solid #e8a4b0; border-radius:8px; padding:10px 14px; font-size:13px; margin:10px 0; }
   .footer { text-align:center; color:var(--muted); font-size:12px; margin-top:24px; }
-  .proto-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:12px 0; }
-  .proto-grid figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-  .proto-grid img { width:100%; display:block; }
-  .proto-grid figcaption { font-size:12px; text-align:center; color:var(--ink); padding:6px 4px; background:#fafafa; border-top:1px solid var(--line); }
-  @media (max-width:720px){ .proto-grid { grid-template-columns:repeat(2,1fr); } }
+  .proto-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin:12px 0 4px; }
+  .proto-grid figure { margin:0; }
+  .phone { border:1px solid #d1d5db; border-radius:16px; background:#f7f8fa; overflow:hidden; font-size:10.5px; line-height:1.45; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  .ph-nav { display:flex; align-items:center; justify-content:space-between; padding:7px 9px; background:#fff; border-bottom:1px solid #eee; }
+  .ph-nav .t { font-weight:600; font-size:11.5px; }
+  .ph-nav .l, .ph-nav .r { color:#666; font-size:11px; width:30px; }
+  .ph-nav .r { text-align:right; }
+  .ph-body { padding:7px; }
+  .card { background:#fff; border-radius:8px; padding:8px; margin-top:7px; }
+  .muted { color:#999; }
+  .ico { width:22px; height:22px; border-radius:6px; color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px; margin:0 auto 3px; }
+  .pill-btn { border:1px solid #c8102e; color:#c8102e; border-radius:12px; padding:1px 8px; font-size:10px; }
+  .solid-btn { background:#c8102e; color:#fff; border-radius:12px; padding:2px 10px; font-size:10px; }
+  .figcap { font-size:12px; text-align:center; color:var(--ink); padding:7px 4px 0; }
+  @media (max-width:760px){ .proto-grid { grid-template-columns:repeat(2,1fr); } }
 </style>
 </head>
 <body>
@@ -166,14 +176,171 @@
     <tr><td>招募物料</td><td>招募海报、专属拉新码、任意页面带团长参数分享</td></tr>
     <tr><td>管理后台</td><td>合伙人审核、团员关系与换绑记录、佣金规则配置、佣金流水、提现审核、数据看板</td></tr>
   </table>
-  <h3>6.2 界面原型（参考线上分销界面）</h3>
-  <p>界面风格与信息架构参考线上免税MALL现有分销模块（以下为线上现役界面截图）。线下版本在此基础上：<b>去掉「下级管理」</b>（线下仅团长/团员两级）、文案由「客户」改为「团员」、入口独立并仅对线下合伙人可见、数据与线上完全隔离。</p>
+  <h3>6.2 界面原型（线下分佣版，风格与线上分销界面一致）</h3>
+  <p>以下原型按线上免税MALL分销界面的风格与版式新设计（示例数据仅作展示）。与线上版的差异：<b>去掉「下级管理」</b>（线下仅团长/团员两级）、文案由「客户」改为「团员」、入口独立并仅对线下合伙人可见、数据与线上完全隔离。</p>
   <div class="proto-grid">
-    <figure><img src="images/01-fenxiao-home.jpg" alt="分销主页"><figcaption>① 分销主页 → 线下改「分佣主页」</figcaption></figure>
-    <figure><img src="images/02-my-members.jpg" alt="我的客户"><figcaption>② 我的客户 → 「我的团员」</figcaption></figure>
-    <figure><img src="images/03-member-orders.jpg" alt="客户订单"><figcaption>③ 客户订单 → 「团员订单」</figcaption></figure>
-    <figure><img src="images/04-income-records.jpg" alt="收支记录"><figcaption>④ 收支记录 → 「收支明细」</figcaption></figure>
-    <figure><img src="images/05-recruit-poster.jpg" alt="招募令海报"><figcaption>⑤ 招募令海报 → 「合伙人招募海报」</figcaption></figure>
+
+    <figure>
+      <div class="phone">
+        <div class="ph-nav"><span class="l">‹</span><span class="t">分佣主页</span><span class="r">• ◠</span></div>
+        <div class="ph-body" style="padding:0 0 7px;">
+          <div style="background:linear-gradient(180deg,#fdeaea,#f7f8fa); padding:10px 9px 4px; display:flex; justify-content:space-between; align-items:flex-start;">
+            <div><div style="font-weight:600; font-size:12px;">王团长</div><span style="color:#c8102e; border:1px solid #c8102e; border-radius:3px; font-size:9px; padding:0 4px;">团长</span></div>
+            <div style="text-align:center; color:#333;"><div style="width:18px; height:14px; border:1.5px solid #333; border-radius:3px; margin:0 auto 2px; display:grid; grid-template-columns:1fr 1fr; gap:1px; padding:1px;"><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;"></span></div>招募分享码</div>
+          </div>
+          <div class="card">
+            <div class="muted">可提现(元)</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <b style="font-size:19px;">128.00</b>
+              <span class="solid-btn">去提现</span>
+            </div>
+            <div style="display:flex; text-align:center; margin-top:8px;">
+              <div style="flex:1;"><div class="muted">今日收益</div><b>12.80</b></div>
+              <div style="flex:1; border-left:1px solid #f0f0f0;"><div class="muted">待结算金额</div><b>36.00</b></div>
+              <div style="flex:1;"><div class="muted">累计收益</div><b>128.00</b><div style="color:#bbb; font-size:8.5px;">已提现金额 0.00</div></div>
+            </div>
+            <div style="text-align:center;" class="muted">展开更多</div>
+          </div>
+          <div class="card">
+            <b>推广服务</b>
+            <div style="display:flex; text-align:center; margin-top:7px;">
+              <div style="flex:1;"><div class="ico" style="background:#c8102e;">享</div>分享小程序</div>
+              <div style="flex:1;"><div class="ico" style="background:#e07b39;">码</div>我的拉新码</div>
+              <div style="flex:1;"><div class="ico" style="background:#3a7bd5;">海</div>推广海报</div>
+            </div>
+          </div>
+          <div class="card">
+            <b>推广业绩</b>
+            <div style="display:flex; text-align:center; margin-top:7px;">
+              <div style="flex:1;"><div class="ico" style="background:#c8102e;">团</div>我的团员</div>
+              <div style="flex:1;"><div class="ico" style="background:#c8102e;">单</div>团员订单</div>
+              <div style="flex:1;"><div class="ico" style="background:#c8102e;">收</div>收支明细</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="figcap">① 分佣主页（线下版，无「下级管理」）</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="ph-nav"><span class="l">‹</span><span class="t">我的团员</span><span class="r">• ◠</span></div>
+        <div class="ph-body">
+          <div style="background:#fff; border:1px solid #eee; border-radius:16px; padding:4px 9px;" class="muted">客户备注/昵称/手机号</div>
+          <div style="display:flex; text-align:center; background:#fff; margin-top:7px; padding:6px 0; border-radius:8px;">
+            <div style="flex:1; color:#c8102e; font-weight:600;">已绑定(51)</div>
+            <div style="flex:1;" class="muted">已失效(9)</div>
+          </div>
+          <div style="display:flex; text-align:center; margin:7px 0 2px; padding:0 2px;">
+            <div style="flex:1; color:#c8102e;">绑定时间 ▾</div><div style="flex:1;">有效期</div><div style="flex:1;">订单金额</div><div style="flex:1;">佣金</div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:5px;"><span style="width:16px;height:16px;border-radius:50%;background:#eee;display:inline-block;"></span><b>173****8877</b> <span class="muted">✎</span></div>
+              <span style="color:#c8102e;">已绑定</span>
+            </div>
+            <div style="display:flex; margin-top:6px;"><div style="flex:1;"><b>86.00</b> (4笔)<div class="muted">订单金额（元）</div></div><div style="flex:1;"><b>25.60</b><div class="muted">佣金（元）</div></div></div>
+            <div class="muted" style="margin-top:5px;">有效期：2026.12.31（剩余29天）<br>保护期：2026.12.03</div>
+            <div style="text-align:right; margin-top:5px;"><span class="pill-btn">推荐商品</span></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:5px;"><span style="width:16px;height:16px;border-radius:50%;background:#eee;display:inline-block;"></span><b>151****2653</b> <span class="muted">✎</span></div>
+              <span style="color:#c8102e;">已绑定</span>
+            </div>
+            <div style="display:flex; margin-top:6px;"><div style="flex:1;"><b>0.00</b> (0笔)<div class="muted">订单金额（元）</div></div><div style="flex:1;"><b>0.00</b><div class="muted">佣金（元）</div></div></div>
+            <div class="muted" style="margin-top:5px;">有效期：2026.12.28（剩余26天）<br>保护期：2026.11.30</div>
+            <div style="text-align:right; margin-top:5px;"><span class="pill-btn">推荐商品</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="figcap">② 我的团员（原「我的客户」）</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="ph-nav"><span class="l">‹</span><span class="t">团员订单</span><span class="r">• ◠</span></div>
+        <div class="ph-body">
+          <div style="background:#fff; border:1px solid #eee; border-radius:16px; padding:4px 9px;" class="muted">订单号，会员手机号，会员昵称，备注</div>
+          <div style="display:flex; text-align:center; background:#fff; margin-top:7px; padding:6px 0; border-radius:8px; font-size:10px;">
+            <div style="flex:1;" class="muted">待支付</div><div style="flex:1;" class="muted">待结算</div><div style="flex:1;">已结算</div><div style="flex:1;" class="muted">已取消</div><div style="flex:1; color:#c8102e; font-weight:600;">全部</div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between;"><span><b>买家：</b>151****8404</span><span style="color:#c8102e;">已结算</span></div>
+            <div style="display:flex; gap:6px; margin-top:7px;">
+              <div style="width:40px; height:40px; background:linear-gradient(135deg,#e8e0d5,#cfc0a8); border-radius:5px; flex-shrink:0;"></div>
+              <div style="flex:1;"><div>完美日记云纱柔焦控油散粉 01透明色 7g</div><div class="muted">颜色:01透明色</div></div>
+              <div style="text-align:right;"><b>¥86.00</b><div class="muted">共1件</div></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:6px; border-top:1px dashed #eee;">
+              <span class="muted">2026-09-17 20:09:19</span><span>佣金：<b style="color:#c8102e;">¥8.60</b></span>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between;"><span><b>买家：</b>183****5566</span><span class="muted">待结算</span></div>
+            <div style="display:flex; gap:6px; margin-top:7px;">
+              <div style="width:40px; height:40px; background:linear-gradient(135deg,#dce8f5,#b8cce0); border-radius:5px; flex-shrink:0;"></div>
+              <div style="flex:1;"><div>某品牌口红 小样装 1.5g</div><div class="muted">色号:02</div></div>
+              <div style="text-align:right;"><b>¥58.00</b><div class="muted">共1件</div></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:6px; border-top:1px dashed #eee;">
+              <span class="muted">2026-09-18 11:26:03</span><span>佣金：<b style="color:#c8102e;">¥5.80</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="figcap">③ 团员订单（原「客户订单」）</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="ph-nav"><span class="l">‹</span><span class="t">收支明细</span><span class="r">• ◠</span></div>
+        <div class="ph-body">
+          <div class="card">
+            <div>2026年11月订单佣金</div>
+            <div style="display:flex; justify-content:space-between; margin-top:3px;"><span class="muted">2026-11-15 00:03:41</span><b style="color:#c8102e;">+12.80</b></div>
+          </div>
+          <div class="card">
+            <div>2026年10月订单佣金</div>
+            <div style="display:flex; justify-content:space-between; margin-top:3px;"><span class="muted">2026-10-21 18:44:09</span><b style="color:#c8102e;">+25.60</b></div>
+          </div>
+          <div class="card">
+            <div>2026年10月提现</div>
+            <div style="display:flex; justify-content:space-between; margin-top:3px;"><span class="muted">2026-10-25 10:12:37</span><b>-38.40</b></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="figcap">④ 收支明细（原「收支记录」）</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="ph-nav"><span class="l">‹</span><span class="t">招募海报</span><span class="r">• ◠</span></div>
+        <div class="ph-body">
+          <div style="background:linear-gradient(160deg,#fdf3d8,#f7e3b6); border-radius:10px; padding:10px 8px; text-align:center;">
+            <div style="color:#c8102e; font-weight:700; font-size:11px;">珠海免税 <span style="font-weight:400; font-size:8px;">ZHUHAI DUTY FREE</span></div>
+            <div style="display:inline-block; border:1px solid #c8102e; color:#c8102e; border-radius:9px; font-size:7.5px; padding:0 5px; margin-top:3px;">国企产线·100%正品保障</div>
+            <div style="color:#9e0c23; font-weight:700; font-size:15px; margin-top:8px;">合伙人！招募令</div>
+            <div class="muted" style="letter-spacing:2px;">- 诚邀您加盟 -</div>
+            <div style="display:flex; gap:4px; justify-content:center; margin-top:8px;">
+              <div style="width:34px; height:44px; background:linear-gradient(150deg,#f3e2b8,#d9b978); border-radius:5px;"></div>
+              <div style="width:34px; height:50px; background:linear-gradient(150deg,#f7ecd0,#e0c384); border-radius:5px;"></div>
+              <div style="width:34px; height:44px; background:linear-gradient(150deg,#f3e2b8,#d9b978); border-radius:5px;"></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; margin-top:9px; text-align:left;">
+              <div style="width:34px; height:34px; background:#fff; border-radius:4px; padding:2px; flex-shrink:0; display:grid; grid-template-columns:repeat(4,1fr); gap:0.5px;"><span style="background:#333;border-radius:50%;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;border-radius:50%;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;border-radius:50%;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;"></span><span style="background:#333;border-radius:50%;"></span></div>
+              <div class="muted" style="font-size:8.5px;">邀请您推广赚佣金，成为珠海免税线下分佣合伙人</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:9px;">
+            <div style="flex:1; text-align:center; border:1px solid #c8102e; color:#c8102e; border-radius:16px; padding:4px 0;">保存图片</div>
+            <div style="flex:1; text-align:center; background:#c8102e; color:#fff; border-radius:16px; padding:4px 0;">发给好友</div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="figcap">⑤ 合伙人招募海报（原「招募令」）</figcaption>
+    </figure>
+
   </div>
 </section>
 
