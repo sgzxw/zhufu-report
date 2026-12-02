@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>残损品管理系统 - 原型</title>
+<style>
+/* ========== 全局重置 ========== */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f0f2f5;color:#333;}
+
+/* ========== 模式切换按钮 ========== */
+.mode-switch{position:fixed;top:20px;left:20px;z-index:9999;display:flex;gap:8px;}
+.mode-btn{padding:8px 20px;border:2px solid #1677ff;background:#fff;color:#1677ff;border-radius:20px;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s;}
+.mode-btn.active{background:#1677ff;color:#fff;}
+
+/* ========== 手机外壳 ========== */
+.phone-wrapper{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:60px 20px 40px;}
+.phone-frame{width:390px;height:844px;background:#000;border-radius:44px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:sticky;top:40px;}
+.phone-screen{width:100%;height:100%;background:#f5f5f5;border-radius:34px;overflow:hidden;position:relative;}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:28px;background:#000;border-radius:0 0 18px 18px;z-index:1000;}
+
+/* ========== 页面容器 ========== */
+.page{display:none;width:100%;height:100%;position:relative;overflow:hidden;}
+.page.active{display:flex;flex-direction:column;}
+.page::-webkit-scrollbar{display:none;}
+
+/* 页面滚动内容区 */
+.page-scroll{flex:1;overflow-y:auto;min-height:0;}
+
+/* ========== 状态栏 ========== */
+.status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:14px;font-weight:600;background:#fff;flex-shrink:0;z-index:100;}
+.status-bar .time{font-size:15px;}
+.status-bar .icons{display:flex;gap:6px;align-items:center;}
+.status-bar .icons span{font-size:12px;}
+
+/* ========== 导航头部 ========== */
+.nav-header{background:#1677ff;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:99;}
+.nav-header h1{font-size:18px;font-weight:600;}
+.nav-header .nav-left,.nav-header .nav-right{min-width:40px;display:flex;align-items:center;cursor:pointer;font-size:14px;}
+.nav-header .nav-right.user-info{min-width:auto;flex-direction:column;align-items:flex-end;justify-content:center;line-height:1.2;cursor:default;}
+.nav-header .user-mini{display:flex;flex-direction:column;align-items:flex-end;}
+.nav-header .user-mini .um-dept{font-size:11px;opacity:.9;}
+.nav-header .user-mini .um-name{font-size:12px;font-weight:600;}
+.nav-header .logout-link{font-size:11px;color:rgba(255,255,255,.85);cursor:pointer;margin-top:2px;padding:1px 6px;border:1px solid rgba(255,255,255,.5);border-radius:8px;}
+.nav-header .logout-link:active{background:rgba(255,255,255,.2);}
+
+/* ========== 底部TabBar ========== */
+.tab-bar{flex-shrink:0;height:60px;background:#fff;border-top:1px solid #e8e8e8;display:flex;justify-content:space-around;align-items:flex-start;padding-top:6px;z-index:100;box-shadow:0 -2px 8px rgba(0,0,0,.03);}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;flex:1;min-width:0;}
+.tab-item .icon{font-size:20px;color:#999;line-height:1;}
+.tab-item .label{font-size:10px;color:#999;white-space:nowrap;}
+.tab-item.active .icon,.tab-item.active .label{color:#1677ff;font-weight:600;}
+
+/* ========== 待复核页 ========== */
+.review-content{padding:12px 16px 16px;}
+.review-tip{background:#fff7e6;border:1px solid #ffd591;color:#fa8c16;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:12px;}
+.review-item{background:#fff;margin:8px 0;border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.04);display:flex;gap:12px;align-items:flex-start;}
+.review-checkbox{width:22px;height:22px;border:2px solid #d9d9d9;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:2px;transition:all .15s;}
+.review-checkbox.checked{background:#1677ff;border-color:#1677ff;color:#fff;font-size:13px;}
+.review-item-body{flex:1;}
+.review-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.review-item-header .ri-name{font-size:15px;font-weight:600;}
+.review-item-header .ri-stage{font-size:11px;padding:2px 8px;background:#e6f4ff;color:#1677ff;border-radius:10px;}
+.review-item-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#999;margin-bottom:6px;}
+.review-item-footer{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#999;}
+.review-item-footer .ri-dtype{padding:2px 8px;background:#f5f5f5;border-radius:10px;color:#666;font-size:11px;}
+.review-item-footer .ri-edit{color:#1677ff;cursor:pointer;}
+.review-actions{flex-shrink:0;background:#fff;padding:10px 16px;border-top:1px solid #f0f0f0;display:flex;gap:12px;z-index:99;box-shadow:0 -2px 8px rgba(0,0,0,.05);}
+.review-actions button{flex:1;height:44px;border-radius:22px;font-size:15px;font-weight:600;cursor:pointer;border:none;}
+.ra-confirm{background:#1677ff;color:#fff;}
+.ra-return{background:#fff;color:#fa8c16;border:1px solid #ffd591!important;}
+.review-actions button:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ========== 登录页 ========== */
+.login-page{background:linear-gradient(180deg,#1677ff 0%,#4096ff 40%,#f5f5f5 100%);flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding-top:80px;}
+.login-logo{width:70px;height:70px;background:rgba(255,255,255,.2);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:12px;}
+.login-title{color:#fff;font-size:22px;font-weight:700;margin-bottom:4px;}
+.login-subtitle{color:rgba(255,255,255,.8);font-size:13px;margin-bottom:40px;}
+.login-card{width:330px;background:#fff;border-radius:16px;padding:24px 20px;box-shadow:0 8px 32px rgba(0,0,0,.1);}
+.login-field{margin-bottom:16px;}
+.login-field label{display:block;font-size:13px;color:#666;margin-bottom:6px;}
+.login-field input{width:100%;height:44px;border:1px solid #d9d9d9;border-radius:8px;padding:0 12px;font-size:15px;outline:none;transition:border-color .2s;}
+.login-field input:focus{border-color:#1677ff;}
+.login-btn{width:100%;height:46px;background:#1677ff;color:#fff;border:none;border-radius:23px;font-size:17px;font-weight:600;cursor:pointer;margin-top:8px;}
+.login-btn:active{background:#0958d9;}
+.login-dept-info{margin-top:16px;text-align:center;font-size:12px;color:#999;}
+
+/* ========== 首页 ========== */
+.home-content{padding:12px 16px 16px;}
+.welcome-card{background:linear-gradient(135deg,#1677ff,#4096ff);border-radius:16px;padding:20px;color:#fff;margin-bottom:16px;}
+.welcome-card .dept{font-size:13px;opacity:.85;margin-bottom:4px;}
+.welcome-card .name{font-size:20px;font-weight:700;}
+.welcome-card .role-tag{display:inline-block;margin-top:8px;padding:2px 10px;background:rgba(255,255,255,.2);border-radius:10px;font-size:12px;}
+
+.stat-row{display:flex;gap:12px;margin-bottom:16px;}
+.stat-card{flex:1;background:#fff;border-radius:12px;padding:16px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.stat-card .num{font-size:28px;font-weight:700;color:#1677ff;}
+.stat-card .label{font-size:12px;color:#999;margin-top:4px;}
+.stat-card.danger .num{color:#ff4d4f;}
+.stat-card.success .num{color:#52c41a;}
+
+/* 柱形图 */
+.chart-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.chart-card .chart-title{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.chart-card .chart-title .more{font-size:12px;color:#1677ff;font-weight:400;}
+.bar-chart{display:flex;justify-content:space-around;align-items:flex-end;height:180px;padding:0 8px;border-bottom:1px solid #f0f0f0;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:6px;width:14%;}
+.bar-col .bar{width:60%;border-radius:6px 6px 0 0;transition:height .5s;min-height:4px;position:relative;}
+.bar-col .bar-val{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:#333;white-space:nowrap;}
+.bar-col .bar-label{font-size:11px;color:#666;margin-top:6px;}
+
+/* 货主统计 */
+.owner-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.owner-card .card-title{font-size:15px;font-weight:600;margin-bottom:12px;}
+.owner-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f5f5f5;}
+.owner-row:last-child{border-bottom:none;}
+.owner-row .owner-name{font-size:13px;color:#333;}
+.owner-row .owner-stats{display:flex;gap:8px;}
+.owner-row .tag{padding:2px 8px;border-radius:10px;font-size:11px;}
+.tag-pending{background:#fff7e6;color:#fa8c16;}
+.tag-done{background:#f6ffed;color:#52c41a;}
+.tag-scrap{background:#fff1f0;color:#ff4d4f;}
+.tag-repair{background:#e6f4ff;color:#1677ff;}
+.tag-resale{background:#f0f9eb;color:#67c23a;}
+.tag-total{background:#f0f0f0;color:#666;}
+
+/* 处理类型统计 */
+.process-stats{display:flex;gap:10px;margin-bottom:16px;}
+.process-stat{flex:1;background:#fff;border-radius:12px;padding:14px 10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.process-stat .ps-num{font-size:22px;font-weight:700;}
+.process-stat .ps-label{font-size:11px;color:#999;margin-top:2px;}
+
+/* ========== 录入页 ========== */
+.input-content{padding:12px 16px 16px;}
+.scan-section{background:#fff;border-radius:12px;padding:20px;text-align:center;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.scan-btn{width:120px;height:120px;border-radius:60px;background:linear-gradient(135deg,#1677ff,#4096ff);color:#fff;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:14px;margin:0 auto 12px;box-shadow:0 4px 16px rgba(22,119,255,.3);}
+.scan-btn .scan-icon{font-size:40px;}
+.manual-input{display:flex;gap:8px;align-items:center;}
+.manual-input input{flex:1;height:40px;border:1px solid #d9d9d9;border-radius:8px;padding:0 12px;font-size:14px;outline:none;}
+.manual-input button{height:40px;padding:0 16px;background:#1677ff;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;}
+
+/* 商品信息卡片 */
+.product-info-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:none;}
+.product-info-card.show{display:block;}
+.product-info-card .pi-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #f0f0f0;}
+.product-info-card .pi-header .pi-cat{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600;}
+.pi-cat-yan{background:#fff7e6;color:#fa8c16;}
+.pi-cat-jiu{background:#fff1f0;color:#cf1322;}
+.pi-cat-xianghua{background:#f9f0ff;color:#722ed1;}
+.pi-cat-shipin{background:#f6ffed;color:#389e0d;}
+.pi-cat-shuma{background:#e6f4ff;color:#0958d9;}
+.product-info-card .pi-header .pi-code{font-size:12px;color:#999;}
+.pi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;}
+.pi-item{display:flex;flex-direction:column;}
+.pi-item .pi-label{font-size:11px;color:#999;margin-bottom:2px;}
+.pi-item .pi-value{font-size:14px;color:#333;font-weight:500;}
+.pi-item.full{grid-column:1/-1;}
+.qty-stepper{display:flex;align-items:center;gap:0;border:1px solid #d9d9d9;border-radius:8px;overflow:hidden;width:140px;}
+.qty-btn{width:40px;height:32px;border:none;background:#f5f5f5;font-size:18px;cursor:pointer;color:#333;line-height:32px;text-align:center;}
+.qty-btn:active{background:#e6e6e6;}
+.qty-num{flex:1;text-align:center;font-size:15px;font-weight:600;color:#333;line-height:32px;border-left:1px solid #d9d9d9;border-right:1px solid #d9d9d9;}
+
+/* 残损信息录入 */
+.damage-form-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:none;}
+.damage-form-card.show{display:block;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;color:#333;font-weight:600;margin-bottom:8px;}
+.form-group label .required{color:#ff4d4f;}
+.damage-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.damage-type-item{padding:8px 4px;text-align:center;border:1px solid #d9d9d9;border-radius:8px;font-size:12px;cursor:pointer;transition:all .15s;}
+.damage-type-item.selected{border-color:#1677ff;background:#e6f4ff;color:#1677ff;font-weight:600;}
+.form-group textarea{width:100%;height:80px;border:1px solid #d9d9d9;border-radius:8px;padding:10px;font-size:14px;outline:none;resize:none;transition:border-color .2s;}
+.form-group textarea:focus{border-color:#1677ff;}
+.char-count{text-align:right;font-size:11px;color:#999;margin-top:4px;}
+.photo-upload{display:flex;gap:10px;}
+.photo-box{width:90px;height:90px;border:2px dashed #d9d9d9;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#999;font-size:12px;gap:4px;position:relative;overflow:hidden;}
+.photo-box.filled{border-style:solid;border-color:#52c41a;}
+.photo-box .photo-img{width:100%;height:100%;object-fit:cover;border-radius:6px;}
+.photo-box .photo-num{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.5);color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;}
+.submit-btn{width:100%;height:46px;background:#1677ff;color:#fff;border:none;border-radius:23px;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px;}
+.submit-btn:active{background:#0958d9;}
+.submit-btn:disabled{background:#d9d9d9;cursor:not-allowed;}
+
+/* 录入人和时间自动显示 */
+.auto-info{background:#f0f5ff;border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;font-size:12px;color:#1677ff;display:none;}
+.auto-info.show{display:flex;}
+
+/* ========== 残损库列表 ========== */
+.list-content{padding:0 0 16px;}
+/* 搜索栏 */
+.search-bar{padding:10px 16px;background:#fff;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:90;}
+.search-bar input{flex:1;height:36px;border:1px solid #d9d9d9;border-radius:18px;padding:0 16px 0 36px;font-size:13px;outline:none;background:#f5f5f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 12px center;}
+.filter-btn{width:36px;height:36px;border:1px solid #d9d9d9;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:#666;}
+
+/* 筛选面板 */
+.filter-panel{background:#fff;border-bottom:1px solid #f0f0f0;padding:12px 16px;display:none;}
+.filter-panel.show{display:block;}
+.filter-row{margin-bottom:12px;}
+.filter-row:last-child{margin-bottom:0;}
+.filter-row .fr-label{font-size:12px;color:#999;margin-bottom:6px;}
+.filter-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.filter-chip{padding:4px 12px;border:1px solid #d9d9d9;border-radius:14px;font-size:12px;color:#666;cursor:pointer;}
+.filter-chip.selected{background:#1677ff;color:#fff;border-color:#1677ff;}
+.filter-actions{display:flex;gap:8px;margin-top:12px;}
+.filter-actions button{flex:1;height:36px;border-radius:18px;font-size:14px;cursor:pointer;border:none;}
+.filter-actions .reset{background:#f5f5f5;color:#666;}
+.filter-actions .confirm{background:#1677ff;color:#fff;}
+
+/* 列表项 */
+.list-item{background:#fff;margin:8px 12px;border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.04);cursor:pointer;transition:box-shadow .15s;}
+.list-item:active{box-shadow:0 2px 12px rgba(0,0,0,.1);}
+.list-item-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.list-item-header .li-code{font-size:12px;color:#999;}
+.list-item-header .li-status{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;}
+.li-status-pending{background:#fff7e6;color:#fa8c16;}
+.li-status-scrap{background:#fff1f0;color:#ff4d4f;}
+.li-status-repair{background:#e6f4ff;color:#1677ff;}
+.li-status-resale{background:#f0f9eb;color:#67c23a;}
+.list-item-body{display:flex;gap:10px;}
+.list-item-body .li-cat-tag{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.li-body-info{flex:1;}
+.li-body-info .li-name{font-size:15px;font-weight:600;margin-bottom:4px;}
+.li-body-info .li-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#999;}
+.li-body-info .li-meta span{display:flex;align-items:center;gap:2px;}
+.list-item-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #f5f5f5;}
+.list-item-footer .li-value{font-size:13px;font-weight:600;color:#cf1322;}
+.list-item-footer .li-person{font-size:12px;color:#666;}
+.list-item-footer .li-time{font-size:11px;color:#ccc;}
+.list-item-footer .li-dtype{font-size:11px;padding:2px 8px;background:#f5f5f5;border-radius:10px;color:#666;}
+
+/* ========== 详情页 ========== */
+.detail-content{padding:12px 16px 16px;}
+.detail-section{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.detail-section .ds-title{font-size:15px;font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;}
+.detail-section .ds-title .ds-status{font-size:12px;padding:2px 10px;border-radius:10px;}
+.ds-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;}
+.ds-row .ds-label{color:#999;}
+.ds-row .ds-value{color:#333;font-weight:500;text-align:right;}
+.ds-photos{display:flex;gap:8px;margin-top:8px;}
+.ds-photos img{width:80px;height:80px;border-radius:8px;object-fit:cover;border:1px solid #f0f0f0;}
+.process-actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;}
+.process-actions button{flex:1;min-width:100px;height:44px;border-radius:22px;font-size:14px;font-weight:600;cursor:pointer;border:none;}
+.btn-scrap{background:#fff1f0;color:#ff4d4f;border:1px solid #ffccc7!important;}
+.btn-repair{background:#e6f4ff;color:#1677ff;border:1px solid #91caff!important;}
+.btn-resale{background:#f0f9eb;color:#67c23a;border:1px solid #b3e19d!important;}
+.processed-info{background:#f6ffed;border-radius:8px;padding:12px;margin-top:12px;}
+.processed-info .pi-row{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;}
+.processed-info .pi-row .pi-label{color:#999;}
+.processed-info .pi-row .pi-value{color:#52c41a;font-weight:600;}
+.resale-order{background:#f7fbf5;border:1px solid #e8f5e0;border-radius:8px;padding:10px 12px;margin-top:10px;}
+.resale-order .ro-title{font-size:12px;color:#67c23a;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:4px;}
+.resale-order .ro-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;}
+.resale-order .ro-row .ro-label{color:#999;}
+.resale-order .ro-row .ro-value{color:#333;font-weight:600;}
+
+/* ========== 弹窗 ========== */
+.modal-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:2000;display:none;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{width:300px;background:#fff;border-radius:16px;overflow:hidden;}
+.modal-box .mb-header{text-align:center;padding:20px 16px 8px;font-size:16px;font-weight:600;}
+.modal-box .mb-body{text-align:center;padding:8px 16px 20px;font-size:14px;color:#666;}
+.modal-box .mb-footer{display:flex;border-top:1px solid #f0f0f0;}
+.modal-box .mb-footer button{flex:1;height:46px;border:none;font-size:15px;cursor:pointer;background:#fff;}
+.modal-box .mb-footer .cancel{color:#999;border-right:1px solid #f0f0f0;}
+.modal-box .mb-footer .confirm{color:#1677ff;font-weight:600;}
+
+/* ========== Toast ========== */
+.toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:3000;display:none;}
+.toast.show{display:block;}
+
+/* ========== 后台管理 ========== */
+.backend-wrapper{padding:20px;max-width:1200px;margin:0 auto;}
+.backend-header{background:#fff;border-radius:12px;padding:20px 24px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;}
+.backend-header h2{font-size:20px;font-weight:700;color:#1677ff;}
+.backend-header .bh-right{display:flex;align-items:center;gap:28px;}
+.backend-header .bh-user{display:flex;flex-direction:column;align-items:flex-end;line-height:1.4;padding-right:24px;border-right:1px solid #f0f0f0;}
+.backend-header .bh-user .bh-user-dept{font-size:13px;color:#666;}
+.backend-header .bh-user .bh-user-name{font-size:16px;font-weight:700;color:#333;}
+.backend-header .bh-user .bh-logout{font-size:12px;color:#1677ff;cursor:pointer;margin-top:2px;}
+.backend-header .bh-user .bh-logout:hover{text-decoration:underline;}
+.backend-header .bh-stats{display:flex;gap:24px;}
+.backend-header .bh-stat{text-align:right;}
+.backend-header .bh-stat .num{font-size:24px;font-weight:700;color:#1677ff;}
+.backend-header .bh-stat .label{font-size:12px;color:#999;}
+
+/* 后台子导航 */
+.backend-tabs{display:flex;gap:8px;margin-bottom:16px;}
+.backend-tabs .btab{padding:10px 24px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:#666;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.backend-tabs .btab.active{background:#1677ff;color:#fff;}
+
+/* 残评管理 */
+.eval-toolbar{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.eval-toolbar .eval-tip{font-size:13px;color:#666;flex:1;min-width:200px;}
+.eval-toolbar .eval-tip b{color:#1677ff;}
+.eval-btn{padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
+.eval-btn.primary{background:#1677ff;color:#fff;}
+.eval-btn.success{background:#52c41a;color:#fff;}
+.eval-btn.warning{background:#fa8c16;color:#fff;}
+.eval-btn:disabled{opacity:.5;cursor:not-allowed;}
+.eval-tabs{display:flex;gap:6px;margin-bottom:12px;}
+.eval-tabs .etab{padding:8px 18px;border:1px solid #e8e8e8;border-radius:20px;font-size:13px;cursor:pointer;background:#fff;color:#666;}
+.eval-tabs .etab.active{background:#1677ff;color:#fff;border-color:#1677ff;font-weight:600;}
+.eval-tabs .etab .count{display:inline-block;margin-left:4px;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;background:#f0f0f0;font-size:11px;color:#666;}
+.eval-tabs .etab.active .count{background:rgba(255,255,255,.3);color:#fff;}
+.eval-checkbox{width:16px;height:16px;border:2px solid #d9d9d9;border-radius:4px;display:inline-block;cursor:pointer;vertical-align:middle;}
+.eval-checkbox.checked{background:#1677ff;border-color:#1677ff;color:#fff;font-size:11px;text-align:center;line-height:14px;}
+.eval-dept-tag{display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;margin-right:4px;}
+.eval-dept-tag.done{background:#f6ffed;color:#52c41a;}
+.eval-dept-tag.wait{background:#fff7e6;color:#fa8c16;}
+.eval-progress{font-size:12px;color:#666;white-space:nowrap;}
+
+/* 部门确认弹窗 */
+.dept-modal{width:420px;}
+.dept-modal .dm-body{padding:16px 24px;}
+.dept-modal .dm-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f5f5f5;}
+.dept-modal .dm-item:last-child{border-bottom:none;}
+.dept-modal .dm-item .dm-name{font-size:14px;font-weight:500;}
+.dept-modal .dm-item .dm-status{font-size:12px;}
+.dept-modal .dm-item .dm-btn{padding:6px 16px;border:none;border-radius:16px;font-size:13px;cursor:pointer;background:#1677ff;color:#fff;}
+.dept-modal .dm-item .dm-btn.done{background:#f6ffed;color:#52c41a;cursor:default;}
+.dept-modal .dm-item .dm-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+
+.backend-filter{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+.backend-filter .bf-item{display:flex;align-items:center;gap:6px;}
+.backend-filter .bf-item label{font-size:13px;color:#666;white-space:nowrap;}
+.backend-filter .bf-item select,.backend-filter .bf-item input{height:32px;border:1px solid #d9d9d9;border-radius:6px;padding:0 8px;font-size:13px;outline:none;}
+.backend-filter .bf-actions{margin-left:auto;display:flex;gap:8px;}
+.backend-filter .bf-actions button{height:32px;padding:0 16px;border:none;border-radius:6px;font-size:13px;cursor:pointer;}
+.backend-filter .bf-actions .bf-search{background:#1677ff;color:#fff;}
+.backend-filter .bf-actions .bf-reset{background:#f5f5f5;color:#666;}
+
+.backend-table{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.backend-table table{width:100%;border-collapse:collapse;font-size:13px;}
+.backend-table th{background:#fafafa;padding:12px 10px;text-align:left;font-weight:600;color:#666;white-space:nowrap;border-bottom:2px solid #f0f0f0;position:sticky;top:0;}
+.backend-table td{padding:10px;border-bottom:1px solid #f5f5f5;color:#333;}
+.backend-table tr:hover td{background:#f0f5ff;}
+.backend-table .b-action{color:#1677ff;cursor:pointer;font-size:12px;}
+.backend-table .b-action:hover{text-decoration:underline;}
+.b-status-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;}
+
+.pagination{display:flex;justify-content:flex-end;gap:4px;padding:16px 0;align-items:center;}
+.pagination button{min-width:32px;height:32px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;}
+.pagination button.active{background:#1677ff;color:#fff;border-color:#1677ff;}
+.pagination button:disabled{opacity:.4;cursor:not-allowed;}
+.pagination .page-info{font-size:13px;color:#999;margin:0 8px;}
+
+/* 后台详情弹窗 */
+.backend-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:9999;display:none;align-items:center;justify-content:center;}
+.backend-modal.show{display:flex;}
+.backend-modal-content{width:680px;max-height:85vh;background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;}
+.bm-header{padding:16px 24px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;}
+.bm-header h3{font-size:18px;font-weight:700;}
+.bm-close{width:32px;height:32px;border:none;background:#f5f5f5;border-radius:50%;cursor:pointer;font-size:18px;color:#666;}
+.bm-body{padding:20px 24px;overflow-y:auto;flex:1;}
+.bm-section{margin-bottom:20px;}
+.bm-section h4{font-size:15px;font-weight:600;color:#1677ff;margin-bottom:12px;padding-left:10px;border-left:3px solid #1677ff;}
+.bm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px;}
+.bm-grid .bm-item{display:flex;flex-direction:column;}
+.bm-grid .bm-item .label{font-size:12px;color:#999;margin-bottom:2px;}
+.bm-grid .bm-item .value{font-size:14px;color:#333;font-weight:500;}
+.bm-photos{display:flex;gap:10px;margin-top:8px;}
+.bm-photos img{width:100px;height:100px;border-radius:8px;object-fit:cover;border:1px solid #f0f0f0;}
+.bm-footer{padding:12px 24px;border-top:1px solid #f0f0f0;display:flex;justify-content:flex-end;gap:8px;}
+.bm-footer button{height:36px;padding:0 20px;border-radius:8px;font-size:14px;cursor:pointer;border:none;}
+.bm-footer .bm-close-btn{background:#f5f5f5;color:#666;}
+
+/* 发起残评弹窗 */
+.eval-start-modal{width:560px;}
+.es-target{background:#f7f9fc;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#666;line-height:1.6;}
+.es-target b{color:#1677ff;}
+.es-field{margin-bottom:16px;}
+.es-field>label{display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:8px;}
+.es-field>label .opt{font-weight:400;color:#999;font-size:12px;margin-left:4px;}
+.es-textarea{width:100%;min-height:84px;border:1px solid #d9d9d9;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.6;resize:vertical;outline:none;font-family:inherit;box-sizing:border-box;}
+.es-textarea:focus{border-color:#1677ff;}
+.es-counter{text-align:right;font-size:12px;color:#999;margin-top:4px;}
+.es-upload{border:1px dashed #d9d9d9;border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:.2s;}
+.es-upload:hover{border-color:#1677ff;background:#f7fbff;}
+.es-upload .up-icon{font-size:22px;display:block;margin-bottom:4px;}
+.es-upload .up-main{font-size:13px;color:#1677ff;font-weight:600;}
+.es-upload .up-tip{font-size:12px;color:#999;margin-top:4px;}
+.es-file-list{margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+.es-file{display:flex;align-items:center;gap:10px;background:#fafafa;border:1px solid #f0f0f0;border-radius:8px;padding:8px 12px;}
+.es-file .f-icon{font-size:16px;}
+.es-file .f-name{flex:1;font-size:13px;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.es-file .f-size{font-size:12px;color:#999;}
+.es-file .f-del{border:none;background:transparent;color:#ff4d4f;cursor:pointer;font-size:16px;padding:0 4px;line-height:1;}
+.es-empty{font-size:12px;color:#c8c8c8;margin-top:8px;}
+.bm-footer .bm-primary{background:#1677ff;color:#fff;}
+
+/* 残评记录 / 发起信息 */
+.eval-rec-modal{width:620px;}
+.rec-block{margin-bottom:18px;}
+.rec-block h4{font-size:14px;font-weight:600;color:#1677ff;margin-bottom:10px;padding-left:9px;border-left:3px solid #1677ff;}
+.rec-remark{background:#f7f9fc;border-radius:8px;padding:12px 14px;font-size:13px;color:#333;line-height:1.7;white-space:pre-wrap;word-break:break-all;}
+.rec-remark.empty{color:#bdbdbd;font-style:normal;}
+.rec-meta{font-size:12px;color:#999;margin-bottom:8px;}
+.rec-files{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.rec-file{display:flex;align-items:center;gap:10px;border:1px solid #e8e8e8;border-radius:8px;padding:9px 12px;cursor:pointer;transition:.2s;}
+.rec-file:hover{border-color:#1677ff;background:#f7fbff;}
+.rec-file .rf-name{flex:1;font-size:13px;color:#1677ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rec-file .rf-size{font-size:12px;color:#999;}
+.rec-file .rf-open{font-size:12px;color:#1677ff;}
+.rec-depts{display:flex;flex-direction:column;gap:8px;}
+.rec-dept{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:9px 12px;background:#fafafa;border-radius:8px;}
+
+/* 现场视频 / 残损码 */
+.ds-video{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:8px;background:#f0f5ff;color:#1677ff;font-size:12px;cursor:pointer;}
+.dmg-code{margin-top:10px;background:#f6ffed;border:1px solid #b7eb8f;border-radius:8px;padding:10px 12px;}
+.dmg-code .dc-title{font-size:12px;font-weight:600;color:#389e0d;margin-bottom:6px;}
+.dmg-code .dc-row{display:flex;justify-content:space-between;font-size:12px;color:#555;margin-top:3px;}
+.dmg-code .dc-val{font-family:monospace;font-weight:600;color:#1f1f1f;}
+.video-box.filled{border-color:#52c41a;}
+
+/* 分类颜色 */
+.cat-yan{background:#fff7e6;color:#fa8c16;}
+.cat-jiu{background:#fff1f0;color:#cf1322;}
+.cat-xianghua{background:#f9f0ff;color:#722ed1;}
+.cat-shipin{background:#f6ffed;color:#389e0d;}
+.cat-shuma{background:#e6f4ff;color:#0958d9;}
+</style>
+</head>
+<body>
+
+<!-- 模式切换 -->
+<div class="mode-switch">
+  <button class="mode-btn active" onclick="switchMode('mobile')">移动端</button>
+  <button class="mode-btn" onclick="switchMode('backend')">后台管理</button>
+</div>
+
+<!-- ==================== 移动端（H5/小程序） ==================== -->
+<div class="phone-wrapper" id="mobileView">
+<div class="phone-frame">
+<div class="phone-screen">
+<div class="phone-notch"></div>
+
+<!-- ===== 登录页 ===== -->
+<div class="page active" id="page-login">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>📶</span><span>🔋</span></span></div>
+  <div class="login-page">
+    <div class="login-logo">📦</div>
+    <div class="login-title">残损品管理系统</div>
+    <div class="login-subtitle">Damaged Goods Management</div>
+    <div class="login-card">
+      <div class="login-field">
+        <label>工号 / 手机号</label>
+        <input type="text" id="loginUser" value="ZH2024001" placeholder="请输入工号或手机号">
+      </div>
+      <div class="login-field">
+        <label>密码</label>
+        <input type="password" id="loginPwd" value="123456" placeholder="请输入密码">
+      </div>
+      <button class="login-btn" onclick="doLogin()">登 录</button>
+      <div class="login-dept-info">登录后将显示所属部门信息</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 首页 ===== -->
+<div class="page" id="page-home">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>📶</span><span>🔋</span></span></div>
+  <div class="nav-header">
+    <span class="nav-left"></span>
+    <h1>残损品管理</h1>
+    <span class="nav-right user-info">
+      <span class="user-mini">
+        <span class="um-dept">拱北进境店</span>
+        <span class="um-name">黄冬丹</span>
+      </span>
+      <span class="logout-link" onclick="doLogout()">退出</span>
+    </span>
+  </div>
+
+  <div class="page-scroll">
+  <div class="home-content">
+    <!-- 统计卡片 -->
+    <div class="stat-row">
+      <div class="stat-card danger">
+        <div class="num" id="statTotal">128</div>
+        <div class="label">残损总数</div>
+      </div>
+      <div class="stat-card" onclick="goPendingList()" style="cursor:pointer">
+        <div class="num" id="statPending">86</div>
+        <div class="label">待处理</div>
+      </div>
+      <div class="stat-card success">
+        <div class="num" id="statDone">42</div>
+        <div class="label">已处理</div>
+      </div>
+    </div>
+
+    <!-- 柱形图 -->
+    <div class="chart-card">
+      <div class="chart-title">分类残损统计 <span class="more" onclick="goLibraryAll()">查看明细 ></span></div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+
+    <!-- 按门店统计（含总数/报废/返修/二次销售） -->
+    <div class="owner-card">
+      <div class="card-title">按门店统计</div>
+      <div class="owner-row">
+        <span class="owner-name">拱北进境店</span>
+        <div class="owner-stats">
+          <span class="tag tag-total">总数 46</span>
+          <span class="tag tag-scrap">报废 12</span>
+          <span class="tag tag-repair">返修 16</span>
+          <span class="tag tag-resale">二次销售 6</span>
+        </div>
+      </div>
+      <div class="owner-row">
+        <span class="owner-name">拱北出境店</span>
+        <div class="owner-stats">
+          <span class="tag tag-total">总数 30</span>
+          <span class="tag tag-scrap">报废 8</span>
+          <span class="tag tag-repair">返修 9</span>
+          <span class="tag tag-resale">二次销售 4</span>
+        </div>
+      </div>
+      <div class="owner-row">
+        <span class="owner-name">珠港入境店</span>
+        <div class="owner-stats">
+          <span class="tag tag-total">总数 22</span>
+          <span class="tag tag-scrap">报废 6</span>
+          <span class="tag tag-repair">返修 5</span>
+          <span class="tag tag-resale">二次销售 3</span>
+        </div>
+      </div>
+      <div class="owner-row">
+        <span class="owner-name">珠澳入境店</span>
+        <div class="owner-stats">
+          <span class="tag tag-total">总数 18</span>
+          <span class="tag tag-scrap">报废 4</span>
+          <span class="tag tag-repair">返修 7</span>
+          <span class="tag tag-resale">二次销售 2</span>
+        </div>
+      </div>
+      <div class="owner-row">
+        <span class="owner-name">横琴出境店</span>
+        <div class="owner-stats">
+          <span class="tag tag-total">总数 12</span>
+          <span class="tag tag-scrap">报废 3</span>
+          <span class="tag tag-repair">返修 2</span>
+          <span class="tag tag-resale">二次销售 1</span>
+        </div>
+      </div>
+      <div class="owner-row">
+        <span class="owner-name">拱北监管仓</span>
+        <div class="owner-stats">
+          <span class="tag tag-total">总数 9</span>
+          <span class="tag tag-scrap">报废 2</span>
+          <span class="tag tag-repair">返修 1</span>
+          <span class="tag tag-resale">二次销售 1</span>
+        </div>
+      </div>
+      <div class="owner-row">
+        <span class="owner-name">高栏保税仓</span>
+        <div class="owner-stats">
+          <span class="tag tag-total">总数 7</span>
+          <span class="tag tag-scrap">报废 1</span>
+          <span class="tag tag-repair">返修 2</span>
+          <span class="tag tag-resale">二次销售 0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /page-scroll -->
+
+  <!-- TabBar -->
+  <div class="tab-bar">
+    <div class="tab-item active" onclick="goPage('home')"><span class="icon">🏠</span><span class="label">首页</span></div>
+    <div class="tab-item" onclick="goPage('input')"><span class="icon">📷</span><span class="label">录入</span></div>
+    <div class="tab-item" onclick="goReviewAll()"><span class="icon">🔍</span><span class="label">待复核</span></div>
+    <div class="tab-item" onclick="goLibraryAll()"><span class="icon">📋</span><span class="label">残损库</span></div>
+  </div>
+</div>
+
+<!-- ===== 录入页 ===== -->
+<div class="page" id="page-input">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>📶</span><span>🔋</span></span></div>
+  <div class="nav-header"><span class="nav-left" onclick="goPage('home')">‹ 返回</span><h1>残损录入</h1><span class="nav-right"></span></div>
+
+  <div class="page-scroll">
+  <div class="input-content">
+    <!-- 扫码区 -->
+    <div class="scan-section" id="scanSection">
+      <button class="scan-btn" onclick="simulateScan()">
+        <span class="scan-icon">📷</span>
+        <span>扫码录入条码</span>
+      </button>
+      <div style="font-size:12px;color:#999;margin-bottom:12px">扫描商品条码自动带出商品信息</div>
+      <div style="border-top:1px dashed #e8e8e8;padding-top:12px">
+        <div style="font-size:12px;color:#999;margin-bottom:8px">或手动输入条码：</div>
+        <div class="manual-input">
+          <input type="text" id="manualBarcode" placeholder="请输入商品条码" onkeypress="if(event.key==='Enter')queryByBarcode()">
+          <button onclick="queryByBarcode()">查询</button>
+        </div>
+        <div style="font-size:11px;color:#ccc;margin-top:6px">提示：可输入 6901234567890、6921234567891、6905678901234 等</div>
+      </div>
+    </div>
+
+    <!-- 自动显示录入人和时间 -->
+    <div class="auto-info" id="autoInfo">
+      <span>录入人：黄冬丹</span>
+      <span id="autoTime">录入时间：--</span>
+    </div>
+
+    <!-- 商品信息卡片 -->
+    <div class="product-info-card" id="productCard">
+      <div class="pi-header">
+        <span class="pi-code" id="piCode">商品编码：--</span>
+        <span class="pi-cat" id="piCat">--</span>
+      </div>
+      <div class="pi-grid">
+        <div class="pi-item full"><div class="pi-label">商品名称</div><div class="pi-value" id="piName">--</div></div>
+        <div class="pi-item"><div class="pi-label">商品条码</div><div class="pi-value" id="piBarcode">--</div></div>
+        <div class="pi-item"><div class="pi-label">批号</div><div class="pi-value" id="piBatch">--</div></div>
+        <div class="pi-item"><div class="pi-label">品牌</div><div class="pi-value" id="piBrand">--</div></div>
+        <div class="pi-item"><div class="pi-label">规格</div><div class="pi-value" id="piSpec">--</div></div>
+        <div class="pi-item"><div class="pi-label">所在门店</div><div class="pi-value" id="piStore">--</div></div>
+        <div class="pi-item"><div class="pi-label">所属货主</div><div class="pi-value" id="piOwner">--</div></div>
+        <div class="pi-item full"><div class="pi-label">数量</div>
+          <div class="qty-stepper">
+            <button class="qty-btn" onclick="changeQty(-1)">－</button>
+            <span class="qty-num" id="piQty">1</span>
+            <button class="qty-btn" onclick="changeQty(1)">＋</button>
+          </div>
+        </div>
+        <div class="pi-item"><div class="pi-label">进价(元)</div><div class="pi-value" id="piPrice">--</div></div>
+        <div class="pi-item"><div class="pi-label">进价总额(元)</div><div class="pi-value" id="piTotal" style="color:#cf1322;font-weight:700">--</div></div>
+      </div>
+    </div>
+
+    <!-- 残损信息录入 -->
+    <div class="damage-form-card" id="damageForm">
+      <div class="form-group">
+        <label>发现环节 <span class="required">*</span></label>
+        <div class="damage-type-grid" id="discoverStageGrid">
+          <div class="damage-type-item" onclick="selectDiscoverStage(this,'仓库')">仓库</div>
+          <div class="damage-type-item" onclick="selectDiscoverStage(this,'门店')">门店</div>
+          <div class="damage-type-item" onclick="selectDiscoverStage(this,'采购')">采购</div>
+          <div class="damage-type-item" onclick="selectDiscoverStage(this,'验货')">验货</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>残损类型 <span class="required">*</span></label>
+        <div class="damage-type-grid" id="damageTypeGrid">
+          <div class="damage-type-item" onclick="selectDamageType(this,'外包装破损')">外包装破损</div>
+          <div class="damage-type-item" onclick="selectDamageType(this,'漏液')">漏液</div>
+          <div class="damage-type-item" onclick="selectDamageType(this,'酒杯碎')">酒杯碎</div>
+          <div class="damage-type-item" onclick="selectDamageType(this,'瓶身破损')">瓶身破损</div>
+          <div class="damage-type-item" onclick="selectDamageType(this,'标签破损')">标签破损</div>
+          <div class="damage-type-item" onclick="selectDamageType(this,'过期')">过期</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>残损描述 <span class="required">*</span>（50字内）</label>
+        <textarea id="damageDesc" maxlength="50" placeholder="请描述残损情况，如：外包装严重破损，内商品可见变形..." oninput="updateCharCount()"></textarea>
+        <div class="char-count"><span id="charCount">0</span>/50</div>
+      </div>
+      <div class="form-group">
+        <label>拍照 / 视频上传 <span class="required">*</span>（照片至少3张，视频可选）</label>
+        <div class="photo-upload" id="photoUpload">
+          <div class="photo-box" onclick="simulatePhoto(this,1)"><span>📷</span><span>添加照片</span></div>
+          <div class="photo-box" onclick="simulatePhoto(this,2)"><span>📷</span><span>添加照片</span></div>
+          <div class="photo-box" onclick="simulatePhoto(this,3)"><span>📷</span><span>添加照片</span></div>
+          <div class="photo-box video-box" onclick="simulateVideo(this)"><span>📹</span><span>上传视频</span></div>
+        </div>
+        <div style="font-size:11px;color:#ccc;margin-top:6px">请拍摄商品全貌、残损部位特写、条码照片，可另录一段现场视频（≤50M）</div>
+      </div>
+      <button class="submit-btn" onclick="submitDamage()">提交录入（进入待复核）</button>
+    </div>
+  </div>
+  </div><!-- /page-scroll -->
+  <div class="tab-bar">
+    <div class="tab-item" onclick="goPage('home')"><span class="icon">🏠</span><span class="label">首页</span></div>
+    <div class="tab-item active" onclick="goPage('input')"><span class="icon">📷</span><span class="label">录入</span></div>
+    <div class="tab-item" onclick="goReviewAll()"><span class="icon">🔍</span><span class="label">待复核</span></div>
+    <div class="tab-item" onclick="goLibraryAll()"><span class="icon">📋</span><span class="label">残损库</span></div>
+  </div>
+</div>
+
+<!-- ===== 残损库列表 ===== -->
+<div class="page" id="page-library">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>📶</span><span>🔋</span></span></div>
+  <div class="nav-header"><span class="nav-left"></span><h1>残损库</h1><span class="nav-right"></span></div>
+
+  <div class="page-scroll">
+  <div class="list-content">
+    <!-- 搜索栏 -->
+    <div class="search-bar">
+      <input type="text" placeholder="搜索商品名称/编码" id="listSearch">
+      <div class="filter-btn" onclick="toggleFilter()">⚙️</div>
+    </div>
+
+    <!-- 筛选面板 -->
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-row">
+        <div class="fr-label">商品分类</div>
+        <div class="filter-chips">
+          <span class="filter-chip selected" onclick="toggleChip(this)">全部</span>
+          <span class="filter-chip" onclick="toggleChip(this)">烟</span>
+          <span class="filter-chip" onclick="toggleChip(this)">酒</span>
+          <span class="filter-chip" onclick="toggleChip(this)">香化</span>
+          <span class="filter-chip" onclick="toggleChip(this)">食品</span>
+          <span class="filter-chip" onclick="toggleChip(this)">数码</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="fr-label">所在仓/门店</div>
+        <div class="filter-chips">
+          <span class="filter-chip selected" onclick="toggleChip(this)">全部</span>
+          <span class="filter-chip" onclick="toggleChip(this)">拱北进境店</span>
+          <span class="filter-chip" onclick="toggleChip(this)">拱北出境店</span>
+          <span class="filter-chip" onclick="toggleChip(this)">珠港入境店</span>
+          <span class="filter-chip" onclick="toggleChip(this)">珠澳入境店</span>
+          <span class="filter-chip" onclick="toggleChip(this)">横琴出境店</span>
+          <span class="filter-chip" onclick="toggleChip(this)">拱北监管仓</span>
+          <span class="filter-chip" onclick="toggleChip(this)">高栏保税仓</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="fr-label">品牌</div>
+        <div class="filter-chips">
+          <span class="filter-chip selected" onclick="toggleChip(this)">全部</span>
+          <span class="filter-chip" onclick="toggleChip(this)">中华</span>
+          <span class="filter-chip" onclick="toggleChip(this)">茅台</span>
+          <span class="filter-chip" onclick="toggleChip(this)">欧莱雅</span>
+          <span class="filter-chip" onclick="toggleChip(this)">康师傅</span>
+          <span class="filter-chip" onclick="toggleChip(this)">华为</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="fr-label">货主</div>
+        <div class="filter-chips">
+          <span class="filter-chip selected" onclick="toggleChip(this)">全部</span>
+          <span class="filter-chip" onclick="toggleChip(this)">铱云商贸</span>
+          <span class="filter-chip" onclick="toggleChip(this)">华润万家</span>
+          <span class="filter-chip" onclick="toggleChip(this)">中粮集团</span>
+          <span class="filter-chip" onclick="toggleChip(this)">本地特产</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="fr-label">状态</div>
+        <div class="filter-chips">
+          <span class="filter-chip selected" onclick="toggleChip(this)">全部</span>
+          <span class="filter-chip" onclick="toggleChip(this)">未处理</span>
+          <span class="filter-chip" onclick="toggleChip(this)">已报废</span>
+          <span class="filter-chip" onclick="toggleChip(this)">已返修</span>
+          <span class="filter-chip" onclick="toggleChip(this)">已二次销售</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="fr-label">残损类型</div>
+        <div class="filter-chips">
+          <span class="filter-chip selected" onclick="toggleChip(this)">全部</span>
+          <span class="filter-chip" onclick="toggleChip(this)">外包装破损</span>
+          <span class="filter-chip" onclick="toggleChip(this)">漏液</span>
+          <span class="filter-chip" onclick="toggleChip(this)">酒杯碎</span>
+          <span class="filter-chip" onclick="toggleChip(this)">瓶身破损</span>
+          <span class="filter-chip" onclick="toggleChip(this)">标签破损</span>
+          <span class="filter-chip" onclick="toggleChip(this)">过期</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="fr-label">时间范围</div>
+        <div class="filter-chips">
+          <span class="filter-chip selected" onclick="toggleChip(this)">全部</span>
+          <span class="filter-chip" onclick="toggleChip(this)">今日</span>
+          <span class="filter-chip" onclick="toggleChip(this)">近7天</span>
+          <span class="filter-chip" onclick="toggleChip(this)">近30天</span>
+          <span class="filter-chip" onclick="toggleChip(this)">自定义</span>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button class="reset" onclick="resetFilters()">重置</button>
+        <button class="confirm" onclick="toggleFilter()">确定筛选</button>
+      </div>
+    </div>
+
+    <!-- 列表 -->
+    <div id="damageList"></div>
+  </div>
+  </div><!-- /page-scroll -->
+
+  <div class="tab-bar">
+    <div class="tab-item" onclick="goPage('home')"><span class="icon">🏠</span><span class="label">首页</span></div>
+    <div class="tab-item" onclick="goPage('input')"><span class="icon">📷</span><span class="label">录入</span></div>
+    <div class="tab-item" onclick="goReviewAll()"><span class="icon">🔍</span><span class="label">待复核</span></div>
+    <div class="tab-item active" onclick="goLibraryAll()"><span class="icon">📋</span><span class="label">残损库</span></div>
+  </div>
+</div>
+
+<!-- ===== 待复核页 ===== -->
+<div class="page" id="page-review">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>📶</span><span>🔋</span></span></div>
+  <div class="nav-header"><span class="nav-left"></span><h1>待复核</h1><span class="nav-right"></span></div>
+
+  <div class="page-scroll">
+  <div class="review-content">
+    <div class="review-tip">📌 以下为录入后待复核的残损商品，请勾选后进行复核</div>
+    <div id="reviewList"></div>
+  </div>
+  </div><!-- /page-scroll -->
+
+  <!-- 底部批量操作栏 -->
+  <div class="review-actions" id="reviewActions">
+    <button class="ra-confirm" onclick="batchReview('confirm')">✓ 确认残损</button>
+    <button class="ra-return" onclick="batchReview('return')">↩ 非残退回</button>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item" onclick="goPage('home')"><span class="icon">🏠</span><span class="label">首页</span></div>
+    <div class="tab-item" onclick="goPage('input')"><span class="icon">📷</span><span class="label">录入</span></div>
+    <div class="tab-item active" onclick="goReviewAll()"><span class="icon">🔍</span><span class="label">待复核</span></div>
+    <div class="tab-item" onclick="goLibraryAll()"><span class="icon">📋</span><span class="label">残损库</span></div>
+  </div>
+</div>
+
+<!-- ===== 详情页 ===== -->
+<div class="page" id="page-detail">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>📶</span><span>🔋</span></span></div>
+  <div class="nav-header"><span class="nav-left" onclick="goPage('library')">‹ 返回</span><h1>残损详情</h1><span class="nav-right"></span></div>
+
+  <div class="page-scroll">
+  <div class="detail-content" id="detailContent"></div>
+  </div>
+</div>
+
+</div><!-- phone-screen -->
+</div><!-- phone-frame -->
+</div><!-- phone-wrapper -->
+
+
+<!-- ==================== 后台管理 ==================== -->
+<div id="backendView" style="display:none;">
+  <div class="backend-wrapper">
+    <!-- 头部 -->
+    <div class="backend-header">
+      <h2>📊 残损品管理后台</h2>
+      <div class="bh-right">
+        <div class="bh-user">
+          <span class="bh-user-dept">拱北进境店</span>
+          <span class="bh-user-name">黄冬丹</span>
+          <span class="bh-logout" onclick="doLogout()">退出登录</span>
+        </div>
+        <div class="bh-stats">
+          <div class="bh-stat"><div class="num">128</div><div class="label">残损总数</div></div>
+          <div class="bh-stat"><div class="num" style="color:#fa8c16">86</div><div class="label">待处理</div></div>
+          <div class="bh-stat"><div class="num" style="color:#52c41a">42</div><div class="label">已处理</div></div>
+          <div class="bh-stat"><div class="num" style="color:#ff4d4f">¥48,560</div><div class="label">残损货值</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 后台子导航 -->
+    <div class="backend-tabs">
+      <button class="btab active" onclick="switchBackendTab('library',this)">📋 残损库管理</button>
+      <button class="btab" onclick="switchBackendTab('eval',this)">📝 残评管理</button>
+    </div>
+
+    <!-- 残损库管理 -->
+    <div id="backendPanel-library">
+    <!-- 筛选 -->
+    <div class="backend-filter">
+      <div class="bf-item"><label>商品分类：</label>
+        <select><option>全部</option><option>烟</option><option>酒</option><option>香化</option><option>食品</option><option>数码</option></select>
+      </div>
+      <div class="bf-item"><label>所在门店：</label>
+        <select><option>全部</option><option>拱北进境店</option><option>拱北出境店</option><option>珠港入境店</option><option>珠澳入境店</option><option>横琴出境店</option><option>拱北监管仓</option><option>高栏保税仓</option></select>
+      </div>
+      <div class="bf-item"><label>品牌：</label>
+        <select><option>全部</option><option>中华</option><option>茅台</option><option>欧莱雅</option><option>康师傅</option><option>华为</option></select>
+      </div>
+      <div class="bf-item"><label>货主：</label>
+        <select><option>全部</option><option>铱云商贸</option><option>华润万家</option><option>中粮集团</option><option>本地特产</option></select>
+      </div>
+      <div class="bf-item"><label>状态：</label>
+        <select><option>全部</option><option>未处理</option><option>已报废</option><option>已返修</option><option>已二次销售</option></select>
+      </div>
+      <div class="bf-item"><label>残损类型：</label>
+        <select><option>全部</option><option>外包装破损</option><option>漏液</option><option>酒杯碎</option><option>瓶身破损</option><option>标签破损</option><option>过期</option></select>
+      </div>
+      <div class="bf-item"><label>时间：</label>
+        <input type="date" value="2026-08-01"> — <input type="date" value="2026-08-21">
+      </div>
+      <div class="bf-item"><label>关键词：</label>
+        <input type="text" placeholder="商品名称/编码/条码" style="width:180px">
+      </div>
+      <div class="bf-actions">
+        <button class="bf-search">🔍 查询</button>
+        <button class="bf-reset">重置</button>
+      </div>
+    </div>
+
+    <!-- 表格 -->
+    <div class="backend-table">
+      <table>
+        <thead>
+          <tr>
+            <th>商品编号</th>
+            <th>商品分类</th>
+            <th>商品名称</th>
+            <th>条码</th>
+            <th>品牌</th>
+            <th>所在门店</th>
+            <th>货主</th>
+            <th>数量</th>
+            <th>货值(元)</th>
+            <th>残损类型</th>
+            <th>录入时间</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="backendTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 分页 -->
+    <div class="pagination">
+      <button>‹</button>
+      <button class="active">1</button>
+      <button>2</button>
+      <button>3</button>
+      <button>›</button>
+      <span class="page-info">共 128 条 / 13 页</span>
+    </div>
+    </div><!-- /backendPanel-library -->
+
+    <!-- 残评管理 -->
+    <div id="backendPanel-eval" style="display:none;">
+      <div class="eval-toolbar">
+        <div class="eval-tip">📝 残评管理：对残损库中<b>未处理</b>的残损品发起残评（可填写发起情况说明、上传残评报告附件），需采购、门店、营运、仓库四个部门分别确认，全部确认后状态变更为「已残评」，可查看残评记录并导出。</div>
+        <button class="eval-btn primary" onclick="startEval()">发起残评</button>
+        <button class="eval-btn success" onclick="exportEval()">导出已残评</button>
+      </div>
+      <div class="eval-tabs">
+        <span class="etab active" onclick="switchEvalTab('todo',this)">待残评<span class="count" id="evalTodoCount">0</span></span>
+        <span class="etab" onclick="switchEvalTab('doing',this)">残评中<span class="count" id="evalDoingCount">0</span></span>
+        <span class="etab" onclick="switchEvalTab('done',this)">已残评<span class="count" id="evalDoneCount">0</span></span>
+      </div>
+      <div class="backend-table">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px"></th>
+              <th>商品编号</th>
+              <th>商品名称</th>
+              <th>品牌</th>
+              <th>所在门店</th>
+              <th>残损类型</th>
+              <th>货值(元)</th>
+              <th>残评进度</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="evalTableBody"></tbody>
+        </table>
+      </div>
+    </div><!-- /backendPanel-eval -->
+
+  </div>
+</div>
+
+<!-- 残评部门确认弹窗 -->
+<div class="backend-modal" id="evalDeptModal">
+  <div class="backend-modal-content dept-modal">
+    <div class="bm-header">
+      <h3 id="evalDeptTitle">部门残评确认</h3>
+      <button class="bm-close" onclick="closeEvalDeptModal()">×</button>
+    </div>
+    <div class="bm-body">
+      <div id="evalDeptBody"></div>
+    </div>
+    <div class="bm-footer">
+      <button class="bm-close-btn" onclick="closeEvalDeptModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 发起残评弹窗 -->
+<div class="backend-modal" id="evalStartModal">
+  <div class="backend-modal-content eval-start-modal">
+    <div class="bm-header">
+      <h3>📝 发起残评</h3>
+      <button class="bm-close" onclick="closeEvalStartModal()">×</button>
+    </div>
+    <div class="bm-body">
+      <div class="es-target" id="evalStartTarget"></div>
+      <div class="es-field">
+        <label>发起情况说明<span class="opt">（选填，200字内）</span></label>
+        <textarea class="es-textarea" id="evalRemark" maxlength="200" placeholder="可填写本次发起残评的背景、原因、需各部门重点确认的内容，也可留空" oninput="updateEvalRemarkCount()"></textarea>
+        <div class="es-counter"><span id="evalRemarkCount">0</span>/200</div>
+      </div>
+      <div class="es-field" style="margin-bottom:0">
+        <label>残评报告附件<span class="opt">（可选，Word / PDF / Excel，单个不超过 5M）</span></label>
+        <div class="es-upload" onclick="document.getElementById('evalFileInput').click()">
+          <span class="up-icon">📎</span>
+          <div class="up-main">点击上传残评报告</div>
+          <div class="up-tip">支持 .doc .docx .pdf .xls .xlsx，单个文件 ≤ 5M</div>
+        </div>
+        <input type="file" id="evalFileInput" multiple accept=".doc,.docx,.pdf,.xls,.xlsx" style="display:none" onchange="onEvalFilePick(this)">
+        <div class="es-file-list" id="evalFileList"></div>
+      </div>
+    </div>
+    <div class="bm-footer">
+      <button class="bm-close-btn" onclick="closeEvalStartModal()">取消</button>
+      <button class="bm-primary" onclick="confirmStartEval()">确认发起</button>
+    </div>
+  </div>
+</div>
+
+<!-- 残评记录弹窗 -->
+<div class="backend-modal" id="evalRecordModal">
+  <div class="backend-modal-content eval-rec-modal">
+    <div class="bm-header">
+      <h3 id="evalRecordTitle">残评记录</h3>
+      <button class="bm-close" onclick="closeEvalRecordModal()">×</button>
+    </div>
+    <div class="bm-body" id="evalRecordBody"></div>
+    <div class="bm-footer">
+      <button class="bm-close-btn" onclick="closeEvalRecordModal()">关闭</button>
+      <button class="bm-primary" onclick="exportEvalRecord()">导出残评记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 后台详情弹窗 -->
+<div class="backend-modal" id="backendModal">
+  <div class="backend-modal-content">
+    <div class="bm-header">
+      <h3 id="bmTitle">残损品详情</h3>
+      <button class="bm-close" onclick="closeBackendModal()">×</button>
+    </div>
+    <div class="bm-body" id="bmBody"></div>
+    <div class="bm-footer">
+      <button class="bm-close-btn" onclick="closeBackendModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 小程序内弹窗 -->
+<div class="modal-overlay" id="processModal">
+  <div class="modal-box">
+    <div class="mb-header" id="modalTitle">确认处理</div>
+    <div class="mb-body" id="modalBody">确定要对此残损品执行该操作吗？</div>
+    <div class="mb-footer">
+      <button class="cancel" onclick="closeModal()">取消</button>
+      <button class="confirm" onclick="confirmProcess()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== 模拟数据 ====================
+
+// ERP 商品库
+var productDB = [
+  {code:'SP-YH-001',name:'中华软包香烟(20支装)',barcode:'6901234567890',batch:'BH20260801',brand:'中华',spec:'84mm*20支',store:'拱北进境店',owner:'铱云商贸有限公司',qty:5,price:650,category:'烟'},
+  {code:'SP-JU-002',name:'贵州茅台飞天53度500ml',barcode:'6921234567891',batch:'MT20260715',brand:'茅台',spec:'500ml*53度',store:'拱北进境店',owner:'铱云商贸有限公司',qty:2,price:2999,category:'酒'},
+  {code:'SP-XH-003',name:'欧莱雅复颜玻尿酸面霜50ml',barcode:'6905678901234',batch:'LR20260620',brand:'欧莱雅',spec:'50ml',store:'拱北出境店',owner:'华润万家供应链',qty:8,price:189,category:'香化'},
+  {code:'SP-SP-004',name:'康师傅红烧牛肉面5连包',barcode:'6903456789012',batch:'KF20260810',brand:'康师傅',spec:'5包/袋',store:'拱北出境店',owner:'华润万家供应链',qty:20,price:12.5,category:'食品'},
+  {code:'SP-SM-005',name:'华为MatePad 11英寸平板电脑',barcode:'6908901234567',batch:'HW20260701',brand:'华为',spec:'11寸/8G+256G',store:'珠港入境店',owner:'中粮集团物流部',qty:1,price:2499,category:'数码'},
+  {code:'SP-YH-006',name:'利群新版香烟(20支装)',barcode:'6902345678901',batch:'LQ20260720',brand:'利群',spec:'84mm*20支',store:'横琴出境店',owner:'本地特产经销部',qty:6,price:180,category:'烟'},
+  {code:'SP-JU-007',name:'五粮液52度500ml(第八代)',barcode:'6904567890123',batch:'WL20260615',brand:'五粮液',spec:'500ml*52度',store:'珠港入境店',owner:'中粮集团物流部',qty:3,price:1399,category:'酒'},
+  {code:'SP-XH-008',name:'雅诗兰黛小棕瓶精华30ml',barcode:'6906789012345',batch:'EL20260701',brand:'雅诗兰黛',spec:'30ml',store:'拱北进境店',owner:'铱云商贸有限公司',qty:4,price:780,category:'香化'},
+  {code:'SP-SP-009',name:'三只松鼠每日坚果750g混合装',barcode:'6907890123456',batch:'SS20260805',brand:'三只松鼠',spec:'750g/30包',store:'横琴出境店',owner:'本地特产经销部',qty:12,price:89.9,category:'食品'},
+  {code:'SP-SM-010',name:'小米14 Pro 16G+512G 黑色',barcode:'6908901234568',batch:'MI20260710',brand:'小米',spec:'16G+512G',store:'拱北出境店',owner:'华润万家供应链',qty:1,price:4999,category:'数码'},
+];
+
+// 残损库已录入数据
+var damageList = [
+  {id:'SP202608210001',code:'SP-YH-001',name:'中华软包香烟(20支装)',barcode:'6901234567890',category:'烟',brand:'中华',store:'拱北进境店',owner:'铱云商贸有限公司',qty:5,price:650,total:3250,discoverStage:'仓库',damageType:'外包装破损',desc:'外箱受挤压变形，内条烟包装有褶皱',time:'2026-08-21 08:32',status:'pending',inputPerson:'张明华',dept:'拱北进境店',photos:['📦','📷','📷'],processType:'',processTime:'',processor:'',reviewer:'黄冬丹',reviewTime:'2026-08-21 09:00',batch:'',spec:'',evalStatus:'none'},
+  {id:'SP202608200002',code:'SP-JU-002',name:'贵州茅台飞天53度500ml',barcode:'6921234567891',category:'酒',brand:'茅台',store:'拱北进境店',owner:'铱云商贸有限公司',qty:2,price:2999,total:5998,discoverStage:'验货',damageType:'漏液',desc:'运输途中瓶身破裂，酒液漏出',time:'2026-08-20 14:15',status:'scrap',inputPerson:'李芳',dept:'拱北进境店',photos:['📦','📷','📷'],processType:'报废',processTime:'2026-08-20 16:00',processor:'王主管',reviewer:'黄冬丹',reviewTime:'2026-08-20 15:00',batch:'',spec:''},
+  {id:'SP202608190003',code:'SP-XH-003',name:'欧莱雅复颜玻尿酸面霜50ml',barcode:'6905678901234',category:'香化',brand:'欧莱雅',store:'拱北出境店',owner:'华润万家供应链',qty:8,price:189,total:1512,discoverStage:'门店',damageType:'过期',desc:'已超过保质期3个月，不可销售',time:'2026-08-19 10:20',status:'scrap',inputPerson:'赵婷',dept:'拱北出境店',photos:['📦','📷','📷'],processType:'报废',processTime:'2026-08-19 15:30',processor:'王主管',reviewer:'黄冬丹',reviewTime:'2026-08-19 11:00',batch:'',spec:''},
+  {id:'SP202608210004',code:'SP-SP-004',name:'康师傅红烧牛肉面5连包',barcode:'6903456789012',category:'食品',brand:'康师傅',store:'拱北出境店',owner:'华润万家供应链',qty:20,price:12.5,total:250,discoverStage:'采购',damageType:'外包装破损',desc:'部分面饼受潮发霉，有异味',time:'2026-08-21 09:15',status:'pending',inputPerson:'赵婷',dept:'拱北出境店',photos:['📦','📷','📷'],processType:'',processTime:'',processor:'',reviewer:'黄冬丹',reviewTime:'2026-08-21 10:00',batch:'',spec:'',evalStatus:'none'},
+  {id:'SP202608180005',code:'SP-SM-005',name:'华为MatePad 11英寸平板电脑',barcode:'6908901234567',category:'数码',brand:'华为',store:'珠港入境店',owner:'中粮集团物流部',qty:1,price:2499,total:2499,discoverStage:'验货',damageType:'瓶身破损',desc:'屏幕边角磕碰凹陷，屏幕有亮线',time:'2026-08-18 11:40',status:'repair',inputPerson:'刘强',dept:'珠港入境店',photos:['📦','📷','📷'],processType:'返修',processTime:'2026-08-18 14:00',processor:'陈经理',reviewer:'黄冬丹',reviewTime:'2026-08-18 12:00',batch:'',spec:''},
+  {id:'SP202608200006',code:'SP-YH-006',name:'利群新版香烟(20支装)',barcode:'6902345678901',category:'烟',brand:'利群',store:'拱北监管仓',owner:'本地特产经销部',qty:6,price:180,total:1080,discoverStage:'仓库',damageType:'标签破损',desc:'外包装被液体浸湿，条码模糊',time:'2026-08-20 16:30',status:'pending',inputPerson:'孙伟',dept:'拱北监管仓',photos:['📦','📷','📷'],processType:'',processTime:'',processor:'',reviewer:'黄冬丹',reviewTime:'2026-08-20 17:00',batch:'',spec:'',evalStatus:'doing',evalConfirmed:{采购:true,门店:true},evalRemark:'该批香烟外包装被液体浸湿，条码模糊，需各部门确认是否可作二次销售处理，或直接按报废处理。',evalFiles:[{name:'残评报告-利群新版香烟.pdf',size:1258291,ext:'pdf'},{name:'残值评估表.xlsx',size:38912,ext:'xlsx'}],evalStartTime:'2026-08-20 17:30',evalStarter:'黄冬丹'},
+  {id:'SP202608190007',code:'SP-JU-007',name:'五粮液52度500ml(第八代)',barcode:'6904567890123',category:'酒',brand:'五粮液',store:'珠港入境店',owner:'中粮集团物流部',qty:3,price:1399,total:4197,discoverStage:'验货',damageType:'漏液',desc:'原装礼盒缺少配件，封条已开',time:'2026-08-19 13:25',status:'resale',inputPerson:'刘强',dept:'珠港入境店',photos:['📦','📷','📷'],processType:'二次销售',processTime:'2026-08-19 16:00',processor:'黄冬丹',reviewer:'黄冬丹',reviewTime:'2026-08-19 14:00',resaleOrder:{orderNo:'XS20260819001',saleAmount:2518.2,saleQty:2},damageCode:'DM20260819007',erpStatus:'已同步',erpSyncTime:'2026-08-19 16:00',batch:'',spec:''},
+  {id:'SP202608210008',code:'SP-XH-008',name:'雅诗兰黛小棕瓶精华30ml',barcode:'6906789012345',category:'香化',brand:'雅诗兰黛',store:'拱北进境店',owner:'铱云商贸有限公司',qty:4,price:780,total:3120,discoverStage:'门店',damageType:'外包装破损',desc:'瓶盖裂纹，精华有溢出痕迹',time:'2026-08-21 10:05',status:'reviewing',inputPerson:'黄冬丹',dept:'拱北进境店',photos:['📦','📷','📷'],processType:'',processTime:'',processor:'',reviewer:'',reviewTime:'',batch:'',spec:''},
+  {id:'SP202608180009',code:'SP-SP-009',name:'三只松鼠每日坚果750g混合装',barcode:'6907890123456',category:'食品',brand:'三只松鼠',store:'高栏保税仓',owner:'本地特产经销部',qty:12,price:89.9,total:1078.8,discoverStage:'仓库',damageType:'过期',desc:'临近保质期，包装日期模糊',time:'2026-08-18 09:50',status:'reviewing',inputPerson:'黄冬丹',dept:'高栏保税仓',photos:['📦','📷','📷'],processType:'',processTime:'',processor:'',reviewer:'',reviewTime:'',batch:'',spec:''},
+  {id:'SP202608200010',code:'SP-SM-010',name:'小米14 Pro 16G+512G 黑色',barcode:'6908901234568',category:'数码',brand:'小米',store:'拱北出境店',owner:'华润万家供应链',qty:1,price:4999,total:4999,discoverStage:'验货',damageType:'瓶身破损',desc:'后壳划伤，充电口有异物',time:'2026-08-20 10:10',status:'pending',inputPerson:'赵婷',dept:'拱北出境店',photos:['📦','📷','📷'],processType:'',processTime:'',processor:'',reviewer:'黄冬丹',reviewTime:'2026-08-20 11:00',batch:'',spec:'',evalStatus:'done',evalConfirmed:{采购:true,门店:true,营运:true,仓库:true},evalTime:'2026-08-20 15:30',evalRemark:'',evalFiles:[{name:'小米14Pro残评报告.docx',size:786432,ext:'docx'}],evalStartTime:'2026-08-20 12:10',evalStarter:'黄冬丹'},
+];
+
+// ==================== 页面导航 ====================
+function goPage(pageName){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  var target=document.getElementById('page-'+pageName);
+  if(target)target.classList.add('active');
+  if(pageName==='home')renderChart();
+  if(pageName==='library')renderList();
+  if(pageName==='review')renderReviewList();
+}
+
+// ==================== 登录 ====================
+function doLogin(){
+  var user=document.getElementById('loginUser').value;
+  var pwd=document.getElementById('loginPwd').value;
+  if(!user||!pwd){showToast('请输入工号和密码');return;}
+  showToast('登录成功');
+  setTimeout(function(){goPage('home');},800);
+}
+
+function doLogout(){
+  showToast('已退出登录');
+  setTimeout(function(){
+    // 切回移动端视图并显示登录页
+    switchMode('mobile');
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+    document.getElementById('page-login').classList.add('active');
+  },600);
+}
+
+// ==================== 首页柱形图 ====================
+function renderChart(){
+  var data=[
+    {label:'烟',val:28,color:'#fa8c16'},
+    {label:'酒',val:22,color:'#cf1322'},
+    {label:'香化',val:35,color:'#722ed1'},
+    {label:'食品',val:25,color:'#389e0d'},
+    {label:'数码',val:18,color:'#0958d9'}
+  ];
+  var maxVal=Math.max.apply(null,data.map(function(d){return d.val;}));
+  var chart=document.getElementById('barChart');
+  if(!chart)return;
+  chart.innerHTML='';
+  data.forEach(function(d){
+    var col=document.createElement('div');
+    col.className='bar-col';
+    var heightPct=Math.round(d.val/maxVal*100);
+    col.innerHTML='<div class="bar" style="height:0%;background:linear-gradient(180deg,'+d.color+','+d.color+'cc);">'+
+      '<span class="bar-val">'+d.val+'</span></div>'+
+      '<div class="bar-label">'+d.label+'</div>';
+    chart.appendChild(col);
+    // 动画
+    setTimeout(function(){
+      col.querySelector('.bar').style.height=heightPct+'%';
+    },100);
+  });
+}
+
+// ==================== 扫码/查询 ====================
+var currentProduct=null;
+
+function simulateScan(){
+  // 模拟扫码：随机取一个商品
+  var idx=Math.floor(Math.random()*productDB.length);
+  var p=productDB[idx];
+  document.getElementById('manualBarcode').value=p.barcode;
+  showToast('扫码成功：'+p.barcode);
+  setTimeout(function(){fillProductInfo(p);},500);
+}
+
+function queryByBarcode(){
+  var barcode=document.getElementById('manualBarcode').value.trim();
+  if(!barcode){showToast('请输入或扫描商品条码');return;}
+  var p=productDB.find(function(item){return item.barcode===barcode;});
+  if(!p){
+    // 尝试模糊匹配
+    p=productDB.find(function(item){return item.barcode.indexOf(barcode)>=0;});
+  }
+  if(!p){
+    showToast('未查询到商品信息，请检查条码');
+    // 模拟一个未找到的商品
+    return;
+  }
+  fillProductInfo(p);
+}
+
+function fillProductInfo(p){
+  currentProduct=p;
+  var catClass={
+    '烟':'pi-cat-yan','酒':'pi-cat-jiu','香化':'pi-cat-xianghua','食品':'pi-cat-shipin','数码':'pi-cat-shuma'
+  };
+  document.getElementById('piCode').textContent='商品编码：'+p.code;
+  var catEl=document.getElementById('piCat');
+  catEl.textContent=p.category;
+  catEl.className='pi-cat '+catClass[p.category];
+  document.getElementById('piName').textContent=p.name;
+  document.getElementById('piBarcode').textContent=p.barcode;
+  document.getElementById('piBatch').textContent=p.batch;
+  document.getElementById('piBrand').textContent=p.brand;
+  document.getElementById('piSpec').textContent=p.spec;
+  document.getElementById('piStore').textContent=p.store;
+  document.getElementById('piOwner').textContent=p.owner;
+  currentQty=1;
+  updateQtyDisplay();
+  document.getElementById('piPrice').textContent='¥'+p.price.toFixed(2);
+  document.getElementById('piTotal').textContent='¥'+(p.price*currentQty).toFixed(2);
+  document.getElementById('productCard').classList.add('show');
+  document.getElementById('damageForm').classList.add('show');
+  // 自动显示录入人和时间
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+  document.getElementById('autoTime').textContent='录入时间：'+timeStr;
+  document.getElementById('autoInfo').classList.add('show');
+  // 重置表单
+  document.querySelectorAll('.damage-type-item').forEach(function(el){el.classList.remove('selected');});
+  document.getElementById('damageDesc').value='';
+  document.getElementById('charCount').textContent='0';
+  resetPhotos();
+  selectedDamageType='';
+  selectedDiscoverStage='';
+  showToast('商品信息已带出');
+}
+
+function pad(n){return n<10?'0'+n:''+n;}
+
+// ==================== 数量加减 ====================
+var currentQty=1;
+function changeQty(delta){
+  if(!currentProduct){showToast('请先查询商品');return;}
+  currentQty+=delta;
+  if(currentQty<1){currentQty=1;showToast('数量不能为0');return;}
+  updateQtyDisplay();
+}
+function updateQtyDisplay(){
+  document.getElementById('piQty').textContent=currentQty;
+  if(currentProduct){
+    document.getElementById('piTotal').textContent='¥'+(currentProduct.price*currentQty).toFixed(2);
+  }
+}
+
+// ==================== 残损类型选择 ====================
+var selectedDamageType='';
+function selectDamageType(el,type){
+  document.querySelectorAll('#damageTypeGrid .damage-type-item').forEach(function(item){item.classList.remove('selected');});
+  el.classList.add('selected');
+  selectedDamageType=type;
+}
+
+// 发现环节选择
+var selectedDiscoverStage='';
+function selectDiscoverStage(el,stage){
+  document.querySelectorAll('#discoverStageGrid .damage-type-item').forEach(function(item){item.classList.remove('selected');});
+  el.classList.add('selected');
+  selectedDiscoverStage=stage;
+}
+
+// 字数统计
+function updateCharCount(){
+  var val=document.getElementById('damageDesc').value;
+  document.getElementById('charCount').textContent=val.length;
+}
+
+// 模拟拍照
+function simulatePhoto(box,num){
+  if(box.classList.contains('filled'))return;
+  box.classList.add('filled');
+  box.innerHTML='<div class="photo-num">'+num+'</div>'+
+    '<div style="width:100%;height:100%;background:linear-gradient(135deg,#e6f4ff,#bae0ff);display:flex;align-items:center;justify-content:center;font-size:28px;border-radius:6px">📷</div>'+
+    '<span style="position:absolute;bottom:2px;font-size:9px;color:#999">照片'+num+'</span>';
+}
+
+// 模拟上传视频
+function simulateVideo(box){
+  if(box.classList.contains('filled')){showToast('已上传 1 段视频，点击右侧可重新录制');return;}
+  box.classList.add('filled');
+  box.innerHTML='<div style="width:100%;height:100%;background:linear-gradient(135deg,#f6ffed,#d9f7be);display:flex;align-items:center;justify-content:center;font-size:28px;border-radius:6px">📹</div>'+
+    '<span style="position:absolute;bottom:2px;font-size:9px;color:#999">现场视频</span>';
+  showToast('视频已上传（≤50M）');
+}
+
+function resetPhotos(){
+  var boxes=document.querySelectorAll('#photoUpload .photo-box');
+  boxes.forEach(function(box,i){
+    box.classList.remove('filled');
+    if(box.classList.contains('video-box')){
+      box.innerHTML='<span>📹</span><span>上传视频</span>';
+    }else{
+      box.innerHTML='<span>📷</span><span>添加照片</span>';
+    }
+  });
+}
+
+// 提交
+function submitDamage(){
+  if(!currentProduct){showToast('请先扫码或输入条码查询商品');return;}
+  if(!selectedDiscoverStage){showToast('请选择发现环节');return;}
+  if(!selectedDamageType){showToast('请选择残损类型');return;}
+  var desc=document.getElementById('damageDesc').value.trim();
+  if(!desc){showToast('请输入残损描述');return;}
+  var filledPhotos=document.querySelectorAll('#photoUpload .photo-box.filled:not(.video-box)');
+  if(filledPhotos.length<3){showToast('请至少上传3张照片');return;}
+  var hasVideo=!!document.querySelector('#photoUpload .video-box.filled');
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+  // 编辑模式：更新原待复核记录
+  if(window._editingReviewId){
+    var editItem=damageList.find(function(d){return d.id===window._editingReviewId;});
+    if(editItem){
+      editItem.code=currentProduct.code;
+      editItem.name=currentProduct.name;
+      editItem.barcode=currentProduct.barcode;
+      editItem.category=currentProduct.category;
+      editItem.brand=currentProduct.brand;
+      editItem.store=currentProduct.store;
+      editItem.owner=currentProduct.owner;
+      editItem.qty=currentQty;
+      editItem.price=currentProduct.price;
+      editItem.total=currentProduct.price*currentQty;
+      editItem.discoverStage=selectedDiscoverStage;
+      editItem.damageType=selectedDamageType;
+      editItem.desc=desc;
+      editItem.video=hasVideo;
+      showToast('修改已保存');
+    }
+    window._editingReviewId=null;
+    currentProduct=null;
+    selectedDamageType='';
+    selectedDiscoverStage='';
+    document.getElementById('productCard').classList.remove('show');
+    document.getElementById('damageForm').classList.remove('show');
+    document.getElementById('autoInfo').classList.remove('show');
+    setTimeout(function(){goPage('review');},600);
+    return;
+  }
+  // 新增模式
+  var newRecord={
+    id:'SP'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds()),
+    code:currentProduct.code,
+    name:currentProduct.name,
+    barcode:currentProduct.barcode,
+    category:currentProduct.category,
+    brand:currentProduct.brand,
+    store:currentProduct.store,
+    owner:currentProduct.owner,
+    qty:currentQty,
+    price:currentProduct.price,
+    total:currentProduct.price*currentQty,
+    discoverStage:selectedDiscoverStage,
+    damageType:selectedDamageType,
+    desc:desc,
+    time:timeStr,
+    status:'reviewing',
+    inputPerson:'黄冬丹',
+    dept:'拱北进境店',
+    photos:['📦','📷','📷'],
+    video:hasVideo,
+    processType:'',
+    processTime:'',
+    processor:'',
+    reviewer:'',
+    reviewTime:'',
+    batch:'',
+    spec:''
+  };
+  damageList.unshift(newRecord);
+  showToast('已提交，进入待复核');
+  // 重置
+  document.getElementById('productCard').classList.remove('show');
+  document.getElementById('damageForm').classList.remove('show');
+  document.getElementById('autoInfo').classList.remove('show');
+  document.getElementById('scanSection').scrollIntoView({behavior:'smooth'});
+  currentProduct=null;
+  selectedDamageType='';
+  selectedDiscoverStage='';
+  // 更新统计
+  updateStats();
+  setTimeout(function(){goPage('review');},1200);
+}
+
+function updateStats(){
+  // 残损总数 = 已复核进入残损库的数量（不含待复核）
+  var libraryList=damageList.filter(function(d){return d.status!=='reviewing';});
+  var total=libraryList.length;
+  var pending=libraryList.filter(function(d){return d.status==='pending';}).length;
+  var done=libraryList.filter(function(d){return d.status!=='pending';}).length;
+  document.getElementById('statTotal').textContent=total;
+  document.getElementById('statPending').textContent=pending;
+  document.getElementById('statDone').textContent=done;
+}
+
+// ==================== 残损库列表 ====================
+var listStatusFilter='all';
+function renderList(){
+  var container=document.getElementById('damageList');
+  if(!container)return;
+  container.innerHTML='';
+  // 残损库只显示已复核通过的（排除待复核 reviewing 状态）
+  var showList=damageList.filter(function(d){return d.status!=='reviewing';});
+  if(listStatusFilter==='pending'){
+    showList=showList.filter(function(d){return d.status==='pending';});
+  }
+  // 排序：已二次销售排最前，其次已处理，未处理靠后
+  var statusOrder={'resale':0,'repair':1,'scrap':2,'pending':3};
+  showList.sort(function(a,b){
+    return (statusOrder[a.status]||4)-(statusOrder[b.status]||4);
+  });
+  if(showList.length===0){
+    container.innerHTML='<div style="text-align:center;padding:40px;color:#ccc">暂无残损记录</div>';
+    return;
+  }
+  var statusMap={
+    'pending':{text:'未处理',cls:'li-status-pending'},
+    'scrap':{text:'已报废',cls:'li-status-scrap'},
+    'repair':{text:'已返修',cls:'li-status-repair'},
+    'resale':{text:'已二次销售',cls:'li-status-resale'}
+  };
+  showList.forEach(function(item){
+    var st=statusMap[item.status];
+    var div=document.createElement('div');
+    div.className='list-item';
+    div.onclick=function(){showDetail(item.id);};
+    div.innerHTML=
+      '<div class="list-item-header">'+
+        '<span class="li-code">'+item.id+'</span>'+
+        '<span class="li-status '+st.cls+'">'+st.text+'</span>'+
+      '</div>'+
+      '<div class="list-item-body">'+
+        '<div class="li-body-info">'+
+          '<div class="li-name">'+item.name+'</div>'+
+          '<div class="li-meta">'+
+            '<span>🏪 '+item.store+'</span>'+
+            '<span>🏷 '+item.brand+'</span>'+
+            '<span>👤 '+item.owner+'</span>'+
+            '<span>条码:'+item.barcode+'</span>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="list-item-footer">'+
+        '<span class="li-person">录入人：'+item.inputPerson+'</span>'+
+        '<span class="li-dtype">'+item.damageType+'</span>'+
+        '<span class="li-time">'+item.time+'</span>'+
+      '</div>';
+    container.appendChild(div);
+  });
+}
+
+// 点击首页"待处理"快速筛选待处理列表
+function goPendingList(){
+  listStatusFilter='pending';
+  goPage('library');
+}
+
+// TabBar点击残损库：显示全部列表
+function goLibraryAll(){
+  listStatusFilter='all';
+  goPage('library');
+}
+
+// ==================== 待复核 ====================
+var selectedReviewIds={};
+function goReviewAll(){
+  goPage('review');
+}
+
+function renderReviewList(){
+  var container=document.getElementById('reviewList');
+  if(!container)return;
+  container.innerHTML='';
+  var reviewing=damageList.filter(function(d){return d.status==='reviewing';});
+  if(reviewing.length===0){
+    container.innerHTML='<div style="text-align:center;padding:60px 0;color:#ccc">暂无待复核的残损商品</div>';
+    updateReviewActions();
+    return;
+  }
+  reviewing.forEach(function(item){
+    var checked=selectedReviewIds[item.id]?'checked':'';
+    var div=document.createElement('div');
+    div.className='review-item';
+    div.innerHTML=
+      '<div class="review-checkbox '+checked+'" onclick="toggleReviewSelect(\''+item.id+'\',this)">'+(checked?'✓':'')+'</div>'+
+      '<div class="review-item-body">'+
+        '<div class="review-item-header">'+
+          '<span class="ri-name">'+item.name+'</span>'+
+          '<span class="ri-stage">'+item.discoverStage+'</span>'+
+        '</div>'+
+        '<div class="review-item-meta">'+
+          '<span>🏪 '+item.store+'</span>'+
+          '<span>🏷 '+item.brand+'</span>'+
+          '<span>条码:'+item.barcode+'</span>'+
+        '</div>'+
+        '<div class="review-item-footer">'+
+          '<span class="ri-dtype">'+item.damageType+'</span>'+
+          '<span>数量:'+item.qty+'</span>'+
+          '<span>'+item.time+'</span>'+
+          '<span class="ri-edit" onclick="editReviewItem(\''+item.id+'\')">✎ 修改</span>'+
+        '</div>'+
+      '</div>';
+    container.appendChild(div);
+  });
+  updateReviewActions();
+}
+
+function toggleReviewSelect(id,el){
+  if(selectedReviewIds[id]){
+    delete selectedReviewIds[id];
+    el.classList.remove('checked');
+    el.textContent='';
+  }else{
+    selectedReviewIds[id]=true;
+    el.classList.add('checked');
+    el.textContent='✓';
+  }
+  updateReviewActions();
+}
+
+function updateReviewActions(){
+  var count=Object.keys(selectedReviewIds).length;
+  var btns=document.querySelectorAll('#reviewActions button');
+  btns.forEach(function(b){b.disabled=count===0;});
+}
+
+// 批量复核
+function batchReview(action){
+  var ids=Object.keys(selectedReviewIds);
+  if(ids.length===0){showToast('请先勾选商品');return;}
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+  ids.forEach(function(id){
+    var item=damageList.find(function(d){return d.id===id;});
+    if(!item)return;
+    if(action==='confirm'){
+      item.status='pending';
+      item.reviewer='黄冬丹';
+      item.reviewTime=timeStr;
+    }else if(action==='return'){
+      // 非残退回：从列表中删除
+      var idx=damageList.indexOf(item);
+      if(idx>=0)damageList.splice(idx,1);
+    }
+  });
+  selectedReviewIds={};
+  var msg=action==='confirm'?'复核通过，已进入残损库':'已退回并删除';
+  showToast(msg);
+  renderReviewList();
+  renderList();
+  updateStats();
+}
+
+// 修改待复核商品（复核前可修改）
+function editReviewItem(id){
+  var item=damageList.find(function(d){return d.id===id;});
+  if(!item)return;
+  // 原型演示：将商品信息回填到录入页，供修改后重新提交
+  showToast('已加载商品信息，可修改后重新提交');
+  setTimeout(function(){
+    goPage('input');
+    // 回填商品信息
+    var p=productDB.find(function(x){return x.barcode===item.barcode;})||{
+      code:item.code,name:item.name,barcode:item.barcode,batch:item.batch||'BH20260801',
+      brand:item.brand,spec:item.spec||'标准规格',store:item.store,owner:item.owner,
+      qty:item.qty,price:item.price,category:item.category
+    };
+    fillProductInfo(p);
+    // 回填数量和描述
+    currentQty=item.qty;
+    updateQtyDisplay();
+    document.getElementById('damageDesc').value=item.desc;
+    document.getElementById('charCount').textContent=item.desc.length;
+    // 回填发现环节和残损类型
+    if(item.discoverStage){
+      document.querySelectorAll('#discoverStageGrid .damage-type-item').forEach(function(el){
+        if(el.textContent.trim()===item.discoverStage)el.classList.add('selected');
+      });
+      selectedDiscoverStage=item.discoverStage;
+    }
+    if(item.damageType){
+      document.querySelectorAll('#damageTypeGrid .damage-type-item').forEach(function(el){
+        if(el.textContent.trim()===item.damageType)el.classList.add('selected');
+      });
+      selectedDamageType=item.damageType;
+    }
+    // 标记为编辑模式，提交时更新原记录而非新增
+    window._editingReviewId=id;
+  },300);
+}
+
+// ==================== 详情 ====================
+var currentDetailId='';
+function showDetail(id){
+  currentDetailId=id;
+  var item=damageList.find(function(d){return d.id===id;});
+  if(!item)return;
+  var statusMap={
+    'reviewing':{text:'待复核',cls:'li-status-pending'},
+    'pending':{text:'未处理',cls:'li-status-pending'},
+    'scrap':{text:'已报废',cls:'li-status-scrap'},
+    'repair':{text:'已返修',cls:'li-status-repair'},
+    'resale':{text:'已二次销售',cls:'li-status-resale'}
+  };
+  var st=statusMap[item.status];
+  var catClass={'烟':'cat-yan','酒':'cat-jiu','香化':'cat-xianghua','食品':'cat-shipin','数码':'cat-shuma'};
+  var processHtml='';
+  if(item.status==='pending'){
+    processHtml='<div class="process-actions">'+
+      '<button class="btn-scrap" onclick="openProcessModal(\'scrap\')">🔧 报废处理</button>'+
+      '<button class="btn-repair" onclick="openProcessModal(\'repair\')">🔄 返修处理</button>'+
+      '<button class="btn-resale" onclick="openProcessModal(\'resale\')">💰 二次销售</button>'+
+    '</div>';
+  }else{
+    processHtml='<div class="processed-info">'+
+      '<div class="pi-row"><span class="pi-label">处理方式</span><span class="pi-value">'+item.processType+'</span></div>'+
+      '<div class="pi-row"><span class="pi-label">处理人</span><span class="pi-value">'+item.processor+'</span></div>'+
+      '<div class="pi-row"><span class="pi-label">处理时间</span><span class="pi-value">'+item.processTime+'</span></div>'+
+    '</div>';
+    if(item.status==='resale' && item.resaleOrder){
+      processHtml+='<div class="resale-order">'+
+        '<div class="ro-title">📋 二次销售订单信息</div>'+
+        '<div class="ro-row"><span class="ro-label">订单号</span><span class="ro-value">'+item.resaleOrder.orderNo+'</span></div>'+
+        '<div class="ro-row"><span class="ro-label">销售金额</span><span class="ro-value">¥'+item.resaleOrder.saleAmount.toFixed(2)+'</span></div>'+
+        '<div class="ro-row"><span class="ro-label">销售数量</span><span class="ro-value">'+item.resaleOrder.saleQty+'</span></div>'+
+      '</div>';
+    }
+    if(item.damageCode){
+      processHtml+='<div class="dmg-code">'+
+        '<div class="dc-title">🏷️ 残损码（已同步 ERP）</div>'+
+        '<div class="dc-row"><span>残损码</span><span class="dc-val">'+item.damageCode+'</span></div>'+
+        '<div class="dc-row"><span>同步状态</span><span class="dc-val" style="color:#389e0d">'+(item.erpStatus||'已同步')+'</span></div>'+
+        '<div class="dc-row"><span>同步时间</span><span class="dc-val">'+(item.erpSyncTime||item.processTime||'')+'</span></div>'+
+      '</div>';
+    }
+  }
+  var html=
+    '<div class="detail-section">'+
+      '<div class="ds-title">商品信息 <span class="ds-status '+st.cls+'">'+st.text+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">商品编号</span><span class="ds-value">'+item.id+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">商品编码</span><span class="ds-value">'+item.code+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">商品分类</span><span class="ds-value"><span style="padding:2px 8px;border-radius:10px;font-size:12px" class="'+(catClass[item.category]||'')+'">'+item.category+'</span></span></div>'+
+      '<div class="ds-row"><span class="ds-label">商品名称</span><span class="ds-value">'+item.name+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">商品条码</span><span class="ds-value">'+item.barcode+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">批号</span><span class="ds-value">'+(item.batch||'BH20260801')+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">品牌</span><span class="ds-value">'+item.brand+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">规格</span><span class="ds-value">'+(item.spec||'标准规格')+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">所在门店</span><span class="ds-value">'+item.store+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">所属货主</span><span class="ds-value">'+item.owner+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">数量</span><span class="ds-value">'+item.qty+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">进价</span><span class="ds-value">¥'+item.price.toFixed(2)+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">进价总额(货值)</span><span class="ds-value" style="color:#cf1322;font-weight:700">¥'+item.total.toFixed(2)+'</span></div>'+
+    '</div>'+
+
+    '<div class="detail-section">'+
+      '<div class="ds-title">残损信息</div>'+
+      '<div class="ds-row"><span class="ds-label">发现环节</span><span class="ds-value">'+(item.discoverStage||'--')+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">残损类型</span><span class="ds-value">'+item.damageType+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">残损描述</span><span class="ds-value" style="max-width:220px">'+item.desc+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">录入人</span><span class="ds-value">'+item.inputPerson+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">所属部门</span><span class="ds-value">'+item.dept+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">录入时间</span><span class="ds-value">'+item.time+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">复核人</span><span class="ds-value">'+(item.reviewer||'--')+'</span></div>'+
+      '<div class="ds-row"><span class="ds-label">复核时间</span><span class="ds-value">'+(item.reviewTime||'--')+'</span></div>'+
+      '<div style="margin-top:8px"><div style="font-size:12px;color:#999;margin-bottom:6px">现场照片</div>'+
+        '<div class="ds-photos">'+
+          '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'80\'%3E%3Crect width=\'80\' height=\'80\' fill=\'%23e6f4ff\'/%3E%3Ctext x=\'40\' y=\'45\' text-anchor=\'middle\' font-size=\'28\'%3E📦%3C/text%3E%3C/svg%3E">'+
+          '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'80\'%3E%3Crect width=\'80\' height=\'80\' fill=\'%23e6f4ff\'/%3E%3Ctext x=\'40\' y=\'45\' text-anchor=\'middle\' font-size=\'28\'%3E📷%3C/text%3E%3C/svg%3E">'+
+          '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'80\'%3E%3Crect width=\'80\' height=\'80\' fill=\'%23e6f4ff\'/%3E%3Ctext x=\'40\' y=\'45\' text-anchor=\'middle\' font-size=\'28\'%3E📷%3C/text%3E%3C/svg%3E">'+
+        '</div>'+
+        (item.video?'<div class="ds-video" onclick="showToast(\'正在打开现场视频…\')">📹 现场视频（00:12）</div>':'')+
+      '</div>'+
+    '</div>'+
+
+    '<div class="detail-section">'+
+      '<div class="ds-title">处理信息</div>'+
+      processHtml+
+    '</div>';
+
+  document.getElementById('detailContent').innerHTML=html;
+  goPage('detail');
+}
+
+// 处理弹窗
+var processAction='';
+function openProcessModal(type){
+  processAction=type;
+  var titles={'scrap':'确认报废','repair':'确认返修','resale':'确认二次销售'};
+  var bodies={
+    'scrap':'确认将此残损品标记为<b style="color:#ff4d4f">报废</b>？报废后不可恢复。',
+    'repair':'确认将此残损品标记为<b style="color:#1677ff">返修</b>？返修后将安排维修处理。',
+    'resale':'确认将此残损品标记为<b style="color:#67c23a">二次销售</b>？系统将通过接口获取二次销售订单信息，价格确认后自动生成残损码并同步至 ERP。'
+  };
+  document.getElementById('modalTitle').innerHTML=titles[type];
+  document.getElementById('modalBody').innerHTML=bodies[type];
+  document.getElementById('processModal').classList.add('show');
+}
+
+function closeModal(){
+  document.getElementById('processModal').classList.remove('show');
+}
+
+function confirmProcess(){
+  var item=damageList.find(function(d){return d.id===currentDetailId;});
+  if(!item){closeModal();return;}
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+  item.status=processAction;
+  if(processAction==='scrap')item.processType='报废';
+  else if(processAction==='repair')item.processType='返修';
+  else if(processAction==='resale'){
+    item.processType='二次销售';
+    // 模拟通过接口获取二次销售订单
+    item.resaleOrder={
+      orderNo:'XS'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+String(Math.floor(Math.random()*900+100)),
+      saleAmount:Math.round(item.total*0.6*100)/100,
+      saleQty:Math.max(1,Math.floor(item.qty*0.6))
+    };
+    // 价格确认后自动生成残损码并同步 ERP
+    item.damageCode='DM'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+String(Math.floor(Math.random()*900+100));
+    item.erpStatus='已同步';
+    item.erpSyncTime=timeStr;
+  }
+  item.processTime=timeStr;
+  item.processor='黄冬丹';
+  closeModal();
+  if(processAction==='resale'){
+    showToast('二次销售处理成功，残损码 '+item.damageCode+' 已同步 ERP');
+  }else{
+    showToast(item.processType+'处理成功');
+  }
+  setTimeout(function(){
+    showDetail(currentDetailId);
+    renderList();
+    updateStats();
+  },800);
+}
+
+// ==================== 筛选 ====================
+function toggleFilter(){
+  var panel=document.getElementById('filterPanel');
+  panel.classList.toggle('show');
+}
+
+function toggleChip(el){
+  var siblings=el.parentNode.querySelectorAll('.filter-chip');
+  siblings.forEach(function(s){s.classList.remove('selected');});
+  el.classList.add('selected');
+}
+
+function resetFilters(){
+  document.querySelectorAll('.filter-panel .filter-chips').forEach(function(group){
+    var first=group.querySelector('.filter-chip');
+    if(first){
+      group.querySelectorAll('.filter-chip').forEach(function(c){c.classList.remove('selected');});
+      first.classList.add('selected');
+    }
+  });
+  document.getElementById('listSearch').value='';
+  showToast('筛选已重置');
+}
+
+// ==================== Toast ====================
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2000);
+}
+
+// ==================== 模式切换 ====================
+function switchMode(mode){
+  var mobile=document.getElementById('mobileView');
+  var backend=document.getElementById('backendView');
+  var btns=document.querySelectorAll('.mode-btn');
+  btns.forEach(function(b){b.classList.remove('active');});
+  if(mode==='mobile'){
+    btns[0].classList.add('active');
+    mobile.style.display='flex';
+    backend.style.display='none';
+  }else{
+    btns[1].classList.add('active');
+    mobile.style.display='none';
+    backend.style.display='block';
+    renderBackendTable();
+    renderEvalTable();
+  }
+}
+
+// ==================== 后台子导航 ====================
+function switchBackendTab(tab,el){
+  document.querySelectorAll('.backend-tabs .btab').forEach(function(b){b.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('backendPanel-library').style.display=tab==='library'?'block':'none';
+  document.getElementById('backendPanel-eval').style.display=tab==='eval'?'block':'none';
+  if(tab==='eval')renderEvalTable();
+}
+
+// ==================== 残评管理 ====================
+var evalTab='todo';
+var evalSelectedIds={};
+var evalDepts=['采购','门店','营运','仓库'];
+
+function getEvalStatus(item){
+  // evalStatus: none=未发起, doing=残评中, done=已残评
+  return item.evalStatus||'none';
+}
+
+function switchEvalTab(tab,el){
+  evalTab=tab;
+  document.querySelectorAll('.eval-tabs .etab').forEach(function(e){e.classList.remove('active');});
+  el.classList.add('active');
+  evalSelectedIds={};
+  renderEvalTable();
+}
+
+function renderEvalTable(){
+  var body=document.getElementById('evalTableBody');
+  if(!body)return;
+  body.innerHTML='';
+  // 更新计数
+  var todo=damageList.filter(function(d){return d.status==='pending'&&(d.evalStatus||'none')==='none';});
+  var doing=damageList.filter(function(d){return d.status==='pending'&&d.evalStatus==='doing';});
+  var done=damageList.filter(function(d){return d.evalStatus==='done';});
+  document.getElementById('evalTodoCount').textContent=todo.length;
+  document.getElementById('evalDoingCount').textContent=doing.length;
+  document.getElementById('evalDoneCount').textContent=done.length;
+
+  var list=[];
+  if(evalTab==='todo')list=todo;
+  else if(evalTab==='doing')list=doing;
+  else list=done;
+
+  if(list.length===0){
+    body.innerHTML='<tr><td colspan="10" style="text-align:center;padding:40px;color:#ccc">暂无数据</td></tr>';
+    return;
+  }
+
+  list.forEach(function(item){
+    var checked=evalSelectedIds[item.id]?'checked':'';
+    var progressHtml='';
+    var statusHtml='';
+    var actionHtml='';
+    if(item.evalStatus==='doing'){
+      var confirmed=item.evalConfirmed||{};
+      var doneCount=evalDepts.filter(function(d){return confirmed[d];}).length;
+      var deptTags=evalDepts.map(function(d){
+        return '<span class="eval-dept-tag '+(confirmed[d]?'done':'wait')+'">'+(confirmed[d]?'✓':'○')+d+'</span>';
+      }).join('');
+      progressHtml='<div class="eval-progress">'+deptTags+'<span style="margin-left:6px;color:#1677ff">'+doneCount+'/4</span>'+(item.evalFiles&&item.evalFiles.length?'<span style="margin-left:6px;color:#999">📎'+item.evalFiles.length+'</span>':'')+'</div>';
+      statusHtml='<span class="b-status-tag li-status-pending">残评中</span>';
+      actionHtml='<span class="b-action" onclick="openEvalDeptModal(\''+item.id+'\')">部门确认</span>'+
+        '<span class="b-action" style="margin-left:8px" onclick="openEvalRecordModal(\''+item.id+'\')">发起信息</span>';
+    }else if(item.evalStatus==='done'){
+      progressHtml='<div class="eval-progress" style="color:#52c41a">✓ 已完成'+(item.evalFiles&&item.evalFiles.length?' · 附件'+item.evalFiles.length:'')+'</div>';
+      statusHtml='<span class="b-status-tag li-status-repair">已残评</span>';
+      actionHtml='<span class="b-action" onclick="openEvalRecordModal(\''+item.id+'\')">残评记录</span>'+
+        '<span class="b-action" style="margin-left:8px" onclick="exportSingleEval(\''+item.id+'\')">导出</span>';
+    }else{
+      progressHtml='<div class="eval-progress" style="color:#ccc">--</div>';
+      statusHtml='<span class="b-status-tag li-status-pending">未处理</span>';
+      actionHtml='<span class="b-action" onclick="startSingleEval(\''+item.id+'\')">发起残评</span>';
+    }
+
+    var tr=document.createElement('tr');
+    // 待残评tab才显示勾选框
+    var checkboxCell=(evalTab==='todo')?'<td><span class="eval-checkbox '+checked+'" onclick="toggleEvalSelect(\''+item.id+'\',this)">'+(checked?'✓':'')+'</span></td>':'<td></td>';
+    tr.innerHTML=checkboxCell+
+      '<td>'+item.id+'</td>'+
+      '<td>'+item.name+'</td>'+
+      '<td>'+item.brand+'</td>'+
+      '<td>'+item.store+'</td>'+
+      '<td>'+item.damageType+'</td>'+
+      '<td style="color:#cf1322;font-weight:600">¥'+item.total.toFixed(2)+'</td>'+
+      '<td>'+progressHtml+'</td>'+
+      '<td>'+statusHtml+'</td>'+
+      '<td>'+actionHtml+'</td>';
+    body.appendChild(tr);
+  });
+}
+
+function toggleEvalSelect(id,el){
+  if(evalSelectedIds[id]){
+    delete evalSelectedIds[id];
+    el.classList.remove('checked');
+    el.textContent='';
+  }else{
+    evalSelectedIds[id]=true;
+    el.classList.add('checked');
+    el.textContent='✓';
+  }
+}
+
+// ===== 发起残评：情况说明 + 报告附件 =====
+var evalStartIds=[];
+var pendingEvalFiles=[];
+var EVAL_FILE_EXT=['doc','docx','pdf','xls','xlsx'];
+
+function nowDateTime(){
+  var n=new Date();
+  return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())+' '+pad(n.getHours())+':'+pad(n.getMinutes());
+}
+
+function fmtSize(bytes){
+  if(bytes===undefined||bytes===null)return '--';
+  if(bytes>=1024*1024)return (bytes/1024/1024).toFixed(1)+'M';
+  return Math.max(1,Math.round(bytes/1024))+'K';
+}
+
+function fileIcon(ext){
+  if(ext==='pdf')return '📕';
+  if(ext==='xls'||ext==='xlsx')return '📗';
+  return '📘';
+}
+
+// 发起残评（批量）
+function startEval(){
+  var ids=Object.keys(evalSelectedIds);
+  if(ids.length===0){showToast('请先勾选需要参评的商品');return;}
+  openEvalStartModal(ids);
+}
+
+// 单个发起残评
+function startSingleEval(id){openEvalStartModal([id]);}
+
+function openEvalStartModal(ids){
+  evalStartIds=ids.slice();
+  pendingEvalFiles=[];
+  var items=ids.map(function(id){return damageList.find(function(d){return d.id===id;});}).filter(function(x){return !!x;});
+  var totalVal=items.reduce(function(s,i){return s+i.total;},0);
+  document.getElementById('evalStartTarget').innerHTML=
+    '本次发起残评：<b>'+items.length+'</b> 件商品，货值合计 <b>¥'+totalVal.toFixed(2)+'</b>'+
+    '<div style="margin-top:4px;color:#999;font-size:12px">'+items.map(function(i){return i.name;}).join('、')+'</div>';
+  document.getElementById('evalRemark').value='';
+  document.getElementById('evalRemarkCount').textContent='0';
+  document.getElementById('evalFileInput').value='';
+  renderEvalFiles();
+  document.getElementById('evalStartModal').classList.add('show');
+}
+
+function closeEvalStartModal(){
+  document.getElementById('evalStartModal').classList.remove('show');
+}
+
+function updateEvalRemarkCount(){
+  var box=document.getElementById('evalRemark');
+  if(box.value.length>200)box.value=box.value.slice(0,200);
+  document.getElementById('evalRemarkCount').textContent=box.value.length;
+}
+
+// 附件选择：仅 Word / PDF / Excel，单个 ≤ 5M
+function onEvalFilePick(input){
+  var files=input.files;
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var ext=(f.name.indexOf('.')>-1?f.name.split('.').pop():'').toLowerCase();
+    if(EVAL_FILE_EXT.indexOf(ext)<0){showToast('仅支持 Word / PDF / Excel：'+f.name);continue;}
+    if(f.size>5*1024*1024){showToast('文件超过 5M，已跳过：'+f.name);continue;}
+    pendingEvalFiles.push({name:f.name,size:f.size,ext:ext,url:URL.createObjectURL(f)});
+  }
+  input.value='';
+  renderEvalFiles();
+}
+
+function renderEvalFiles(){
+  var box=document.getElementById('evalFileList');
+  if(!box)return;
+  if(pendingEvalFiles.length===0){
+    box.innerHTML='<div class="es-empty">尚未上传附件（可不传）</div>';
+    return;
+  }
+  box.innerHTML=pendingEvalFiles.map(function(f,i){
+    return '<div class="es-file"><span class="f-icon">'+fileIcon(f.ext)+'</span>'+
+      '<span class="f-name">'+f.name+'</span>'+
+      '<span class="f-size">'+fmtSize(f.size)+'</span>'+
+      '<button class="f-del" onclick="removeEvalFile('+i+')">×</button></div>';
+  }).join('');
+}
+
+function removeEvalFile(i){
+  pendingEvalFiles.splice(i,1);
+  renderEvalFiles();
+}
+
+// 确认发起
+function confirmStartEval(){
+  if(evalStartIds.length===0){closeEvalStartModal();return;}
+  var remark=document.getElementById('evalRemark').value.trim();
+  var timeStr=nowDateTime();
+  evalStartIds.forEach(function(id){
+    var item=damageList.find(function(d){return d.id===id;});
+    if(!item)return;
+    item.evalStatus='doing';
+    item.evalConfirmed={};
+    item.evalRemark=remark;
+    item.evalFiles=pendingEvalFiles.map(function(f){return {name:f.name,size:f.size,ext:f.ext,url:f.url};});
+    item.evalStartTime=timeStr;
+    item.evalStarter='黄冬丹';
+  });
+  evalSelectedIds={};
+  closeEvalStartModal();
+  showToast('已发起残评，等待采购/门店/营运/仓库确认');
+  renderEvalTable();
+}
+
+// 附件列表（点击直接打开）
+function renderEvalFileList(item){
+  var files=item.evalFiles||[];
+  if(files.length===0)return '<div class="es-empty" style="margin-top:8px">无附件</div>';
+  var html='<div class="rec-files">';
+  files.forEach(function(f,i){
+    html+='<div class="rec-file" onclick="openEvalFile(\''+item.id+'\','+i+')">'+
+      '<span>'+fileIcon(f.ext)+'</span>'+
+      '<span class="rf-name">'+f.name+'</span>'+
+      '<span class="rf-size">'+fmtSize(f.size)+'</span>'+
+      '<span class="rf-open">打开</span></div>';
+  });
+  return html+'</div>';
+}
+
+function openEvalFile(id,idx){
+  var item=damageList.find(function(d){return d.id===id;});
+  if(!item||!item.evalFiles||!item.evalFiles[idx])return;
+  var f=item.evalFiles[idx];
+  if(!f.url){
+    var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+f.name+'</title></head>'+
+      '<body style="font-family:-apple-system,Microsoft YaHei,sans-serif;padding:40px;color:#333">'+
+      '<h2 style="margin-bottom:6px">'+f.name+'</h2>'+
+      '<p style="color:#999;font-size:13px">残评报告附件（原型示例文件）</p>'+
+      '<hr style="border:none;border-top:1px solid #eee;margin:20px 0">'+
+      '<p style="font-size:14px;line-height:2">商品编号：'+item.id+'<br>商品名称：'+item.name+'<br>所在门店：'+item.store+'<br>残损类型：'+item.damageType+'<br>货值：¥'+item.total.toFixed(2)+'</p>'+
+      '<p style="font-size:13px;color:#666;line-height:1.9">评估结论：该商品残损程度中等，建议按残值开展二次销售，具体折扣与销售渠道由采购部与营运部共同确认。</p>'+
+      '</body></html>';
+    f.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  }
+  window.open(f.url,'_blank');
+}
+
+// 打开部门确认弹窗（可查看本次发起说明与附件）
+function openEvalDeptModal(id){
+  var item=damageList.find(function(d){return d.id===id;});
+  if(!item)return;
+  var confirmed=item.evalConfirmed||{};
+  document.getElementById('evalDeptTitle').textContent='部门残评确认 - '+item.name;
+  var html='<div class="rec-block">'+
+      '<h4>本次残评发起信息</h4>'+
+      '<div class="rec-meta">发起人：'+(item.evalStarter||'--')+'　发起时间：'+(item.evalStartTime||'--')+'</div>'+
+      '<div class="rec-remark'+(item.evalRemark?'':' empty')+'">'+(item.evalRemark||'发起人未填写情况说明')+'</div>'+
+      renderEvalFileList(item)+
+    '</div>'+
+    '<div style="margin-bottom:8px;font-size:13px;color:#999">请各部门确认残评意见，全部确认后系统自动标记为「已残评」</div>';
+  evalDepts.forEach(function(dept){
+    var isDone=!!confirmed[dept];
+    html+='<div class="dm-item">'+
+      '<span class="dm-name">'+dept+'</span>'+
+      '<span class="dm-status">'+(isDone?'<span class="eval-dept-tag done">✓ 已确认</span>':'<span class="eval-dept-tag wait">○ 待确认</span>')+'</span>'+
+      '<button class="dm-btn '+(isDone?'done':'')+'" onclick="confirmEvalDept(\''+id+'\',\''+dept+'\')" '+(isDone?'disabled':'')+'>'+(isDone?'已确认':'确认')+'</button>'+
+    '</div>';
+  });
+  document.getElementById('evalDeptBody').innerHTML=html;
+  document.getElementById('evalDeptModal').classList.add('show');
+  window._evalModalItemId=id;
+}
+
+function confirmEvalDept(id,dept){
+  var item=damageList.find(function(d){return d.id===id;});
+  if(!item)return;
+  item.evalConfirmed=item.evalConfirmed||{};
+  item.evalConfirmed[dept]=true;
+  // 检查是否全部确认
+  var allDone=evalDepts.every(function(d){return item.evalConfirmed[d];});
+  if(allDone){
+    item.evalStatus='done';
+    item.evalTime=nowDateTime();
+    showToast('四部门已全部确认，状态变更为「已残评」');
+  }else{
+    showToast(dept+' 已确认');
+  }
+  // 刷新弹窗内容和列表
+  openEvalDeptModal(id);
+  renderEvalTable();
+}
+
+function closeEvalDeptModal(){
+  document.getElementById('evalDeptModal').classList.remove('show');
+}
+
+// 残评记录（附件可直接打开）
+function openEvalRecordModal(id){
+  var item=damageList.find(function(d){return d.id===id;});
+  if(!item)return;
+  window._evalRecordId=id;
+  var confirmed=item.evalConfirmed||{};
+  document.getElementById('evalRecordTitle').textContent='残评记录 - '+item.id;
+  var deptHtml='<div class="rec-depts">'+evalDepts.map(function(d){
+    return '<div class="rec-dept"><span>'+d+'</span><span style="color:'+(confirmed[d]?'#52c41a':'#fa8c16')+'">'+(confirmed[d]?'✓ 已确认':'○ 待确认')+'</span></div>';
+  }).join('')+'</div>';
+  document.getElementById('evalRecordBody').innerHTML=
+    '<div class="rec-block">'+
+      '<h4>商品信息</h4>'+
+      '<div class="bm-grid">'+
+        '<div class="bm-item"><span class="label">商品编号</span><span class="value">'+item.id+'</span></div>'+
+        '<div class="bm-item"><span class="label">商品名称</span><span class="value">'+item.name+'</span></div>'+
+        '<div class="bm-item"><span class="label">所在门店</span><span class="value">'+item.store+'</span></div>'+
+        '<div class="bm-item"><span class="label">残损类型</span><span class="value">'+item.damageType+'</span></div>'+
+        '<div class="bm-item"><span class="label">货值(元)</span><span class="value" style="color:#cf1322;font-weight:700">¥'+item.total.toFixed(2)+'</span></div>'+
+        '<div class="bm-item"><span class="label">残评完成时间</span><span class="value">'+(item.evalTime||'--')+'</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="rec-block">'+
+      '<h4>发起信息</h4>'+
+      '<div class="rec-meta">发起人：'+(item.evalStarter||'--')+'　发起时间：'+(item.evalStartTime||'--')+'</div>'+
+      '<div class="rec-remark'+(item.evalRemark?'':' empty')+'">'+(item.evalRemark||'发起人未填写情况说明')+'</div>'+
+      renderEvalFileList(item)+
+    '</div>'+
+    '<div class="rec-block"><h4>各部门确认情况</h4>'+deptHtml+'</div>';
+  document.getElementById('evalRecordModal').classList.add('show');
+}
+
+function closeEvalRecordModal(){
+  document.getElementById('evalRecordModal').classList.remove('show');
+}
+
+function exportEvalRecord(){
+  if(!window._evalRecordId){showToast('未选择残评记录');return;}
+  exportSingleEval(window._evalRecordId);
+}
+
+function evalCsvHeader(){
+  return '商品编号,商品名称,品牌,门店,残损类型,货值,发起人,发起时间,发起说明,附件,残评完成时间\n';
+}
+
+function evalCsvRow(item){
+  var remark=(item.evalRemark||'').replace(/,/g,'，').replace(/\n/g,' ');
+  var files=(item.evalFiles||[]).map(function(f){return f.name;}).join(' / ');
+  return item.id+','+item.name+','+item.brand+','+item.store+','+item.damageType+','+item.total+','+
+    (item.evalStarter||'')+','+(item.evalStartTime||'')+','+remark+','+files+','+(item.evalTime||'')+'\n';
+}
+
+// 导出已残评
+function exportEval(){
+  var done=damageList.filter(function(d){return d.evalStatus==='done';});
+  if(done.length===0){showToast('暂无已残评商品可导出');return;}
+  var csv=evalCsvHeader();
+  done.forEach(function(item){csv+=evalCsvRow(item);});
+  downloadCSV(csv,'已残评商品清单.csv');
+  showToast('已导出 '+done.length+' 条已残评商品');
+}
+
+function exportSingleEval(id){
+  var item=damageList.find(function(d){return d.id===id;});
+  if(!item)return;
+  downloadCSV(evalCsvHeader()+evalCsvRow(item),item.id+'-残评记录.csv');
+  showToast('已导出残评记录');
+}
+
+function downloadCSV(csv,filename){
+  var BOM='\uFEFF';
+  var blob=new Blob([BOM+csv],{type:'text/csv;charset=utf-8;'});
+  var link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download=filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+
+
+// ==================== 后台表格 ====================
+function renderBackendTable(){
+  var body=document.getElementById('backendTableBody');
+  if(!body)return;
+  body.innerHTML='';
+  var catClass={'烟':'cat-yan','酒':'cat-jiu','香化':'cat-xianghua','食品':'cat-shipin','数码':'cat-shuma'};
+  var statusMap={
+    'reviewing':{text:'待复核',cls:'li-status-pending'},
+    'pending':{text:'未处理',cls:'li-status-pending'},
+    'scrap':{text:'已报废',cls:'li-status-scrap'},
+    'repair':{text:'已返修',cls:'li-status-repair'},
+    'resale':{text:'已二次销售',cls:'li-status-resale'}
+  };
+  damageList.forEach(function(item){
+    var st=statusMap[item.status];
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td>'+item.id+'</td>'+
+      '<td><span class="b-status-tag '+(catClass[item.category]||'')+'">'+item.category+'</span></td>'+
+      '<td>'+item.name+'</td>'+
+      '<td style="font-family:monospace;font-size:12px">'+item.barcode+'</td>'+
+      '<td>'+item.brand+'</td>'+
+      '<td>'+item.store+'</td>'+
+      '<td>'+item.owner+'</td>'+
+      '<td>'+item.qty+'</td>'+
+      '<td style="color:#cf1322;font-weight:600">¥'+item.total.toFixed(2)+'</td>'+
+      '<td>'+item.damageType+'</td>'+
+      '<td>'+item.time+'</td>'+
+      '<td><span class="b-status-tag '+st.cls+'">'+st.text+'</span></td>'+
+      '<td><span class="b-action" onclick="showBackendDetail(\''+item.id+'\')">查看详情</span></td>';
+    body.appendChild(tr);
+  });
+}
+
+function showBackendDetail(id){
+  var item=damageList.find(function(d){return d.id===id;});
+  if(!item)return;
+  var statusMap={
+    'reviewing':{text:'待复核',cls:'li-status-pending'},
+    'pending':{text:'未处理',cls:'li-status-pending'},
+    'scrap':{text:'已报废',cls:'li-status-scrap'},
+    'repair':{text:'已返修',cls:'li-status-repair'},
+    'resale':{text:'已二次销售',cls:'li-status-resale'}
+  };
+  var st=statusMap[item.status];
+  var catClass={'烟':'cat-yan','酒':'cat-jiu','香化':'cat-xianghua','食品':'cat-shipin','数码':'cat-shuma'};
+  var processHtml='';
+  if(item.status!=='pending'){
+    processHtml='<div class="bm-grid">'+
+      '<div class="bm-item"><span class="label">处理方式</span><span class="value">'+item.processType+'</span></div>'+
+      '<div class="bm-item"><span class="label">处理人</span><span class="value">'+item.processor+'</span></div>'+
+      '<div class="bm-item"><span class="label">处理时间</span><span class="value">'+item.processTime+'</span></div>'+
+    '</div>';
+    if(item.status==='resale' && item.resaleOrder){
+      processHtml+='<div class="bm-grid" style="margin-top:12px">'+
+        '<div class="bm-item"><span class="label">二次销售订单号</span><span class="value" style="font-family:monospace">'+item.resaleOrder.orderNo+'</span></div>'+
+        '<div class="bm-item"><span class="label">销售金额</span><span class="value" style="color:#cf1322;font-weight:700">¥'+item.resaleOrder.saleAmount.toFixed(2)+'</span></div>'+
+        '<div class="bm-item"><span class="label">销售数量</span><span class="value">'+item.resaleOrder.saleQty+'</span></div>'+
+      '</div>';
+    }
+    if(item.damageCode){
+      processHtml+='<div class="bm-grid" style="margin-top:12px">'+
+        '<div class="bm-item"><span class="label">残损码</span><span class="value" style="font-family:monospace;color:#389e0d">'+item.damageCode+'</span></div>'+
+        '<div class="bm-item"><span class="label">ERP同步状态</span><span class="value" style="color:#389e0d">'+(item.erpStatus||'已同步')+'</span></div>'+
+        '<div class="bm-item"><span class="label">同步时间</span><span class="value">'+(item.erpSyncTime||item.processTime||'')+'</span></div>'+
+      '</div>';
+    }
+  }
+  document.getElementById('bmTitle').textContent='残损品详情 - '+item.id;
+  document.getElementById('bmBody').innerHTML=
+    '<div class="bm-section">'+
+      '<h4>商品信息</h4>'+
+      '<div class="bm-grid">'+
+        '<div class="bm-item"><span class="label">商品编号</span><span class="value">'+item.id+'</span></div>'+
+        '<div class="bm-item"><span class="label">商品编码</span><span class="value">'+item.code+'</span></div>'+
+        '<div class="bm-item"><span class="label">商品分类</span><span class="value"><span class="b-status-tag '+(catClass[item.category]||'')+'">'+item.category+'</span></span></div>'+
+        '<div class="bm-item"><span class="label">商品名称</span><span class="value">'+item.name+'</span></div>'+
+        '<div class="bm-item"><span class="label">商品条码</span><span class="value" style="font-family:monospace">'+item.barcode+'</span></div>'+
+        '<div class="bm-item"><span class="label">批号</span><span class="value">'+(item.batch||'BH20260801')+'</span></div>'+
+        '<div class="bm-item"><span class="label">品牌</span><span class="value">'+item.brand+'</span></div>'+
+        '<div class="bm-item"><span class="label">规格</span><span class="value">'+(item.spec||'标准规格')+'</span></div>'+
+        '<div class="bm-item"><span class="label">所在门店</span><span class="value">'+item.store+'</span></div>'+
+        '<div class="bm-item"><span class="label">所属货主</span><span class="value">'+item.owner+'</span></div>'+
+        '<div class="bm-item"><span class="label">数量</span><span class="value">'+item.qty+'</span></div>'+
+        '<div class="bm-item"><span class="label">进价(元)</span><span class="value">¥'+item.price.toFixed(2)+'</span></div>'+
+        '<div class="bm-item"><span class="label">进价总额(元)</span><span class="value" style="color:#cf1322;font-weight:700">¥'+item.total.toFixed(2)+'</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="bm-section">'+
+      '<h4>残损信息</h4>'+
+      '<div class="bm-grid">'+
+        '<div class="bm-item"><span class="label">发现环节</span><span class="value">'+(item.discoverStage||'--')+'</span></div>'+
+        '<div class="bm-item"><span class="label">残损类型</span><span class="value">'+item.damageType+'</span></div>'+
+        '<div class="bm-item"><span class="label">状态</span><span class="value"><span class="b-status-tag '+st.cls+'">'+st.text+'</span></span></div>'+
+        '<div class="bm-item"><span class="label">录入人</span><span class="value">'+item.inputPerson+'</span></div>'+
+        '<div class="bm-item"><span class="label">所属部门</span><span class="value">'+item.dept+'</span></div>'+
+        '<div class="bm-item"><span class="label">录入时间</span><span class="value">'+item.time+'</span></div>'+
+        '<div class="bm-item"><span class="label">复核人</span><span class="value">'+(item.reviewer||'--')+'</span></div>'+
+        '<div class="bm-item"><span class="label">复核时间</span><span class="value">'+(item.reviewTime||'--')+'</span></div>'+
+      '</div>'+
+      '<div style="margin-top:12px"><span class="label" style="font-size:12px;color:#999;display:block;margin-bottom:4px">残损描述</span><span style="font-size:14px;color:#333">'+item.desc+'</span></div>'+
+      '<div style="margin-top:12px"><span class="label" style="font-size:12px;color:#999;display:block;margin-bottom:6px">现场照片</span>'+
+        '<div class="bm-photos">'+
+          '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23e6f4ff\'/%3E%3Ctext x=\'50\' y=\'55\' text-anchor=\'middle\' font-size=\'32\'%3E📦%3C/text%3E%3C/svg%3E">'+
+          '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23e6f4ff\'/%3E%3Ctext x=\'50\' y=\'55\' text-anchor=\'middle\' font-size=\'32\'%3E📷%3C/text%3E%3C/svg%3E">'+
+          '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23e6f4ff\'/%3E%3Ctext x=\'50\' y=\'55\' text-anchor=\'middle\' font-size=\'32\'%3E📷%3C/text%3E%3C/svg%3E">'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="bm-section">'+
+      '<h4>处理信息</h4>'+
+      (processHtml||'<div style="font-size:14px;color:#999;padding:8px 0">该残损品尚未处理</div>')+
+    '</div>';
+  document.getElementById('backendModal').classList.add('show');
+}
+
+function closeBackendModal(){
+  document.getElementById('backendModal').classList.remove('show');
+}
+
+// 初始化
+renderList();
+</script>
+</body>
+</html>
