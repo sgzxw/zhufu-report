@@ -39,6 +39,8 @@
   .solid-btn { background:#c8102e; color:#fff; border-radius:12px; padding:2px 10px; font-size:10px; }
   .figcap { font-size:12px; text-align:center; color:var(--ink); padding:7px 4px 0; }
   @media (max-width:760px){ .proto-grid { grid-template-columns:repeat(2,1fr); } }
+  .chart-row { display:flex; gap:14px; flex-wrap:wrap; margin:12px 0; }
+  .chart-box { flex:1 1 300px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px 6px; min-width:280px; }
   /* 活动总览海报（参考企微拉新激励计划版式） */
   .poster { background:linear-gradient(165deg,#ffe27a 0%,#ffc75a 55%,#ffb04a 100%); border-radius:16px; padding:24px 26px 20px; color:#6b3300; box-shadow:0 4px 14px rgba(255,170,60,.25); }
   .poster .p-title { text-align:center; font-size:23px; font-weight:800; color:#8a2b00; letter-spacing:1px; margin:0; }
@@ -167,19 +169,81 @@
 
 <section>
   <h2>三、投入产出比评估</h2>
-  <p style="color:#c8102e; font-weight:700; font-size:13.5px; margin:6px 0;">以下销量基于珠港进境店 2026 年 5 月销量下降开始销售额粗略评估，后续通过拉取证件信息的订单准确数据修正评估。</p>
-  <p style="font-size:13px; margin:6px 0;">本次拉新以<b>珠港进境店为主</b>，目标是把流失的旅行团拉回进店。以门店烟类销售额为口径测算：</p>
+  <p style="color:#c8102e; font-weight:700; font-size:13.5px; margin:6px 0;">以下评估基于珠港进境店 2025 年 4–7 月与 2026 年 4–7 月国内旅客销售额与客流报表数据，按 5→6 月同比与环比降低销售额测算拉新产出，后续通过拉取证件信息的订单准确数据修正评估。</p>
+
+  <h3>3.1 数据依据：国内旅客月度销售额与客流对比（4–7 月）</h3>
+  <table style="max-width:860px; font-size:12.5px;">
+    <tr><th>月份</th><th>2025 销售额</th><th>2026 销售额</th><th>销售同比</th><th>2025 订单</th><th>2026 订单</th><th>客流同比</th></tr>
+    <tr><td>4 月</td><td>346.03 万</td><td>409.94 万</td><td style="color:#2e7d32;">+63.91 万（+18.5%）</td><td>8,291</td><td>9,954</td><td style="color:#2e7d32;">+1,663（+20.1%）</td></tr>
+    <tr><td>5 月</td><td>400.96 万</td><td>380.02 万</td><td style="color:#c8102e;">-20.94 万（-5.2%）</td><td>8,932</td><td>9,203</td><td style="color:#2e7d32;">+271（+3.0%）</td></tr>
+    <tr><td><b>6 月</b></td><td>340.01 万</td><td><b>275.99 万</b></td><td style="color:#c8102e;"><b>-64.01 万（-18.8%）</b></td><td>7,741</td><td><b>6,930</b></td><td style="color:#c8102e;"><b>-811（-10.5%）</b></td></tr>
+    <tr><td>7 月</td><td>407.69 万</td><td>310.25 万</td><td style="color:#c8102e;">-97.44 万（-23.9%）</td><td>8,586</td><td>7,751</td><td style="color:#c8102e;">-835（-9.7%）</td></tr>
+    <tr><td><b>合计</b></td><td><b>1,494.69 万</b></td><td><b>1,376.20 万</b></td><td style="color:#c8102e;"><b>-118.49 万（-7.9%）</b></td><td><b>33,550</b></td><td><b>33,838</b></td><td style="color:#6b7280;">基本持平（+0.9%）</td></tr>
+  </table>
+
+  <div class="chart-row">
+    <div class="chart-box">
+      <svg viewBox="0 0 380 215" width="100%" style="max-width:380px;">
+        <text x="14" y="18" font-size="13" font-weight="700" fill="#1f2329">销售额（万港元）</text>
+        <line x1="45" y1="30" x2="45" y2="190" stroke="#e5e7eb"/>
+        <line x1="45" y1="190" x2="355" y2="190" stroke="#e5e7eb"/>
+        <text x="38" y="34" font-size="9" fill="#9aa0a6" text-anchor="end">420</text>
+        <text x="38" y="77" font-size="9" fill="#9aa0a6" text-anchor="end">360</text>
+        <text x="38" y="120" font-size="9" fill="#9aa0a6" text-anchor="end">300</text>
+        <text x="38" y="190" font-size="9" fill="#9aa0a6" text-anchor="end">260</text>
+        <polyline points="50,99 140,40 230,105 320,33" fill="none" stroke="#3f51b5" stroke-width="2.5"/>
+        <polyline points="50,31 140,63 230,173 320,137" fill="none" stroke="#c8871a" stroke-width="2.5"/>
+        <circle cx="50" cy="99" r="4" fill="#3f51b5"/><circle cx="140" cy="40" r="4" fill="#3f51b5"/><circle cx="230" cy="105" r="4" fill="#3f51b5"/><circle cx="320" cy="33" r="4" fill="#3f51b5"/>
+        <circle cx="50" cy="31" r="4" fill="#c8871a"/><circle cx="140" cy="63" r="4" fill="#c8871a"/><circle cx="230" cy="173" r="4" fill="#c8871a"/><circle cx="320" cy="137" r="4" fill="#c8871a"/>
+        <text x="50" y="204" font-size="10" fill="#6b7280" text-anchor="middle">4月</text>
+        <text x="140" y="204" font-size="10" fill="#6b7280" text-anchor="middle">5月</text>
+        <text x="230" y="204" font-size="10" fill="#6b7280" text-anchor="middle">6月</text>
+        <text x="320" y="204" font-size="10" fill="#6b7280" text-anchor="middle">7月</text>
+        <line x1="215" y1="10" x2="237" y2="10" stroke="#3f51b5" stroke-width="2.5"/><text x="242" y="14" font-size="10" fill="#1f2329">2025年</text>
+        <line x1="288" y1="10" x2="310" y2="10" stroke="#c8871a" stroke-width="2.5"/><text x="315" y="14" font-size="10" fill="#1f2329">2026年</text>
+      </svg>
+    </div>
+    <div class="chart-box">
+      <svg viewBox="0 0 380 215" width="100%" style="max-width:380px;">
+        <text x="14" y="18" font-size="13" font-weight="700" fill="#1f2329">客流（订单数）</text>
+        <line x1="45" y1="30" x2="45" y2="190" stroke="#e5e7eb"/>
+        <line x1="45" y1="190" x2="355" y2="190" stroke="#e5e7eb"/>
+        <text x="38" y="34" font-size="9" fill="#9aa0a6" text-anchor="end">10,500</text>
+        <text x="38" y="99" font-size="9" fill="#9aa0a6" text-anchor="end">8,500</text>
+        <text x="38" y="164" font-size="9" fill="#9aa0a6" text-anchor="end">7,000</text>
+        <text x="38" y="190" font-size="9" fill="#9aa0a6" text-anchor="end">6,500</text>
+        <polyline points="50,114 140,87 230,137 320,101" fill="none" stroke="#3f51b5" stroke-width="2.5"/>
+        <polyline points="50,43 140,75 230,172 320,137" fill="none" stroke="#c8871a" stroke-width="2.5"/>
+        <circle cx="50" cy="114" r="4" fill="#3f51b5"/><circle cx="140" cy="87" r="4" fill="#3f51b5"/><circle cx="230" cy="137" r="4" fill="#3f51b5"/><circle cx="320" cy="101" r="4" fill="#3f51b5"/>
+        <circle cx="50" cy="43" r="4" fill="#c8871a"/><circle cx="140" cy="75" r="4" fill="#c8871a"/><circle cx="230" cy="172" r="4" fill="#c8871a"/><circle cx="320" cy="137" r="4" fill="#c8871a"/>
+        <text x="50" y="204" font-size="10" fill="#6b7280" text-anchor="middle">4月</text>
+        <text x="140" y="204" font-size="10" fill="#6b7280" text-anchor="middle">5月</text>
+        <text x="230" y="204" font-size="10" fill="#6b7280" text-anchor="middle">6月</text>
+        <text x="320" y="204" font-size="10" fill="#6b7280" text-anchor="middle">7月</text>
+        <line x1="215" y1="10" x2="237" y2="10" stroke="#3f51b5" stroke-width="2.5"/><text x="242" y="14" font-size="10" fill="#1f2329">2025年</text>
+        <line x1="288" y1="10" x2="310" y2="10" stroke="#c8871a" stroke-width="2.5"/><text x="315" y="14" font-size="10" fill="#1f2329">2026年</text>
+      </svg>
+    </div>
+  </div>
+  <p style="font-size:12.5px; color:#6b7280; margin:4px 0;">数据来源：珠港进境店国内旅客月度销售报表（2025 年 4–7 月 vs 2026 年 4–7 月）。2026 年 5 月起销售额由同比增长转为下降，6 月为谷底（275.99 万），客流与销售额同步下滑，与旅行团进店减少的趋势一致。</p>
+
+  <h3>3.2 拉新产出销售额评估（按 5→6 月同比与环比测算）</h3>
+  <table style="max-width:720px;">
+    <tr><th>测算口径</th><th>降低销售额</th><th>说明</th></tr>
+    <tr><td>6 月同比（vs 2025 年 6 月）</td><td>-64.01 万（-18.8%）</td><td>340.01 万 → 275.99 万</td></tr>
+    <tr><td>6 月环比（vs 2026 年 5 月）</td><td>-104.03 万（-27.4%）</td><td>380.02 万 → 275.99 万</td></tr>
+    <tr><td><b>取同比/环比均值</b></td><td><b style="color:#c8102e;">约 84 万元/月</b></td><td>（64.01 + 104.03）÷ 2 ≈ 84.02 万，作为本次拉新可恢复销售额评估（估算）</td></tr>
+  </table>
+
+  <h3>3.3 投入产出测算</h3>
   <table style="max-width:720px;">
     <tr><th>项目</th><th>数值</th><th>说明</th></tr>
-    <tr><td>当前烟类月销售额</td><td>280 万元</td><td>旅行团流失后水平，为减少前的 80%</td></tr>
-    <tr><td>旅行团拉动销售额</td><td>70 万元/月</td><td>减少前月销售额 350 万元的 20%，即流失部分</td></tr>
-    <tr><td>目标</td><td>拉回减少前水平</td><td>通过拉新让旅行团重新进店消费</td></tr>
-    <tr><td>积分投入</td><td>约 1.05 万元/月</td><td>恢复销售额 70 万 × 1.5% 奖励比例</td></tr>
-    <tr><td>产出销售额</td><td>最高 70 万元/月</td><td>旅行团恢复带来的增量销售</td></tr>
-    <tr><td>产出毛利</td><td>约 38.5 万元/月</td><td>按 55% 烟类毛利率测算</td></tr>
-    <tr><td><b>投入产出比</b></td><td><b style="color:#c8102e;">约 1 : 37</b></td><td>投入 1.05 万积分成本，换回约 38.5 万毛利</td></tr>
+    <tr><td>拉新产出销售额</td><td>约 84 万元/月</td><td>按 5→6 月同比/环比降低额均值测算（3.2 节）</td></tr>
+    <tr><td>积分投入</td><td>约 1.26 万元/月</td><td>恢复销售额 84 万 × 1.5% 奖励比例</td></tr>
+    <tr><td>产出毛利</td><td>约 46.2 万元/月</td><td>84 万 × 55% 烟类毛利率</td></tr>
+    <tr><td><b>投入产出比</b></td><td><b style="color:#c8102e;">约 1 : 37</b></td><td>投入 1.26 万积分成本，换回约 46.2 万毛利</td></tr>
   </table>
-  <div class="note">以上为旅行团<b>完全恢复</b>口径的测算；恢复程度越高，投入产出比保持不变（约 1 : 37），月度绝对收益线性增长。若叠加烟类以外品类消费，实际产出更高。</div>
+  <div class="note">以上为旅行团客流<b>完全恢复</b>口径的估算（基于 5→6 月同比与环比降低额均值）；恢复程度越高，投入产出比保持不变（约 1 : 37），月度绝对收益线性增长。若叠加烟类以外品类消费，实际产出更高。后续将通过拉取证件信息的订单准确数据修正评估。</div>
 </section>
 
 <section>
