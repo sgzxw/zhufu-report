@@ -39,6 +39,25 @@
   .solid-btn { background:#c8102e; color:#fff; border-radius:12px; padding:2px 10px; font-size:10px; }
   .figcap { font-size:12px; text-align:center; color:var(--ink); padding:7px 4px 0; }
   @media (max-width:760px){ .proto-grid { grid-template-columns:repeat(2,1fr); } }
+  /* 活动总览海报（参考企微拉新激励计划版式） */
+  .poster { background:linear-gradient(165deg,#ffe27a 0%,#ffc75a 55%,#ffb04a 100%); border-radius:16px; padding:24px 26px 20px; color:#6b3300; box-shadow:0 4px 14px rgba(255,170,60,.25); }
+  .poster .p-title { text-align:center; font-size:23px; font-weight:800; color:#8a2b00; letter-spacing:1px; margin:0; }
+  .poster .p-title .hl { color:#c8102e; }
+  .poster .p-sub { text-align:center; margin:9px 0 15px; }
+  .poster .p-sub span { display:inline-block; background:rgba(255,255,255,.78); border:1px solid #f0b25a; color:#8a4a00; border-radius:16px; padding:2px 13px; font-size:12.5px; margin:3px 3px 0; }
+  .rule { display:flex; align-items:flex-start; gap:11px; background:rgba(255,255,255,.82); border-radius:10px; padding:8px 13px; margin:8px 0; }
+  .rule .num { flex-shrink:0; width:24px; height:24px; border-radius:50%; background:#c8102e; color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:13px; margin-top:2px; }
+  .rule .r-body { font-size:13.5px; }
+  .rule .r-body b { color:#8a2b00; }
+  .guide { margin-top:15px; text-align:center; }
+  .guide .g-title { display:inline-block; background:#c8102e; color:#fff; border-radius:16px; padding:3px 24px; font-size:14px; font-weight:700; margin-bottom:11px; letter-spacing:5px; }
+  .g-steps { display:flex; align-items:stretch; }
+  .g-step { flex:1; background:rgba(255,255,255,.88); border-radius:10px; padding:9px 6px; text-align:center; }
+  .g-step .g-ico { font-size:19px; }
+  .g-step .g-name { font-weight:700; color:#8a2b00; font-size:12.5px; margin-top:3px; }
+  .g-step .g-desc { font-size:10.5px; color:#9a6a2b; margin-top:2px; line-height:1.4; }
+  .g-arrow { align-self:center; color:#c8102e; font-weight:800; padding:0 5px; font-size:15px; }
+  @media (max-width:760px){ .g-steps { flex-wrap:wrap; } .g-step { flex:1 1 40%; margin-bottom:6px; } }
 </style>
 </head>
 <body>
@@ -47,6 +66,33 @@
 <header class="hero">
   <h1>线下门店「团长-团员」拉新积分奖励功能 · 产品设计方案</h1>
 </header>
+
+<section>
+  <h2>方案总览（一图看懂）</h2>
+  <div class="poster">
+    <h1 class="p-title">全员<span class="hl">「企微拉新」</span>积分奖励计划</h1>
+    <div class="p-sub">
+      <span>人人可参加</span><span>无需资料审核</span><span>无需转账</span><span>积分即到账</span>
+    </div>
+    <div class="rule"><div class="num">1</div><div class="r-body"><b>全员一键参加</b>：扫招募码即可加入推广员（团长），无需提交资料、无需人工审核</div></div>
+    <div class="rule"><div class="num">2</div><div class="r-body"><b>注册即奖积分</b>：团员注册并绑定成功，团长直接获得积分奖励</div></div>
+    <div class="rule"><div class="num">3</div><div class="r-body"><b>订单比例送积分</b>：按商品品类/单品设置订单送积分比例，单品优先、设 0 不送</div></div>
+    <div class="rule"><div class="num">4</div><div class="r-body"><b>积分直达账户</b>：奖励自动入账小程序积分账户，全程无需现金转账</div></div>
+    <div class="guide">
+      <div class="g-title">操作指引</div>
+      <div class="g-steps">
+        <div class="g-step"><div class="g-ico">📱</div><div class="g-name">扫招募码</div><div class="g-desc">企微 / 门店物料</div></div>
+        <div class="g-arrow">➜</div>
+        <div class="g-step"><div class="g-ico">✅</div><div class="g-name">一键申请</div><div class="g-desc">无需审核即成团长</div></div>
+        <div class="g-arrow">➜</div>
+        <div class="g-step"><div class="g-ico">🔗</div><div class="g-name">分享拉新</div><div class="g-desc">拉新码 / 任意页面分享</div></div>
+        <div class="g-arrow">➜</div>
+        <div class="g-step"><div class="g-ico">🎁</div><div class="g-name">积分到账</div><div class="g-desc">注册 + 订单双向奖励</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:12px; color:#6b7280; margin-top:8px;">注：总览版式参考现有「企微拉新激励计划」推广物料风格，规则文案按本方案口径精简。</p>
+</section>
 
 <section>
   <h2>一、背景与目标</h2>
