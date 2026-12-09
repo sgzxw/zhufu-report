@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>陈列分析日报</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:14px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#e9ecf1;color:#1a1a1a;line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:16px 8px}
+.app{max-width:520px;width:100%;background:#f5f6f8;min-height:100vh;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(15,35,70,.15)}
+.statusbar{background:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#333;border-bottom:.5px solid #eee}
+.head{background:linear-gradient(135deg,#12336e 0%,#1e55a4 100%);padding:12px 16px;display:flex;align-items:center;gap:12px;color:#fff}
+.head .back{width:20px;height:20px;flex:none}
+.head .tt{font-size:17px;font-weight:500;flex:1;text-align:center}
+.head .more{width:20px;height:20px;flex:none}
+.logobar{background:linear-gradient(135deg,#12336e 0%,#1e55a4 100%);padding:2px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logobar .l{display:flex;align-items:center;gap:9px}
+.logobar .logo{width:36px;height:36px;background:#E02020;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;box-shadow:0 2px 6px rgba(224,32,32,.4)}
+.logobar .nm{color:#fff;font-size:17px;font-weight:700;letter-spacing:1px;line-height:1.15}
+.logobar .en{color:rgba(255,255,255,.75);font-size:8.5px;letter-spacing:.5px;line-height:1}
+.logobar .ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logobar .sel{background:rgba(255,255,255,.95);border-radius:20px;padding:5px 10px;font-size:12px;color:#333;border:none;font-weight:500;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23666' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:22px;max-width:130px}
+.logobar .date{background:rgba(255,255,255,.95);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:5px;font-size:12px;color:#333;font-weight:500}
+.content{padding:12px 10px 24px}
+
+.ovcard{background:#fff;border-radius:16px;padding:14px 12px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.ov-head{display:flex;align-items:center;gap:8px;padding:0 2px 12px}
+.ov-head .ic{width:22px;height:22px;background:linear-gradient(135deg,#0D9488,#2DD4BF);border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none}
+.ov-head .t{font-size:15.5px;font-weight:700;color:#1a1a1a}
+.ov-head .help{margin-left:auto;width:17px;height:17px;border:1.5px solid #B9C4D4;border-radius:50%;color:#8296B3;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+.timetabs{display:flex;background:#F3F5F9;border-radius:8px;padding:2px;margin-bottom:12px}
+.timetab{flex:1;text-align:center;padding:6px 0;font-size:12px;color:#64748B;border-radius:6px;cursor:pointer;font-weight:500;transition:all .2s}
+.timetab.act{background:#0D9488;color:#fff;font-weight:700}
+
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scard{background:linear-gradient(160deg,#E0F4F2 0%,#F8FFFE 70%);border-radius:12px;padding:11px 13px}
+.scard .k{font-size:11px;color:#8A93A3;white-space:nowrap}
+.scard .v{font-size:20px;font-weight:800;color:#0D9488;line-height:1.2;margin-top:3px;letter-spacing:.2px}
+.scard .v small{font-size:11px;font-weight:600;margin-left:1px}
+.scard .d{display:flex;gap:10px;margin-top:4px;font-size:10px;color:#888;flex-wrap:wrap}
+.up{color:#E02020}
+.down{color:#00B42A}
+.flat{color:#94A3B8;font-weight:500}
+.dv{display:inline-flex;align-items:center;gap:2px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.sec{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.sec-head{display:flex;align-items:center;gap:6px;padding:12px 14px;color:#fff;background:#0D9488}
+.sec-head .ic{width:15px;height:15px;flex:none}
+.sec-head .t{font-size:14px;font-weight:500}
+.sec-head .sub{margin-left:auto;font-size:10px;opacity:.85}
+.sec-body{padding:12px 14px}
+.chart{position:relative;width:100%}
+.lgnd{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:11px;color:#666;margin-bottom:6px}
+.lgnd span{display:flex;align-items:center;gap:4px}
+.lgnd i{width:12px;height:3px;border-radius:2px;display:inline-block}
+
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{background:#F8FAFC;color:#374151;font-weight:500;text-align:left;padding:7px 8px;border-bottom:.5px solid #E5E7EB;white-space:nowrap}
+.tbl td{padding:8px;border-bottom:.5px solid #F3F4F6;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .c{text-align:center}
+.tbl tr.hl td{background:#F0FDFA}
+.rank-no{display:inline-block;width:18px;height:18px;border-radius:5px;background:#E0F4F2;color:#0D9488;font-size:11px;font-weight:700;text-align:center;line-height:18px}
+.rank-no.top{background:#0D9488;color:#fff}
+
+/* 预警标签 */
+.wtag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:6px;font-weight:700}
+.wtag.red{background:#FEECEC;color:#D03050}
+.wtag.orange{background:#FFF3E8;color:#E37318}
+.wtag.yellow{background:#FEFCE8;color:#CA8A04}
+
+/* 门店组织列表 */
+.org-tabs{display:flex;background:#F3F5F9;border-radius:8px;padding:2px;margin-bottom:10px}
+.org-tab{flex:1;text-align:center;padding:5px 0;font-size:12px;color:#64748B;border-radius:6px;cursor:pointer;font-weight:500}
+.org-tab.act{background:#1E55A4;color:#fff;font-weight:700}
+.grp-row td{background:#EFF6FF;font-weight:700;color:#1E3A8A;font-size:12px;padding:8px;border-bottom:.5px solid #DBEAFE}
+.grp-row .tag{display:inline-block;font-size:10px;background:#1E55A4;color:#fff;border-radius:4px;padding:1px 6px;margin-right:5px;vertical-align:1px}
+.store-row td:first-child{padding-left:20px}
+
+.calib{background:#F7F8FA;border-radius:8px;padding:9px 12px;font-size:10.5px;color:#94A3B8;line-height:1.8;margin-top:10px}
+.calib b{color:#555}
+.foot{padding:8px 16px 20px;text-align:center;font-size:10px;color:#999}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="statusbar">
+  <span>9:41</span>
+  <span style="display:flex;gap:4px;">
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="2" y="5" width="3" height="7" rx="0.5" fill="#333"/><rect x="6" y="3" width="3" height="9" rx="0.5" fill="#333"/><rect x="10" y="1" width="3" height="11" rx="0.5" fill="#333"/><rect x="14" y="0" width="3" height="12" rx="0.5" fill="#333"/></svg>
+  </span>
+</div>
+
+<div class="head">
+  <svg class="back" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" onclick="location.href='index.html'"><path d="M15 18l-6-6 6-6"/></svg>
+  <span class="tt">陈列分析日报</span>
+  <svg class="more" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+</div>
+
+<div class="logobar">
+  <div class="l">
+    <div class="logo">D</div>
+    <div>
+      <div class="nm">珠海免税</div>
+      <div class="en">ZHUHAI DUTY FREE</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <select class="sel" id="storeSel">
+      <option>全部门店（集团汇总）</option>
+      <optgroup label="拱北店">
+        <option>拱北店（进境+出境）</option>
+        <option>├ 拱北进境店</option>
+        <option>└ 拱北出境店</option>
+      </optgroup>
+      <optgroup label="大桥店">
+        <option>大桥店（珠港+珠澳）</option>
+        <option>├ 珠港进境店</option>
+        <option>├ 珠港出境店</option>
+        <option>├ 珠澳进境店</option>
+        <option>└ 珠澳出境店</option>
+      </optgroup>
+      <optgroup label="横琴店">
+        <option>横琴店（进境+出境）</option>
+        <option>├ 横琴进境店</option>
+        <option>└ 横琴出境店</option>
+      </optgroup>
+      <optgroup label="青茂店">
+        <option>青茂店（进境+出境）</option>
+        <option>├ 青茂进境店</option>
+        <option>└ 青茂出境店</option>
+      </optgroup>
+    </select>
+    <span class="date">
+      <span>2026-11-25</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ===== 集团陈列经营汇总 ===== -->
+<div class="ovcard">
+  <div class="ov-head">
+    <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg></span>
+    <span class="t">集团陈列经营汇总<span style="font-weight:400;font-size:12.5px">(币别：人民币)</span></span>
+    <span class="help">?</span>
+  </div>
+
+  <div class="timetabs" id="timeTabs">
+    <div class="timetab" data-t="year">年</div>
+    <div class="timetab" data-t="quarter">季度</div>
+    <div class="timetab act" data-t="month">月</div>
+    <div class="timetab" data-t="week">周</div>
+  </div>
+
+  <div class="sumgrid">
+    <div class="scard">
+      <div class="k">总陈列数</div>
+      <div class="v" id="cntTotal">1,286<small>个</small></div>
+      <div class="d"><span>环比 <span class="dv" id="dTotalMom"></span></span><span>同比 <span class="dv" id="dTotalYoy"></span></span></div>
+    </div>
+    <div class="scard">
+      <div class="k">空陈列数</div>
+      <div class="v" id="cntEmpty" style="color:#D97706">71<small>个</small></div>
+      <div class="d"><span>环比 <span class="dv" id="dEmptyMom"></span></span><span>同比 <span class="dv" id="dEmptyYoy"></span></span></div>
+    </div>
+    <div class="scard">
+      <div class="k">断货陈列数</div>
+      <div class="v" id="cntOut" style="color:#D03050">39<small>个</small></div>
+      <div class="d"><span>环比 <span class="dv" id="dOutMom"></span></span><span>同比 <span class="dv" id="dOutYoy"></span></span></div>
+    </div>
+    <div class="scard" id="misCard" style="cursor:pointer;position:relative">
+      <div class="k">陈列商品不一致数</div>
+      <div class="v" id="cntMis" style="color:#7C3AED">28<small>个</small></div>
+      <div class="d"><span>环比 <span class="dv" id="dMisMom"></span></span><span>同比 <span class="dv" id="dMisYoy"></span></span></div>
+      <div style="position:absolute;right:10px;top:9px;font-size:10px;color:#7C3AED;font-weight:700;background:#F5F3FF;border-radius:6px;padding:2px 6px">查看详情 ›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 陈列位类型贡献 ===== -->
+<div class="sec">
+  <div class="sec-head">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+    <span class="t" id="pieTitle">陈列位类型销售贡献</span>
+    <span class="sub" id="pieSub">本月</span>
+  </div>
+  <div class="sec-body">
+    <div class="chart" style="height:200px;"><canvas id="c_pie" role="img" aria-label="陈列位类型销售贡献占比图">陈列位类型销售贡献占比</canvas></div>
+  </div>
+</div>
+
+<!-- ===== 重点陈列位 TOP10 ===== -->
+<div class="sec">
+  <div class="sec-head">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+    <span class="t">重点陈列位 TOP10</span>
+    <span class="sub">按销售额</span>
+  </div>
+  <div class="sec-body">
+    <div style="overflow-x:auto;">
+      <table class="tbl" id="spotTbl"></table>
+    </div>
+    <div class="calib"><b>口径说明：</b>陈列位销售额 = 归属至该陈列位商品的销售金额合计（按商品主陈列位归属，一商品仅归一个陈列位）；销售占比 = 陈列位销售额 ÷ 集团总销售额。</div>
+  </div>
+</div>
+
+<!-- ===== 陈列调整效果对比 ===== -->
+<div class="sec">
+  <div class="sec-head" style="background:#1E55A4;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M8 3 5 6l3 3"/><path d="M16 3l3 3-3 3"/><path d="M5 6h14"/><path d="M3 12h18"/><path d="M8 21l-3-3 3-3"/><path d="M16 21l3-3-3-3"/><path d="M5 18h14"/></svg>
+    <span class="t">陈列调整效果对比</span>
+    <span class="sub">近30天完成调整</span>
+  </div>
+  <div class="sec-body">
+    <div style="overflow-x:auto;">
+      <table class="tbl" id="adjTbl"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 低效陈列预警 ===== -->
+<div class="sec">
+  <div class="sec-head" style="background:#D03050;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+    <span class="t">低效陈列预警</span>
+    <span class="sub" id="warnCnt">共8个</span>
+  </div>
+  <div class="sec-body">
+    <div style="overflow-x:auto;">
+      <table class="tbl" id="warnTbl"></table>
+    </div>
+    <div class="calib"><b>预警规则：</b><span class="wtag red">红色</span>动销率＜40%且周坪效＜集团均值30%；<span class="wtag orange">橙色</span>动销率＜50%或连续两周销售额环比下降＞20%；<span class="wtag yellow">黄色</span>动销率低于集团均值10pt以上。</div>
+  </div>
+</div>
+
+<!-- ===== 集团汇总与门店列表（陈列口径） ===== -->
+<div class="sec">
+  <div class="sec-head" style="background:#334155;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l5-4 5 4v14"/></svg>
+    <span class="t">陈列分析 · 集团汇总与门店列表</span>
+    <span class="sub" id="orgSub">本月口径</span>
+  </div>
+  <div class="sec-body">
+    <div class="org-tabs" id="orgTabs">
+      <div class="org-tab" data-t="year">年</div>
+      <div class="org-tab" data-t="quarter">季度</div>
+      <div class="org-tab act" data-t="month">月</div>
+      <div class="org-tab" data-t="week">周</div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="tbl" id="orgTbl"></table>
+    </div>
+    <div class="calib"><b>门店组织口径：</b>拱北店（拱北进境店＋拱北出境店）、大桥店（珠港进境店＋珠港出境店＋珠澳进境店＋珠澳出境店）、横琴店（横琴进境店＋横琴出境店）、青茂店（青茂进境店＋青茂出境店）；表格先列集团汇总，再按门店组与门店列示当前陈列情况（总陈列数、空陈列数、断货陈列数、陈列商品不一致数）。</div>
+  </div>
+</div>
+
+<div class="foot">───── ©2026 珠海免税 · 数据可视化 ─────<br>数据更新时间：2026-11-25</div>
+
+</div>
+
+<!-- ===== 陈列商品不一致详情弹层 ===== -->
+<div id="misModal" style="display:none;position:fixed;inset:0;z-index:99;background:rgba(15,23,42,.45)">
+  <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,520px);max-height:82vh;background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 16px 48px rgba(0,0,0,.25)">
+    <div style="background:#7C3AED;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px;flex:none">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+      <span style="font-size:14px;font-weight:600;flex:1">陈列商品不一致详情</span>
+      <span id="misModalSub" style="font-size:10px;opacity:.85">本月口径</span>
+      <span id="misClose" style="cursor:pointer;font-size:20px;line-height:1;padding:0 2px">&times;</span>
+    </div>
+    <div style="overflow:auto;padding:10px 12px">
+      <table class="tbl" id="misTbl"></table>
+      <div class="calib"><b>不一致定义：</b>实际陈列商品与陈列位系统规划商品（或报备商品）不一致，含串货上柜、临时换品未报备、断货替位等情形；数据按陈列位巡检＋销售归因比对生成。</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,sans-serif';
+  Chart.defaults.font.size=11;
+  Chart.defaults.color='#64748B';
+
+  /* ================= 集团陈列汇总（按时间维度） ================= */
+  var SUM = {
+    year:    {sales:6420.8, spots:1286, effect:4162.5, rate:74.2, salesYoy:9.6,  salesMom:null, spotMom:1.2,  spotYoy:4.6,  effMom:null, effYoy:6.8, rateMom:null, rateYoy:2.1, sub:'年度累计'},
+    quarter: {sales:1862.4, spots:1292, effect:1206.8, rate:75.6, salesYoy:7.2,  salesMom:4.6,  spotMom:0.4,  spotYoy:3.8,  effMom:3.2,  effYoy:5.4, rateMom:0.8,  rateYoy:1.6, sub:'本季累计'},
+    month:   {sales:186.5,  spots:1286, effect:286.4,  rate:76.8, salesYoy:6.4,  salesMom:5.2,  spotMom:0.6,  spotYoy:3.2,  effMom:4.1,  effYoy:4.8, rateMom:1.2,  rateYoy:1.8, sub:'本月累计'},
+    week:    {sales:44.6,   spots:1283, effect:68.4,   rate:77.4, salesYoy:4.8,  salesMom:2.4,  spotMom:0.2,  spotYoy:2.8,  effMom:1.8,  effYoy:3.6, rateMom:0.6,  rateYoy:1.2, sub:'本周累计'}
+  };
+
+  /* ================= 陈列健康度口径（按时间维度的空置/断货/不一致比率%） ================= */
+  var RATES = {
+    year:    {empty:5.6, out:3.2, mis:2.4},
+    quarter: {empty:5.2, out:3.0, mis:2.2},
+    month:   {empty:4.8, out:2.7, mis:1.9},
+    week:    {empty:4.5, out:2.5, mis:1.6}
+  };
+  /* 各维度四个指标的环比/同比（%） */
+  var DELTAS = {
+    year:    {total:{mom:null, yoy:4.6},  empty:{mom:null, yoy:-6.2}, out:{mom:null, yoy:-8.4}, mis:{mom:null, yoy:-11.6}},
+    quarter: {total:{mom:0.5,  yoy:3.8},  empty:{mom:-2.4, yoy:-5.8}, out:{mom:-3.1, yoy:-7.6}, mis:{mom:-4.8, yoy:-10.2}},
+    month:   {total:{mom:0.2,  yoy:3.2},  empty:{mom:-3.6, yoy:-5.2}, out:{mom:-4.2, yoy:-6.8}, mis:{mom:-6.4, yoy:-9.8}},
+    week:    {total:{mom:-0.2, yoy:2.8},  empty:{mom:-2.8, yoy:-4.6}, out:{mom:-3.5, yoy:-5.9}, mis:{mom:-5.2, yoy:-8.6}}
+  };
+  /* 门店健康度系数（越小越健康） */
+  function snapshot(t){
+    var r=RATES[t], list=[];
+    STORES.forEach(function(st){
+      list.push({grp:st.grp, name:st.name, total:st.spots,
+        empty:Math.round(st.spots*r.empty*st.iss/100),
+        out:  Math.round(st.spots*r.out *st.iss/100),
+        mis:  Math.round(st.spots*r.mis *st.iss/100)});
+    });
+    return list;
+  }
+
+  /* 陈列商品不一致明细（巡检+销售归因比对） */
+  var MISMATCH = [
+    ['珠港出境店', '免税数码端架',   '佳能旅行装套装',   '杂牌手机壳',     '整层错位陈列'],
+    ['珠澳出境店', '轻奢饰品柜',     'Pandora串饰',      '未知品牌饰品',   '串货商品上柜'],
+    ['横琴出境店', '进口食品端架',   '费列罗礼盒',       '盼盼散装零食',   '计划外替位'],
+    ['青茂出境店', '香化小样柜',     '雅诗兰黛小样',     '国产试用装',     '小样混放'],
+    ['珠港进境店', '旅行装收银位',   '欧乐B旅行装',      '高露洁促销装',   '临促替换未报备'],
+    ['拱北出境店', '玩具货架B区',    'Jellycat兔子',     '国产毛绒玩偶',   '供应商调换'],
+    ['横琴进境店', '母婴用品货架',   '爱他美奶粉3段',    '合生元替代',     '断货替位'],
+    ['青茂进境店', '数码配件端架',   'Anker充电宝',      '罗马仕',         '低价品替换'],
+    ['拱北进境店', '香水岛C位',      '香奈儿5号',        '迪奥真我',       '主推位轮换未同步'],
+    ['珠港进境店', '保健品堆头',     'Swisse钙片',       '汤臣倍健',       '堆头临时换品']
+  ];
+
+  /* 陈列位类型贡献（占比固定，销售额随时间维度缩放） */
+  var SPOT_TYPES = [
+    {name:'品牌专柜', f:0.34, color:'#0D9488'},
+    {name:'端架', f:0.22, color:'#1E55A4'},
+    {name:'黄金货架', f:0.18, color:'#D97706'},
+    {name:'堆头', f:0.14, color:'#7C3AED'},
+    {name:'收银台邻位', f:0.12, color:'#DB2777'}
+  ];
+
+  /* 重点陈列位 TOP10（月度销售额，万元） */
+  var SPOTS = [
+    ['中华/荷花烟专柜', '拱北进境店', 42, 18.6, 6.9, 4.2],
+    ['茅台·五粮液名酒柜', '拱北进境店', 26, 14.2, 5.3, 2.8],
+    ['马爹利/轩尼诗干邑岛', '拱北出境店', 34, 11.8, 4.4, 1.6],
+    ['雅诗兰黛/兰蔻美妆岛', '拱北进境店', 58, 10.4, 3.9, 6.8],
+    ['高希霸/蒙特雪茄柜', '拱北进境店', 46, 8.6, 3.2, -2.4],
+    ['SK-II/海蓝之谜专柜', '横琴进境店', 32, 7.2, 2.7, 8.4],
+    ['香奈儿/迪奥香水美妆岛', '拱北出境店', 44, 6.8, 2.6, 5.2],
+    ['Swisse保健品堆头', '横琴进境店', 28, 5.4, 2.0, 12.6],
+    ['费列罗/零食端架', '拱北出境店', 52, 4.8, 1.8, 3.4],
+    ['Jellycat玩偶主题堆头', '横琴进境店', 36, 4.2, 1.6, 18.2]
+  ];
+
+  /* 陈列调整效果对比 */
+  var ADJUST = [
+    ['拱北进境店', '中华烟专柜 → 端架加高', '单排 → 双排错层', 3.2, 4.6, '+43.8%'],
+    ['拱北出境店', '干邑岛灯光升级', '暖光 → 重点射灯', 5.4, 6.8, '+25.9%'],
+    ['横琴进境店', '保健品堆头迁移', '店内角落 → 入口第一堆', 2.1, 3.4, '+61.9%'],
+    ['拱北进境店', '香水岛扩大', '4㎡ → 7㎡环岛', 4.8, 6.2, '+29.2%'],
+    ['珠澳进境店', '零食端架换品', '低效SKU → 费列罗', 1.2, 1.8, '+50.0%'],
+    ['青茂进境店', '香化柜台压缩', '6㎡ → 4㎡腾给烟柜', 2.6, 2.1, '-19.2%']
+  ];
+
+  /* 低效陈列预警 */
+  var WARN = [
+    ['珠港出境店', '免税数码端架', 24, 0.6, '32.4%', 'red'],
+    ['珠澳出境店', ' luxury饰品柜', 18, 0.4, '28.6%', 'red'],
+    ['横琴出境店', '进口食品端架', 42, 1.2, '38.2%', 'orange'],
+    ['青茂出境店', '香化小样柜', 36, 0.8, '41.6%', 'orange'],
+    ['珠港进境店', '旅行装收银位', 48, 1.4, '44.8%', 'orange'],
+    ['拱北出境店', '玩具货架B区', 56, 2.2, '48.2%', 'yellow'],
+    ['横琴进境店', '母婴用品货架', 38, 1.8, '52.6%', 'yellow'],
+    ['青茂进境店', '数码配件端架', 30, 1.1, '55.4%', 'yellow']
+  ];
+
+  /* ================= 门店组织 ================= */
+  var STORES = [
+    {grp:'拱北店', name:'拱北进境店', w:0.5489, spots:386, rate:79.2, iss:0.9},
+    {grp:'拱北店', name:'拱北出境店', w:0.1896, spots:312, rate:76.4, iss:1.0},
+    {grp:'大桥店', name:'珠港进境店', w:0.0379, spots:118, rate:71.2, iss:1.3},
+    {grp:'大桥店', name:'珠港出境店', w:0.0025, spots:62,  rate:38.6, iss:2.1},
+    {grp:'大桥店', name:'珠澳进境店', w:0.0492, spots:126, rate:69.8, iss:1.25},
+    {grp:'大桥店', name:'珠澳出境店', w:0.0006, spots:48,  rate:42.2, iss:1.9},
+    {grp:'横琴店', name:'横琴进境店', w:0.1270, spots:148, rate:74.6, iss:1.05},
+    {grp:'横琴店', name:'横琴出境店', w:0.0222, spots:54,  rate:46.8, iss:1.8},
+    {grp:'青茂店', name:'青茂进境店', w:0.0057, spots:18,  rate:56.2, iss:1.4},
+    {grp:'青茂店', name:'青茂出境店', w:0.0168, spots:14,  rate:58.4, iss:1.3}
+  ];
+  var GRPS = ['拱北店','大桥店','横琴店','青茂店'];
+
+  /* ================= 状态 ================= */
+  var curTime='month', curOrgT='month';
+
+  function fmt(v){
+    var s=v>=100?v.toFixed(1):v.toFixed(2);
+    var parts=s.split('.');
+    parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    return parts.join('.')+'万';
+  }
+  function arrowSVG(up){
+    var c = up ? '#E02020' : '#00B42A';
+    return up
+      ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="3"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>'
+      : '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="3"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>';
+  }
+  function deltaHTML(id,val,unit,digits){
+    var el=document.getElementById(id);
+    if(val===null||val===undefined){el.className='dv flat';el.textContent='—';return;}
+    var up=val>=0;
+    el.className='dv '+(up?'up':'down');
+    el.innerHTML=(up?'+':'-')+Math.abs(val).toFixed(digits)+unit+arrowSVG(up);
+  }
+
+  /* ================= 渲染：陈列健康度汇总卡 ================= */
+  function renderSummary(){
+    var s=SUM[curTime], snap=snapshot(curTime), d=DELTAS[curTime];
+    var tot={total:0, empty:0, out:0, mis:0};
+    snap.forEach(function(x){ tot.total+=x.total; tot.empty+=x.empty; tot.out+=x.out; tot.mis+=x.mis; });
+    document.getElementById('cntTotal').innerHTML=tot.total.toLocaleString()+'<small>个</small>';
+    document.getElementById('cntEmpty').innerHTML=tot.empty+'<small>个</small>';
+    document.getElementById('cntOut').innerHTML=tot.out+'<small>个</small>';
+    document.getElementById('cntMis').innerHTML=tot.mis+'<small>个</small>';
+    deltaHTML('dTotalMom', d.total.mom, '%', 1);
+    deltaHTML('dTotalYoy', d.total.yoy, '%', 1);
+    deltaHTML('dEmptyMom', d.empty.mom, '%', 1);
+    deltaHTML('dEmptyYoy', d.empty.yoy, '%', 1);
+    deltaHTML('dOutMom',   d.out.mom,   '%', 1);
+    deltaHTML('dOutYoy',   d.out.yoy,   '%', 1);
+    deltaHTML('dMisMom',   d.mis.mom,   '%', 1);
+    deltaHTML('dMisYoy',   d.mis.yoy,   '%', 1);
+    renderPie();
+    renderOrg();
+  }
+
+  /* ================= 渲染：类型贡献环形图 ================= */
+  var pieChart=null;
+  function renderPie(){
+    var s=SUM[curTime];
+    var labels=SPOT_TYPES.map(function(t){return t.name;});
+    var data=SPOT_TYPES.map(function(t){return +(s.sales*t.f).toFixed(1);});
+    document.getElementById('pieSub').textContent={year:'年度',quarter:'本季',month:'本月',week:'本周'}[curTime];
+    if(pieChart) pieChart.destroy();
+    pieChart=new Chart(document.getElementById('c_pie'),{
+      type:'doughnut',
+      data:{labels:labels,datasets:[{data:data,backgroundColor:SPOT_TYPES.map(function(t){return t.color;}),borderWidth:2,borderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
+        plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:10}},
+        tooltip:{callbacks:{label:function(c){var tot=c.dataset.data.reduce(function(a,b){return a+b;},0);return c.label+': '+c.raw+'万 ('+(c.raw/tot*100).toFixed(1)+'%)';}}}}}
+    });
+  }
+
+  /* ================= 渲染：重点陈列位TOP10 ================= */
+  function renderSpots(){
+    var html='<tr><th>排名</th><th>陈列位</th><th>门店</th><th class="c">SKU</th><th class="r">销售额</th><th class="r">占比</th><th class="c">环比</th></tr>';
+    SPOTS.forEach(function(r,i){
+      html+='<tr'+(i<3?' class="hl"':'')+'><td><span class="rank-no'+(i<3?' top':'')+'">'+(i+1)+'</span></td>'+
+        '<td>'+r[0]+'</td><td>'+r[1]+'</td><td class="c">'+r[2]+'</td>'+
+        '<td class="r">'+r[3].toFixed(1)+'万</td><td class="r">'+r[4].toFixed(1)+'%</td>'+
+        '<td class="c '+(r[5]>=0?'up':'down')+'">'+(r[5]>=0?'+':'')+r[5].toFixed(1)+'%'+arrowSVG(r[5]>=0)+'</td></tr>';
+    });
+    document.getElementById('spotTbl').innerHTML=html;
+  }
+
+  /* ================= 渲染：陈列调整效果 ================= */
+  function renderAdjust(){
+    var html='<tr><th>门店</th><th>陈列位</th><th>调整内容</th><th class="r">调整前日销</th><th class="r">调整后日销</th><th class="c">增幅</th></tr>';
+    ADJUST.forEach(function(r,i){
+      var up=r[5].indexOf('+')===0;
+      html+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td>'+
+        '<td class="r">'+r[3].toFixed(1)+'万</td><td class="r">'+r[4].toFixed(1)+'万</td>'+
+        '<td class="c '+(up?'up':'down')+'">'+r[5]+'</td></tr>';
+    });
+    document.getElementById('adjTbl').innerHTML=html;
+  }
+
+  /* ================= 渲染：低效陈列预警 ================= */
+  function renderWarn(){
+    var html='<tr><th>门店</th><th>陈列位</th><th class="c">SKU数</th><th class="r">周销售额</th><th class="c">动销率</th><th class="c">预警</th></tr>';
+    WARN.forEach(function(r){
+      html+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="c">'+r[2]+'</td>'+
+        '<td class="r">'+r[3].toFixed(1)+'万</td><td class="c">'+r[4]+'</td>'+
+        '<td class="c"><span class="wtag '+r[5]+'">'+(r[5]==='red'?'红色':(r[5]==='orange'?'橙色':'黄色'))+'</span></td></tr>';
+    });
+    document.getElementById('warnTbl').innerHTML=html;
+    document.getElementById('warnCnt').textContent='共'+WARN.length+'个';
+  }
+
+  /* ================= 渲染：门店陈列情况（集团汇总 + 各门店） ================= */
+  function renderOrg(){
+    var s=SUM[curOrgT];
+    document.getElementById('orgSub').textContent=s.sub;
+    var snap=snapshot(curOrgT);
+    var grpMap={};
+    GRPS.forEach(function(g){grpMap[g]={total:0,empty:0,out:0,mis:0,stores:[]};});
+    var tot={total:0, empty:0, out:0, mis:0};
+    snap.forEach(function(x){
+      var g=grpMap[x.grp];
+      g.total+=x.total; g.empty+=x.empty; g.out+=x.out; g.mis+=x.mis;
+      g.stores.push(x);
+      tot.total+=x.total; tot.empty+=x.empty; tot.out+=x.out; tot.mis+=x.mis;
+    });
+
+    var html='<tr><th>组织</th><th class="c">总陈列数</th><th class="c">空陈列数</th><th class="c">断货陈列数</th><th class="c">陈列商品不一致数</th></tr>';
+    html+='<tr class="hl"><td><span class="rank-no top">集</span> <b>集团汇总</b></td>'+
+      '<td class="c">'+tot.total.toLocaleString()+'</td>'+
+      '<td class="c">'+tot.empty+'</td>'+
+      '<td class="c">'+tot.out+'</td>'+
+      '<td class="c">'+tot.mis+'</td></tr>';
+    GRPS.forEach(function(g){
+      var grp=grpMap[g];
+      html+='<tr class="grp-row"><td colspan="5"><span class="tag">'+g+'</span>'+grp.stores.length+'家门店</td></tr>';
+      html+='<tr class="grp-row" style="background:#F8FAFC"><td style="padding-left:14px"><span class="tag" style="background:#64748B">'+g+'</span>小计</td>'+
+        '<td class="c">'+grp.total+'</td>'+
+        '<td class="c">'+grp.empty+'</td>'+
+        '<td class="c">'+grp.out+'</td>'+
+        '<td class="c">'+grp.mis+'</td></tr>';
+      grp.stores.forEach(function(st){
+        html+='<tr class="store-row"><td>├ '+st.name+'</td>'+
+          '<td class="c">'+st.total+'</td>'+
+          '<td class="c">'+st.empty+'</td>'+
+          '<td class="c">'+st.out+'</td>'+
+          '<td class="c">'+st.mis+'</td></tr>';
+      });
+    });
+    document.getElementById('orgTbl').innerHTML=html;
+  }
+
+  /* ================= 陈列商品不一致详情弹层 ================= */
+  function renderMisModal(){
+    var html='<tr><th>门店</th><th>陈列位</th><th>应陈列商品</th><th>实际陈列商品</th><th>差异说明</th></tr>';
+    MISMATCH.forEach(function(r){
+      html+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td>'+
+        '<td style="color:#D03050;font-weight:600">'+r[3]+'</td>'+
+        '<td style="color:#64748B">'+r[4]+'</td></tr>';
+    });
+    document.getElementById('misTbl').innerHTML=html;
+  }
+  function openMisModal(){
+    document.getElementById('misModalSub').textContent=SUM[curTime].sub;
+    renderMisModal();
+    document.getElementById('misModal').style.display='block';
+  }
+  document.getElementById('misCard').addEventListener('click', openMisModal);
+  document.getElementById('misClose').addEventListener('click', function(){
+    document.getElementById('misModal').style.display='none';
+  });
+  document.getElementById('misModal').addEventListener('click', function(e){
+    if(e.target===this) this.style.display='none';
+  });
+
+  /* ================= 事件 ================= */
+  var ttabs=document.getElementById('timeTabs').children;
+  for(var t=0;t<ttabs.length;t++){
+    ttabs[t].addEventListener('click',function(){
+      for(var q=0;q<ttabs.length;q++) ttabs[q].classList.remove('act');
+      this.classList.add('act');
+      curTime=this.getAttribute('data-t');
+      curOrgT=curTime;
+      var otabs=document.getElementById('orgTabs').children;
+      for(var q2=0;q2<otabs.length;q2++) otabs[q2].classList.toggle('act', otabs[q2].getAttribute('data-t')===curTime);
+      renderSummary();
+    });
+  }
+  var otabs=document.getElementById('orgTabs').children;
+  for(var o=0;o<otabs.length;o++){
+    otabs[o].addEventListener('click',function(){
+      for(var q=0;q<otabs.length;q++) otabs[q].classList.remove('act');
+      this.classList.add('act');
+      curOrgT=this.getAttribute('data-t');
+      renderOrg();
+    });
+  }
+
+  renderSummary();
+  renderSpots();
+  renderAdjust();
+  renderWarn();
+  renderOrg();
+})();
+</script>
+</body>
+</html>

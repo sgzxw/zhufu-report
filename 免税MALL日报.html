@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>免税MALL经营分析日报</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:14px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f5f5f7;color:#1a1a1a;line-height:1.5;-webkit-font-smoothing:antialiased}
+.app{max-width:520px;margin:0 auto;background:#f5f6f8;min-height:100vh}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.statusbar{background:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#333;border-bottom:.5px solid #eee}
+.head{background:linear-gradient(135deg,#1a3a6b 0%,#2563b0 100%);padding:12px 16px;display:flex;align-items:center;gap:12px;color:#fff}
+.head .back{width:20px;height:20px;flex:none}
+.head .tt{font-size:17px;font-weight:500;flex:1;text-align:center}
+.logobar{background:linear-gradient(135deg,#1a3a6b 0%,#2563b0 100%);padding:0 16px 14px;display:flex;justify-content:space-between;align-items:center}
+.logobar .l{display:flex;align-items:center;gap:8px}
+.logobar .logo{width:30px;height:30px;background:#E53E3E;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+.logobar .nm{color:#fff;font-size:14px;font-weight:500}
+.logobar .date{background:rgba(255,255,255,.95);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:4px;font-size:12px;color:#333}
+.content{padding:12px 10px 24px}
+.sec{background:#fff;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.sec-head{display:flex;align-items:center;gap:6px;padding:10px 14px;color:#fff}
+.sec-head .ic{width:15px;height:15px;flex:none}
+.sec-head .t{font-size:14px;font-weight:500}
+.sec-body{padding:12px 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc{border-radius:10px;padding:12px}
+.mc .lb{font-size:11.5px;color:#64748B;margin-bottom:4px}
+.mc .vl{font-size:21px;font-weight:500;line-height:1.15}
+.mc .vl small{font-size:11px;font-weight:400;color:#94A3B8;margin-left:2px}
+.mc .dlt{display:flex;justify-content:space-between;margin-top:5px;font-size:10.5px;flex-wrap:wrap}
+.mc .dlt .k{color:#94A3B8}
+.up{color:#16A34A}.down{color:#DC2626}
+.prog{height:5px;background:#DBEAFE;border-radius:3px;overflow:hidden;margin-top:4px}
+.prog>div{height:100%;border-radius:3px}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px;border:.5px solid #E5E7EB}
+.tbl th{background:#F8FAFC;color:#374151;font-weight:500;text-align:left;padding:7px 8px;border-bottom:.5px solid #E5E7EB;white-space:nowrap}
+.tbl td{padding:7px 8px;border-bottom:.5px solid #F3F4F6;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .c{text-align:center}
+.link{color:#2563EB;font-weight:500}
+.chart{position:relative;width:100%}
+.lgnd{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:11px;color:#666;margin-bottom:6px}
+.lgnd span{display:flex;align-items:center;gap:4px}
+.lgnd i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.sub{font-size:11px;color:#666;line-height:1.6;margin-top:6px}
+.seg-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.seg-tab{font-size:11px;padding:4px 12px;border-radius:14px;background:#f0f1f4;color:#666;font-weight:500}
+.seg-tab.act{background:#2563EB;color:#fff}
+.badge{display:inline-block;font-size:9.5px;padding:0 5px;border-radius:3px;font-weight:600;line-height:1.6;white-space:nowrap;margin-left:4px}
+.b-green{background:#F0F7F0;color:#1E7A34}
+.b-red{background:#FBECEC;color:#C8102E}
+.b-p0{background:#EFF5FA;color:#004B87}
+.b-yellow{background:#FDF6E3;color:#A8841F}
+.lamp{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:0}
+.l-green{background:#35A853}.l-yellow{background:#E8B33A}.l-red{background:#E24B4A}
+.mt{display:flex;align-items:baseline;padding:8px 2px;border-bottom:1px dashed #E5E7EB;font-size:12.5px}
+.mt:last-child{border-bottom:none}
+.mt .k{width:118px;flex-shrink:0;color:#555}
+.mt .v{flex:1;font-weight:600;color:#1a1a1a}
+.mt .v b{color:#1E40AF}
+.mt .v b.red{color:#DC2626}
+.mt .ex{font-size:10px;color:#94A3B8;text-align:right;flex-shrink:0}
+.warn{display:flex;align-items:flex-start;gap:7px;background:#FFF9F9;border:1px solid #F3D5D8;border-radius:10px;padding:10px 12px;margin-top:12px}
+.warn .ic{color:#DC2626;font-weight:800;font-size:15px;line-height:1.4;flex-shrink:0}
+.warn .tx{font-size:12px;color:#555;line-height:1.7}
+.warn .tx b{color:#DC2626}
+.warn .tx .it{display:block;margin-top:2px}
+.calib{background:#F7F8FA;border-radius:8px;padding:9px 12px;font-size:10.5px;color:#94A3B8;line-height:1.8;margin-top:10px}
+.calib b{color:#555}
+.tbl tr.hl td{background:#FDF8EC}
+.foot{padding:8px 16px 20px;text-align:center;font-size:10px;color:#999}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="statusbar">
+  <span>16:50</span>
+  <span style="display:flex;gap:4px;">
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="2" y="5" width="3" height="7" rx="0.5" fill="#333"/><rect x="6" y="3" width="3" height="9" rx="0.5" fill="#333"/><rect x="10" y="1" width="3" height="11" rx="0.5" fill="#333"/><rect x="14" y="0" width="3" height="12" rx="0.5" fill="#333"/></svg>
+  </span>
+</div>
+
+<div class="head">
+  <svg class="back" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  <span class="tt">免税MALL经营分析日报</span>
+</div>
+<div class="logobar">
+  <div class="l">
+    <div class="logo">免</div>
+    <div class="nm">免税MALL</div>
+  </div>
+  <div class="date">
+    <span>2026-09-08</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ============ 经营指标概览 ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#1E40AF;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    <span class="t">经营指标概览</span>
+    <span style="margin-left:auto;font-size:10px;opacity:.85;">币别：人民币</span>
+  </div>
+  <div class="sec-body">
+    <div style="font-size:11.5px;color:#374151;font-weight:500;margin-bottom:8px;">销售额</div>
+    <div class="grid2">
+      <div class="mc" style="background:#EFF6FF;">
+        <div class="lb">年销售额</div>
+        <div class="vl" style="color:#1E40AF;">5,263.4<small>万</small></div>
+        <div style="margin-top:5px;font-size:10.5px;display:flex;justify-content:space-between;"><span style="color:#94A3B8">目标 12600万</span><span style="color:#DC2626;font-weight:500;">达成 42%</span></div>
+        <div class="prog"><div style="width:42%;background:#1E40AF;"></div></div>
+        <div class="dlt"><span class="k">同比</span><span class="down">--</span><span class="k">环比</span><span class="up">+22.99%</span></div>
+      </div>
+      <div class="mc" style="background:#EFF6FF;">
+        <div class="lb">季销售额</div>
+        <div class="vl" style="color:#1E40AF;">1,245.3<small>万</small></div>
+        <div style="margin-top:5px;font-size:10.5px;display:flex;justify-content:space-between;"><span style="color:#94A3B8">目标 3100万</span><span style="color:#DC2626;font-weight:500;">达成 40%</span></div>
+        <div class="prog"><div style="width:40%;background:#1E40AF;"></div></div>
+        <div class="dlt"><span class="k">同比</span><span class="down">-1%</span><span class="k">环比</span><span class="up">+16%</span></div>
+      </div>
+      <div class="mc" style="background:#EFF6FF;">
+        <div class="lb">月销售额</div>
+        <div class="vl" style="color:#1E40AF;">270.9<small>万</small></div>
+        <div style="margin-top:5px;font-size:10.5px;display:flex;justify-content:space-between;"><span style="color:#94A3B8">目标 1100万</span><span style="color:#DC2626;font-weight:500;">达成 25%</span></div>
+        <div class="prog"><div style="width:25%;background:#1E40AF;"></div></div>
+        <div class="dlt"><span class="k">同比</span><span class="down">-9%</span><span class="k">环比</span><span class="up">+125.52%</span></div>
+      </div>
+      <div class="mc" style="background:#EFF6FF;">
+        <div class="lb">今日销售额</div>
+        <div class="vl" style="color:#1E40AF;">60.4<small>万</small></div>
+        <div style="margin-top:5px;font-size:10.5px;display:flex;justify-content:space-between;"><span style="color:#94A3B8">目标 39万</span><span style="color:#16A34A;font-weight:500;">达成 156%</span></div>
+        <div class="prog"><div style="width:100%;background:#16A34A;"></div></div>
+        <div class="dlt"><span class="k">昨日</span><span class="k">27.6万</span><span class="k">达成</span><span class="down">71%</span></div>
+      </div>
+    </div>
+
+    <div style="font-size:11.5px;color:#374151;font-weight:500;margin:12px 0 8px;">毛利额</div>
+    <div class="grid2">
+      <div class="mc" style="background:#FFF7ED;">
+        <div class="lb" style="color:#92400E;">年毛利额</div>
+        <div class="vl" style="color:#D97706;">239.9<small>万</small></div>
+        <div class="dlt"><span class="k">同比</span><span class="down">-63.85%</span><span class="k">年毛利率</span><span class="down">4.56%</span></div>
+      </div>
+      <div class="mc" style="background:#FFF7ED;">
+        <div class="lb" style="color:#92400E;">季毛利额</div>
+        <div class="vl" style="color:#D97706;">80.8<small>万</small></div>
+        <div class="dlt"><span class="k">同比</span><span class="up">+75.83%</span><span class="k">环比</span><span class="up">+4.28%</span></div>
+      </div>
+      <div class="mc" style="background:#FFF7ED;">
+        <div class="lb" style="color:#92400E;">月毛利额</div>
+        <div class="vl" style="color:#D97706;">19.1<small>万</small></div>
+        <div class="dlt"><span class="k">同比</span><span class="down">-5.53%</span><span class="k">环比</span><span class="up">+149.12%</span></div>
+      </div>
+      <div class="mc" style="background:#FFF7ED;">
+        <div class="lb" style="color:#92400E;">周毛利额</div>
+        <div class="vl" style="color:#D97706;">7.6<small>万</small></div>
+        <div class="dlt"><span class="k">同比</span><span class="up">+97.55%</span><span class="k">环比</span><span class="up">+250.12%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 企微拉新统计 ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#0D9488;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+    <span class="t">企微拉新统计</span>
+  </div>
+  <div class="sec-body">
+    <div class="grid2">
+      <div class="mc" style="background:#F0FDFA;">
+        <div class="lb">企微拉新总数</div>
+        <div class="vl" style="color:#0F766E;">620,658</div>
+        <div class="dlt"><span class="k">累计</span><span style="color:#0F766E;font-weight:500;">全量企微</span></div>
+      </div>
+      <div class="mc" style="background:#F0FDFA;">
+        <div class="lb">今日新增</div>
+        <div class="vl" style="color:#0F766E;">1,616</div>
+        <div class="dlt"><span class="k">昨日新增</span><span style="color:#0F766E;font-weight:500;">1,531</span></div>
+      </div>
+      <div class="mc" style="background:#F0FDFA;">
+        <div class="lb">客单价</div>
+        <div class="vl" style="color:#0F766E;">¥1,649.47</div>
+        <div class="dlt"><span class="k">企微会员</span><span style="color:#0F766E;font-weight:500;">人均</span></div>
+      </div>
+      <div class="mc" style="background:#F0FDFA;">
+        <div class="lb">今日新增环比</div>
+        <div class="vl" style="color:#16A34A;font-size:17px;">+5.6%</div>
+        <div class="dlt"><span class="k">较昨日</span><span style="color:#16A34A;font-weight:500;">+85人</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 品类销售TOP ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#B45309;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="4" height="6"/><rect x="13" y="8" width="4" height="10"/></svg>
+    <span class="t">品类销售TOP</span>
+    <span style="margin-left:auto;font-size:10px;opacity:.85;">酒水</span>
+  </div>
+  <div class="sec-body">
+    <div style="font-size:11px;color:#666;margin-bottom:8px;">酒水品类 · 销售金额 TOP10（万元）</div>
+    <div class="chart" style="height:360px;"><canvas id="c_top" role="img" aria-label="酒水品类销售TOP10横向条形图">酒水品类TOP10</canvas></div>
+    <table class="tbl" style="margin-top:8px;">
+      <tr><th>商品</th><th class="r">销售金额</th></tr>
+      <tr><td>2026年五粮液 第八代美加墨世界杯官方联名白酒52度500ml【国际版】</td><td class="r">30.22万</td></tr>
+      <tr><td>2024年份贵州飞天茅台53度酱香型白酒500ml【国际版】</td><td class="r">16.01万</td></tr>
+      <tr><td>2025年份贵州飞天茅台53度酱香型白酒500ml（国际版）</td><td class="r">1.13万</td></tr>
+      <tr><td>2022年泸州老窖52度百年浓香型白酒(52%)750ml【出口版】</td><td class="r">0.90万</td></tr>
+      <tr><td>（国行）贵州茅台53度茅台1935酱香型白酒500ml</td><td class="r">0.85万</td></tr>
+      <tr><td>百富12年黄金桶单一麦芽威士忌酒700ml（43%）</td><td class="r">0.76万</td></tr>
+      <tr><td>人头马天醇XO白兰地酒700ml（40%）</td><td class="r">0.69万</td></tr>
+      <tr><td>马爹利XO干邑白兰地酒700ml（40%）</td><td class="r">0.68万</td></tr>
+      <tr><td>麦卡伦双雪莉桶18年单一麦芽苏格兰威士忌700ml(43%)</td><td class="r">0.53万</td></tr>
+      <tr><td>麦卡伦臻味不凡系列正山茶语单一麦芽威士忌酒700ml（44.9%）</td><td class="r">0.44万</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============ 分类销售 ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#7C3AED;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><rect x="6" y="9" width="5" height="8" rx="0.5"/><rect x="13" y="7" width="7" height="10" rx="0.5"/></svg>
+    <span class="t">分类销售</span>
+  </div>
+  <div class="sec-body">
+    <div class="seg-tabs">
+      <span class="seg-tab act">本日</span>
+      <span class="seg-tab">本周</span>
+      <span class="seg-tab">本月</span>
+      <span class="seg-tab">本年</span>
+    </div>
+    <div class="grid2">
+      <div class="mc" style="background:#F5F3FF;">
+        <div class="lb">酒水</div>
+        <div class="vl" style="color:#6D28D9;">52.6<small>万</small></div>
+        <div class="dlt"><span class="k">占比</span><span style="color:#6D28D9;font-weight:500;">48.2%</span></div>
+      </div>
+      <div class="mc" style="background:#F5F3FF;">
+        <div class="lb">美妆</div>
+        <div class="vl" style="color:#6D28D9;">21.4<small>万</small></div>
+        <div class="dlt"><span class="k">占比</span><span style="color:#6D28D9;font-weight:500;">19.6%</span></div>
+      </div>
+      <div class="mc" style="background:#F5F3FF;">
+        <div class="lb">保健</div>
+        <div class="vl" style="color:#6D28D9;">12.8<small>万</small></div>
+        <div class="dlt"><span class="k">占比</span><span style="color:#6D28D9;font-weight:500;">11.7%</span></div>
+      </div>
+      <div class="mc" style="background:#F5F3FF;">
+        <div class="lb">母婴</div>
+        <div class="vl" style="color:#6D28D9;">9.3<small>万</small></div>
+        <div class="dlt"><span class="k">占比</span><span style="color:#6D28D9;font-weight:500;">8.5%</span></div>
+      </div>
+      <div class="mc" style="background:#F5F3FF;">
+        <div class="lb">香水</div>
+        <div class="vl" style="color:#6D28D9;">7.6<small>万</small></div>
+        <div class="dlt"><span class="k">占比</span><span style="color:#6D28D9;font-weight:500;">7.0%</span></div>
+      </div>
+      <div class="mc" style="background:#F5F3FF;">
+        <div class="lb">其它</div>
+        <div class="vl" style="color:#6D28D9;">5.5<small>万</small></div>
+        <div class="dlt"><span class="k">占比</span><span style="color:#6D28D9;font-weight:500;">5.0%</span></div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#374151;font-weight:500;margin:12px 0 6px;">分类销售占比</div>
+    <div class="chart" style="height:220px;"><canvas id="c_cate" role="img" aria-label="分类销售占比环形图">分类销售占比</canvas></div>
+  </div>
+</div>
+
+<!-- ============ 近7日销售趋势 ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#0891B2;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span class="t">近7日销售趋势</span>
+    <span style="margin-left:auto;font-size:10px;opacity:.85;">币别：人民币</span>
+  </div>
+  <div class="sec-body">
+    <div style="font-size:11px;color:#666;margin-bottom:8px;">单位：万元</div>
+    <div class="chart" style="height:220px;"><canvas id="c_trend" role="img" aria-label="近7日销售趋势折线图">近7日销售趋势</canvas></div>
+  </div>
+</div>
+
+<!-- ============ 会员经营指标 ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#DB2777;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg>
+    <span class="t">会员经营指标</span>
+    <span class="badge b-p0" style="margin-left:4px;">P0新增</span>
+  </div>
+  <div class="sec-body">
+    <div class="mt"><div class="k">今日消费会员</div><div class="v"><b>152</b> 人</div><div class="ex">占订单 75%</div></div>
+    <div class="mt"><div class="k">积分渗透率（订单）</div><div class="v"><b>33.2%</b>（67/202单）</div><div class="ex">环比 +0.6pt</div></div>
+    <div class="mt"><div class="k">优惠券渗透率（订单）</div><div class="v"><b>22.3%</b>（45/202单）</div><div class="ex">环比 −0.3pt</div></div>
+    <div class="mt"><div class="k">30日会员复购率</div><div class="v"><b>18.6%</b></div><div class="ex">周环比 +0.4pt</div></div>
+    <div class="mt"><div class="k">拉新→当日成交</div><div class="v"><b>46</b> 人（拉新 2327）</div><div class="ex">注册即购 2.0%</div></div>
+    <div class="sub">积分渗透 33.2% 与复购率同步向好；拉新后首购仅 2.0%，建议跟踪首单礼转化。</div>
+  </div>
+</div>
+
+<!-- ============ 销售漏斗 ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#1E40AF;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 3l18 9-8 2-2 8z"/></svg>
+    <span class="t">销售漏斗</span>
+    <span class="badge b-p0" style="margin-left:4px;">P1新增</span>
+  </div>
+  <div class="sec-body">
+    <div class="chart" style="height:210px;"><canvas id="c_funnel" role="img" aria-label="销售漏斗图">销售漏斗</canvas></div>
+  </div>
+</div>
+
+<!-- ============ 业绩渠道构成 ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#0D9488;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><rect x="6" y="9" width="5" height="8" rx="0.5"/><rect x="13" y="7" width="7" height="10" rx="0.5"/></svg>
+    <span class="t">业绩渠道构成</span>
+    <span class="badge b-p0" style="margin-left:4px;">P1新增</span>
+  </div>
+  <div class="sec-body">
+    <div style="font-size:11px;color:#666;margin-bottom:6px;">广告引流 · 私域运营 · 自然流量</div>
+    <div class="chart" style="height:200px;"><canvas id="c_channel" role="img" aria-label="业绩渠道构成柱状图">渠道业绩构成</canvas></div>
+    <div class="sub">自然流量为基本盘（<b>50.0%</b>），私域运营（<b style="color:#1E40AF">30.2%</b>）贡献稳定、复购黏性高，广告引流（<b>19.8%</b>）占比最低、以拉新为主。</div>
+  </div>
+</div>
+
+<!-- ============ 归因分析 ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#B45309;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-4 3 3 5-6"/></svg>
+    <span class="t">归因分析</span>
+  </div>
+  <div class="sec-body">
+    <div style="font-size:12px;color:#374151;font-weight:500;margin-bottom:2px;">销售额量价拆分</div>
+    <div style="font-size:10px;color:#94A3B8;margin-bottom:8px;">销售额 = 单量 × 客单价</div>
+    <div class="chart" style="height:200px;"><canvas id="c_attr" role="img" aria-label="销售额量价拆分瀑布图">销售额量价拆分</canvas></div>
+    <div class="sub">同比 −20.3% 拆解：<b style="color:#1E40AF">单量 −18.3%</b> 主因（−5.2万），<b>客单 −2.5%</b> 次因（−0.6万），品类结构 −0.1万</div>
+  </div>
+</div>
+
+<!-- ============ 周期进度总览 ============ -->
+<div class="sec">
+  <div class="sec-head" style="background:#334155;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    <span class="t">周期进度总览</span>
+  </div>
+  <div class="sec-body">
+    <div style="font-size:11.5px;color:#374151;font-weight:500;margin-bottom:4px;">全年目标完成进度</div>
+    <div style="font-size:10px;color:#94A3B8;margin-bottom:8px;">1–8月实际 · 9–12月未完成均摊</div>
+    <div class="chart" style="height:210px;"><canvas id="c_yearly" role="img" aria-label="全年目标完成进度柱状图">全年目标进度</canvas></div>
+    <div class="sub" style="margin-bottom:10px;">1–8月实际完成 <b style="color:#1E40AF">5175.6万</b>（目标 12600万 · 达成 41.1%）；9–12月需月均 <b>1856.1万</b> 方能达标。</div>
+
+    <div style="font-size:11.5px;color:#374151;font-weight:500;margin-bottom:8px;">各周期达成总览</div>
+    <div style="overflow-x:auto;border-radius:8px;border:1px solid #E5E7EB;">
+      <table class="tbl" style="font-size:10.5px;">
+        <tr>
+          <th>周期</th><th class="r">销售额</th><th class="r">目标</th><th class="r">达成率</th><th class="c">灯</th><th class="r">同比</th><th class="r">毛利额</th><th class="r">毛利率</th>
+        </tr>
+        <tr><td>年度</td><td class="r">5175.6万</td><td class="r">12600万</td><td class="r">41.1%</td><td class="c"><span class="lamp l-red"></span>红</td><td class="r">—</td><td class="r">232.3万</td><td class="r">4.49%</td></tr>
+        <tr><td>季度</td><td class="r">1146.5万</td><td class="r">3100万</td><td class="r">37.0%</td><td class="c"><span class="lamp l-red"></span>红</td><td class="r">−4%</td><td class="r">73.2万</td><td class="r">6.45%</td></tr>
+        <tr><td>月度</td><td class="r">183.1万</td><td class="r">1100万</td><td class="r">16.6%</td><td class="c"><span class="lamp l-yellow"></span>黄</td><td class="r">−23%</td><td class="r">11.5万</td><td class="r">6.30%</td></tr>
+        <tr><td>本周累计</td><td class="r">205.1万</td><td class="r">275万</td><td class="r">74.6%</td><td class="c"><span class="lamp l-yellow"></span>黄</td><td class="r">−20.3%</td><td class="r">12.3万</td><td class="r">6.00%</td></tr>
+        <tr class="hl"><td>今日</td><td class="r"><b style="color:#DC2626">23.2万</b></td><td class="r">38万</td><td class="r">61.0%</td><td class="c"><span class="lamp l-red"></span>红</td><td class="r">−20.3%</td><td class="r">1.77万</td><td class="r">7.6%</td></tr>
+      </table>
+    </div>
+    <div class="calib"><b>统计口径与说明：</b>① 币别人民币；② "销售额"为订单实付口径（已剔除退款）；③ 红黄绿灯阈值：达成率 ≥90% 绿 / 70%–90% 黄 / &lt;70% 红。</div>
+  </div>
+</div>
+
+<div class="foot">───── ©2026 珠海免税 · 数据可视化 ─────<br>数据更新时间：2026-09-09</div>
+
+</div>
+</div>
+
+<script>
+(function(){
+  Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,sans-serif';
+  Chart.defaults.font.size=11;
+  Chart.defaults.color='#64748B';
+
+  new Chart(document.getElementById('c_top'),{
+    type:'bar',
+    data:{
+      labels:['五粮液世界杯联名','2024飞天茅台','2025飞天茅台','泸州老窖','茅台1935','百富12年','人头马XO','马爹利XO','麦卡伦18年','麦卡伦臻味'],
+      datasets:[{data:[30.22,16.01,1.13,0.90,0.85,0.76,0.69,0.68,0.53,0.44],backgroundColor:'#B45309',borderRadius:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:function(c){return c.raw+' 万'}}}},
+      scales:{x:{title:{display:true,text:'万元',font:{size:10}}}}}
+  });
+
+  new Chart(document.getElementById('c_cate'),{
+    type:'doughnut',
+    data:{
+      labels:['酒水','美妆','保健','母婴','香水','其它'],
+      datasets:[{data:[48.2,19.6,11.7,8.5,7.0,5.0],backgroundColor:['#6D28D9','#8B5CF6','#A78BFA','#C4B5FD','#DDD6FE','#9CA3AF']}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'52%',
+      plugins:{legend:{display:true,position:'right',labels:{boxWidth:8,padding:5,font:{size:10}}},
+        tooltip:{callbacks:{label:function(c){return c.label+': '+c.raw+'%';}}}}}
+  });
+
+  new Chart(document.getElementById('c_trend'),{
+    type:'line',
+    data:{
+      labels:['09-02','09-03','09-04','09-05','09-06','09-07','09-08'],
+      datasets:[{
+        label:'销售额',data:[28.6,36.91,32.64,27.87,23.22,27.61,60.37],
+        borderColor:'#0891B2',backgroundColor:'rgba(8,145,178,0.08)',fill:true,
+        tension:.3,pointRadius:3,pointBackgroundColor:'#0891B2'
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:function(c){return c.raw+' 万'}}}},
+      scales:{y:{title:{display:true,text:'万元',font:{size:10}},beginAtZero:true,max:70}}}
+  });
+
+  // 销售漏斗
+  new Chart(document.getElementById('c_funnel'),{
+    type:'bar',
+    data:{
+      labels:['访问UV','加购/下单','支付订单','今日成交'],
+      datasets:[{data:[12000,3200,2470,202],backgroundColor:['#1E40AF','#2563EB','#D4AF37','#DC2626'],borderRadius:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:function(c){var labels=['访问UV 12000','加购/下单 3200','支付订单 2470','今日成交 202'];return labels[c.dataIndex];}}}},
+      scales:{x:{beginAtZero:true}}}
+  });
+
+  // 业绩渠道构成
+  new Chart(document.getElementById('c_channel'),{
+    type:'bar',
+    data:{
+      labels:['自然流量','私域运营','广告引流'],
+      datasets:[{data:[11.6,7.0,4.6],backgroundColor:['#DC2626','#1E40AF','#D4AF37'],borderRadius:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:function(c){return c.raw+' 万 ('+(c.raw/23.2*100).toFixed(1)+'%)';}}}},
+      scales:{y:{title:{display:true,text:'万元',font:{size:10}},beginAtZero:true,max:13}}}
+  });
+
+  // 归因分析（量价瀑布 - 堆叠柱模拟）
+  new Chart(document.getElementById('c_attr'),{
+    type:'bar',
+    data:{
+      labels:['上年同日','单量影响','客单影响','品类结构','今日实绩'],
+      datasets:[
+        {label:'base',data:[29.1,23.9,23.3,23.2,0],backgroundColor:'transparent',stack:'wf'},
+        {label:'变动',data:[0,-5.2,-0.6,-0.1,23.2],backgroundColor:['#9CA3AF','#1E40AF','#1E40AF','#1E40AF','#DC2626'],stack:'wf',borderRadius:4}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:function(c){return '变动 '+c.raw+' 万';}}}},
+      scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'万元',font:{size:10}},max:33}}}
+  });
+
+  // 全年目标进度
+  new Chart(document.getElementById('c_yearly'),{
+    type:'bar',
+    data:{
+      labels:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+      datasets:[{
+        data:[500,450,600,600,650,700,750,925.6,1856.1,1856.1,1856.1,1856.1],
+        backgroundColor:['#1E40AF','#1E40AF','#1E40AF','#1E40AF','#1E40AF','#1E40AF','#1E40AF','#1E40AF','#E3E6EA','#E3E6EA','#E3E6EA','#E3E6EA'],
+        borderRadius:2
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{font:{size:8}}},y:{title:{display:true,text:'万元',font:{size:10}},max:2100}}}
+  });
+})();
+</script>
+</body>
+</html>

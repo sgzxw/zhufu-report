@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>门店经营日报</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:14px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#e9ecf1;color:#1a1a1a;line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:16px 8px}
+.app{max-width:520px;width:100%;background:#f5f6f8;min-height:100vh;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(15,35,70,.15)}
+.statusbar{background:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#333;border-bottom:.5px solid #eee}
+.head{background:linear-gradient(135deg,#12336e 0%,#1e55a4 100%);padding:12px 16px;display:flex;align-items:center;gap:12px;color:#fff}
+.head .back{width:20px;height:20px;flex:none}
+.head .tt{font-size:17px;font-weight:500;flex:1;text-align:center}
+.head .more{width:20px;height:20px;flex:none}
+
+.logobar{background:linear-gradient(135deg,#12336e 0%,#1e55a4 100%);padding:2px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logobar .l{display:flex;align-items:center;gap:9px}
+.logobar .logo{width:36px;height:36px;background:#E02020;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;box-shadow:0 2px 6px rgba(224,32,32,.4)}
+.logobar .nm{color:#fff;font-size:17px;font-weight:700;letter-spacing:1px;line-height:1.15}
+.logobar .en{color:rgba(255,255,255,.75);font-size:8.5px;letter-spacing:.5px;line-height:1}
+.logobar .ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logobar .sel{background:rgba(255,255,255,.95);border-radius:20px;padding:5px 10px;font-size:12px;color:#333;border:none;font-weight:500;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23666' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:22px;max-width:130px}
+.logobar .date{background:rgba(255,255,255,.95);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:5px;font-size:12px;color:#333;font-weight:500}
+.content{padding:12px 10px 24px}
+
+.ovcard{background:#fff;border-radius:16px;padding:14px 12px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.ov-head{display:flex;align-items:center;gap:8px;padding:0 2px 12px}
+.ov-head .ic{width:22px;height:22px;background:linear-gradient(135deg,#1e55a4,#3b82d6);border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none}
+.ov-head .t{font-size:15.5px;font-weight:700;color:#1a1a1a}
+.ov-head .help{margin-left:auto;width:17px;height:17px;border:1.5px solid #B9C4D4;border-radius:50%;color:#8296B3;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+
+.pcard{background:linear-gradient(160deg,#FDEBEB 0%,#FFFBFB 70%);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.pcard .p-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pcard .p-tag{font-size:14px;font-weight:700;color:#333;display:flex;align-items:center;gap:6px}
+.pcard .p-tag .dot{width:6px;height:6px;border-radius:50%;background:#E02020;flex:none}
+.pcard .p-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+.pcell .k{font-size:11px;color:#8A93A3;white-space:nowrap}
+.pcell .v{font-size:20px;font-weight:800;color:#E02020;line-height:1.2;margin-top:2px;letter-spacing:.2px}
+.pcell .v small{font-size:12px;font-weight:600;margin-left:1px}
+.pcell.mg .v{color:#D97706}
+.pcell.ml .v{color:#B45309}
+.pcell .d{display:flex;flex-direction:column;margin-top:4px;font-size:10px;color:#888;line-height:1.5}
+.pcell .d span{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.p-target{margin-top:6px;padding-top:6px;border-top:.5px dashed #F0CACA}
+.p-target .tr{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#8A93A3;line-height:1.7}
+.p-target .tr .tv{color:#555;font-weight:600;font-variant-numeric:tabular-nums}
+.p-target .ratebar{flex:1;height:4px;background:#F1DADA;border-radius:3px;margin:0 6px;position:relative;overflow:visible}
+.p-target .ratebar i{display:block;height:100%;background:linear-gradient(90deg,#E02020,#F06A6A);border-radius:3px}
+
+.up{color:#E02020}
+.down{color:#00B42A}
+.flat{color:#94A3B8;font-weight:500}
+.dv{display:inline-flex;align-items:center;gap:2px;font-weight:700;font-variant-numeric:tabular-nums}
+.dv svg{flex:none}
+
+.dailywrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.dailycard{background:linear-gradient(160deg,#EAF1FB 0%,#F8FBFF 70%);border-radius:14px;padding:12px 14px}
+.dailycard .dl{font-size:13px;font-weight:700;color:#333;display:flex;align-items:center;gap:6px}
+.dailycard .dl .dot{width:6px;height:6px;border-radius:50%;background:#1E55A4;flex:none}
+.dailycard .dv{font-size:24px;font-weight:800;color:#1E55A4;line-height:1.2;margin-top:4px;letter-spacing:.3px}
+.dailycard .dv small{font-size:13px;font-weight:600;margin-left:1px}
+.dailycard .dd{display:flex;gap:12px;margin-top:8px;font-size:11px;color:#777;flex-wrap:wrap}
+.dailycard .dd span{display:flex;align-items:center;gap:3px}
+.dailycard .dd .dv{font-size:12px;font-weight:700;margin-top:0;color:#1E55A4}
+
+.ctabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.ctabs::-webkit-scrollbar{display:none}
+.ctab{flex:1;min-width:56px;text-align:center;padding:7px 0;font-size:13px;color:#4b5563;background:#fff;border:1px solid #E5E9F0;border-radius:10px;cursor:pointer;font-weight:500;transition:all .2s;white-space:nowrap}
+.ctab.act{background:#E02020;border-color:#E02020;color:#fff;font-weight:700;box-shadow:0 3px 8px rgba(224,32,32,.3)}
+
+.catdetail{background:linear-gradient(160deg,#FDEBEB 0%,#FFFBFB 70%);border-radius:14px;padding:13px 14px}
+.cd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cd-head .nm{font-size:14px;font-weight:700;color:#333;display:flex;align-items:center;gap:6px}
+.cd-head .nm .dot{width:6px;height:6px;border-radius:50%;background:#E02020;flex:none}
+.cd-head .dt{font-size:12px;color:#E02020;font-weight:700;background:#fff;border:1px solid #F0CACA;border-radius:8px;padding:3px 10px}
+.cd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.cd-item .k{font-size:12px;color:#777}
+.cd-item .v{font-size:17px;font-weight:800;color:#E02020;margin-top:4px;line-height:1.2}
+.cd-item .v small{font-size:11px;font-weight:600;margin-left:1px}
+.cd-item .d{display:flex;justify-content:center;gap:8px;font-size:10px;color:#888;margin-top:4px;flex-wrap:wrap}
+.cd-item .d .dv{display:flex;align-items:center;gap:2px;font-weight:700}
+
+.sec{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.sec-head{display:flex;align-items:center;gap:6px;padding:12px 14px;color:#fff;background:#1E55A4}
+.sec-head .ic{width:15px;height:15px;flex:none}
+.sec-head .t{font-size:14px;font-weight:500}
+.sec-head .sub{margin-left:auto;font-size:10px;opacity:.85}
+.sec-body{padding:12px 14px}
+.chart{position:relative;width:100%}
+.lgnd{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:11px;color:#666;margin-bottom:6px}
+.lgnd span{display:flex;align-items:center;gap:4px}
+.lgnd i{width:12px;height:3px;border-radius:2px;display:inline-block}
+
+.trendtabs{display:flex;background:#F3F5F9;border-radius:8px;padding:2px;margin-bottom:10px}
+.trendtab{flex:1;text-align:center;padding:5px 0;font-size:12px;color:#64748B;border-radius:6px;cursor:pointer;font-weight:500;transition:all .2s}
+.trendtab.act{background:#1E55A4;color:#fff;font-weight:700}
+
+/* ===== 集团汇总 + 门店列表 ===== */
+.org-tabs{display:flex;background:#F3F5F9;border-radius:8px;padding:2px;margin-bottom:10px}
+.org-tab{flex:1;text-align:center;padding:5px 0;font-size:12px;color:#64748B;border-radius:6px;cursor:pointer;font-weight:500;transition:all .2s}
+.org-tab.act{background:#1E55A4;color:#fff;font-weight:700}
+.grp-row td{background:#EFF6FF;font-weight:700;color:#1E3A8A;font-size:12px;padding:8px;border-bottom:.5px solid #DBEAFE}
+.grp-row .tag{display:inline-block;font-size:10px;background:#1E55A4;color:#fff;border-radius:4px;padding:1px 6px;margin-right:5px;vertical-align:1px}
+.store-row td{color:#374151}
+.store-row td:first-child{padding-left:20px}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{background:#F8FAFC;color:#374151;font-weight:500;text-align:left;padding:7px 8px;border-bottom:.5px solid #E5E7EB;white-space:nowrap}
+.tbl td{padding:8px;border-bottom:.5px solid #F3F4F6;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .c{text-align:center}
+.tbl tr.hl td{background:#FFF7ED}
+.rank-no{display:inline-block;width:18px;height:18px;border-radius:5px;background:#EFF6FF;color:#1E40AF;font-size:11px;font-weight:700;text-align:center;line-height:18px}
+.rank-no.top{background:#1E40AF;color:#fff}
+
+.calib{background:#F7F8FA;border-radius:8px;padding:9px 12px;font-size:10.5px;color:#94A3B8;line-height:1.8;margin-top:10px}
+.calib b{color:#555}
+.foot{padding:8px 16px 20px;text-align:center;font-size:10px;color:#999}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="statusbar">
+  <span>9:41</span>
+  <span style="display:flex;gap:4px;">
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="2" y="5" width="3" height="7" rx="0.5" fill="#333"/><rect x="6" y="3" width="3" height="9" rx="0.5" fill="#333"/><rect x="10" y="1" width="3" height="11" rx="0.5" fill="#333"/><rect x="14" y="0" width="3" height="12" rx="0.5" fill="#333"/></svg>
+  </span>
+</div>
+
+<div class="head">
+  <svg class="back" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" onclick="location.href='index.html'"><path d="M15 18l-6-6 6-6"/></svg>
+  <span class="tt">门店经营日报</span>
+  <svg class="more" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+</div>
+
+<div class="logobar">
+  <div class="l">
+    <div class="logo">D</div>
+    <div>
+      <div class="nm">珠海免税</div>
+      <div class="en">ZHUHAI DUTY FREE</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <select class="sel" id="storeSel">
+      <option>全部门店（集团汇总）</option>
+      <optgroup label="拱北店">
+        <option>拱北店（进境+出境）</option>
+        <option>├ 拱北进境店</option>
+        <option>└ 拱北出境店</option>
+      </optgroup>
+      <optgroup label="大桥店">
+        <option>大桥店（珠港+珠澳）</option>
+        <option>├ 珠港进境店</option>
+        <option>├ 珠港出境店</option>
+        <option>├ 珠澳进境店</option>
+        <option>└ 珠澳出境店</option>
+      </optgroup>
+      <optgroup label="横琴店">
+        <option>横琴店（进境+出境）</option>
+        <option>├ 横琴进境店</option>
+        <option>└ 横琴出境店</option>
+      </optgroup>
+      <optgroup label="青茂店">
+        <option>青茂店（进境+出境）</option>
+        <option>├ 青茂进境店</option>
+        <option>└ 青茂出境店</option>
+      </optgroup>
+    </select>
+    <span class="date">
+      <span>2026-11-25</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ===== 集团经营指标概览 ===== -->
+<div class="ovcard">
+  <div class="ov-head">
+    <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span>
+    <span class="t">集团经营指标概览<span style="font-weight:400;font-size:12.5px">(币别：人民币)</span></span>
+    <span class="help">?</span>
+  </div>
+
+  <div id="periodList"></div>
+
+  <div class="dailywrap">
+    <div class="dailycard">
+      <div class="dl"><span class="dot"></span>今日销售额</div>
+      <div class="dv" id="todaySales">530.0<small>万</small></div>
+      <div class="dd">
+        <span>环比 <span class="dv" id="todayMom"></span></span>
+        <span>同比 <span class="dv" id="todayYoy"></span></span>
+      </div>
+    </div>
+    <div class="dailycard">
+      <div class="dl"><span class="dot"></span>昨日至今销售额</div>
+      <div class="dv" id="ytdSales">498.6<small>万</small></div>
+      <div class="dd">
+        <span>环比 <span class="dv" id="ytdMom"></span></span>
+        <span>同比 <span class="dv" id="ytdYoy"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctabs" id="ctabs">
+    <div class="ctab act" data-c="all">全部</div>
+    <div class="ctab" data-c="yan">烟类</div>
+    <div class="ctab" data-c="jiu">酒类</div>
+    <div class="ctab" data-c="xianghua">香化</div>
+    <div class="ctab" data-c="shipin">食品</div>
+  </div>
+
+  <div class="catdetail">
+    <div class="cd-head">
+      <span class="nm"><span class="dot"></span><span id="cdName">全部</span></span>
+      <span class="dt" id="cdDate">本月</span>
+    </div>
+    <div class="cd-grid">
+      <div class="cd-item">
+        <div class="k">销售额</div>
+        <div class="v" id="cdSales">270.9<small>万</small></div>
+        <div class="d">环比 <span class="dv" id="cdSalesMom"></span> 同比 <span class="dv" id="cdSalesYoy"></span></div>
+      </div>
+      <div class="cd-item">
+        <div class="k">毛利额</div>
+        <div class="v" id="cdProfit">34.7<small>万</small></div>
+        <div class="d">环比 <span class="dv" id="cdProfitMom"></span> 同比 <span class="dv" id="cdProfitYoy"></span></div>
+      </div>
+      <div class="cd-item">
+        <div class="k">毛利率</div>
+        <div class="v" id="cdMargin">12.8<small>%</small></div>
+        <div class="d">环比 <span class="dv" id="cdMarginMom"></span> 同比 <span class="dv" id="cdMarginYoy"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 趋势图 -->
+<div class="sec">
+  <div class="sec-head">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span class="t" id="trendTitle">销售趋势</span>
+    <span class="sub">币别：人民币</span>
+  </div>
+  <div class="sec-body">
+    <div class="trendtabs" id="trendtabs">
+      <div class="trendtab" data-t="year">年</div>
+      <div class="trendtab" data-t="quarter">季度</div>
+      <div class="trendtab act" data-t="month">月</div>
+      <div class="trendtab" data-t="week">周</div>
+      <div class="trendtab" data-t="day">日</div>
+    </div>
+    <div class="lgnd">
+      <span><i style="background:#1E55A4"></i>销售额（万）</span>
+      <span><i style="background:#D97706"></i>毛利额（万）</span>
+    </div>
+    <div class="chart" style="height:220px;"><canvas id="c_trend" role="img" aria-label="销售与毛利趋势图">销售与毛利趋势</canvas></div>
+  </div>
+</div>
+
+<!-- 集团汇总 + 门店列表 -->
+<div class="sec">
+  <div class="sec-head" style="background:#B45309;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l5-4 5 4v14"/></svg>
+    <span class="t" id="orgTitle">集团汇总与门店列表</span>
+    <span class="sub" id="orgSub">本月口径</span>
+  </div>
+  <div class="sec-body">
+    <div class="org-tabs" id="orgTabs">
+      <div class="org-tab" data-t="year">年</div>
+      <div class="org-tab" data-t="quarter">季度</div>
+      <div class="org-tab act" data-t="month">月</div>
+      <div class="org-tab" data-t="week">周</div>
+      <div class="org-tab" data-t="day">日</div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="tbl" id="orgTbl"></table>
+    </div>
+    <div class="calib"><b>统计口径：</b>① 页面自上而下先展示集团汇总，再按门店组织架构列示：拱北店（拱北进境+拱北出境）、大桥店（珠港进境+珠港出境+珠澳进境+珠澳出境）、横琴店（横琴进境+横琴出境）、青茂店（青茂进境+青茂出境）；② 币别人民币；③ 销售额为订单实付口径（已剔除退款）；④ 毛利额 = 销售额 - 销售成本，毛利率 = 毛利额 ÷ 销售额；⑤ 同比对比上年同期、环比对比上一周期。</div>
+  </div>
+</div>
+
+<div class="foot">───── ©2026 珠海免税 · 数据可视化 ─────<br>数据更新时间：2026-11-25</div>
+
+</div>
+</div>
+
+<script>
+(function(){
+  Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,sans-serif';
+  Chart.defaults.font.size=11;
+  Chart.defaults.color='#64748B';
+
+  /* ===== 集团时间维度数据（年/季/月/周，单位：万） ===== */
+  var PERIODS = [
+    {tag:'本年', base:120000, chal:150000,
+     sales:{val:128600, mom:null, yoy:16.8},
+     profit:{val:16280, mom:null, yoy:18.2},
+     margin:{val:12.66,  mom:null, yoy:0.3}},
+    {tag:'本季', base:35000, chal:42000,
+     sales:{val:36850, mom:3.2, yoy:8.1},
+     profit:{val:4700, mom:4.0, yoy:9.6},
+     margin:{val:12.75,  mom:0.1, yoy:0.4}},
+    {tag:'本月',
+     sales:{val:15920, mom:6.8,  yoy:-2.1},
+     profit:{val:2040,  mom:7.6,  yoy:-0.7},
+     margin:{val:12.81,  mom:0.9,  yoy:-0.2}},
+    {tag:'本周',
+     sales:{val:3712, mom:1.8,  yoy:4.3},
+     profit:{val:476,  mom:2.6,  yoy:5.7},
+     margin:{val:12.82,  mom:0.3,  yoy:1.2}}
+  ];
+
+  /* ===== 品类分类 ===== */
+  var CATS = {
+    all:      {name:'全部', f:1,    mg:12.8, dy:0,    dm:0},
+    yan:      {name:'烟类', f:0.35, mg:14.2, dy:1.2,  dm:0.8},
+    jiu:      {name:'酒类', f:0.25, mg:10.6, dy:-2.1, dm:-1.5},
+    xianghua: {name:'香化', f:0.28, mg:11.8, dy:3.4,  dm:2.2},
+    shipin:   {name:'食品', f:0.12, mg:9.6,  dy:-3.6, dm:-2.1}
+  };
+
+  var MONTH = {sales:15920, mgAll:12.81, yoy:-2.1, mom:6.8, marginYoy:-0.2, marginMom:0.9};
+
+  function fmt(v){
+    if(v>=10000) return (v/10000).toFixed(2)+'亿';
+    var s = v>=100 ? v.toFixed(1) : v.toFixed(2);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    return parts.join('.')+'万';
+  }
+  function arrowSVG(up, color){
+    color = color || (up ? '#E02020' : '#00B42A');
+    return up
+      ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="3"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>'
+      : '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="3"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>';
+  }
+  function deltaHTML(id, val, unit, digits){
+    var el = document.getElementById(id);
+    if(val===null||val===undefined){ el.className='dv flat'; el.textContent='—'; return; }
+    var up = val>=0;
+    el.className='dv '+(up?'up':'down');
+    el.innerHTML=(up?'+':'-')+Math.abs(val).toFixed(digits)+unit+arrowSVG(up);
+  }
+  function deltaStr(val, unit, digits){
+    if(val===null||val===undefined) return '<span class="flat">—</span>';
+    var up = val>=0;
+    return '<span class="'+(up?'up':'down')+'">'+(up?'+':'-')+Math.abs(val).toFixed(digits)+unit+arrowSVG(up)+'</span>';
+  }
+
+  /* ===== 渲染时间维度卡 ===== */
+  function renderPeriods(){
+    var html='';
+    for(var i=0;i<PERIODS.length;i++){
+      var p=PERIODS[i];
+      var sBig=fmt(p.sales.val), sUnit=sBig.slice(-1)==='亿'?'亿':'万';
+      var pBig=fmt(p.profit.val), pUnit=pBig.slice(-1)==='亿'?'亿':'万';
+
+      var targetHtml='';
+      if(p.base){
+        var rate=Math.min(p.sales.val/p.base*100,100);
+        var chalRate=Math.min(p.sales.val/p.chal*100,100);
+        targetHtml=
+        '<div class="p-target">'+
+          '<div class="tr"><span>基础目标</span><span class="tv">'+fmt(p.base)+'</span></div>'+
+          '<div class="tr"><span>达成率</span><span class="ratebar"><i style="width:'+rate.toFixed(1)+'%"></i></span><span class="tv">'+rate.toFixed(1)+'%</span></div>'+
+          '<div class="tr"><span>挑战目标</span><span class="tv">'+fmt(p.chal)+'</span></div>'+
+          '<div class="tr"><span>达成率</span><span class="tv">'+chalRate.toFixed(1)+'%</span></div>'+
+        '</div>';
+      }
+
+      html+=
+      '<div class="pcard">'+
+        '<div class="p-head">'+
+          '<span class="p-tag"><span class="dot"></span>'+p.tag+'</span>'+
+        '</div>'+
+        '<div class="p-grid">'+
+          '<div class="pcell">'+
+            '<div class="k">销售额</div>'+
+            '<div class="v">'+sBig.slice(0,-1)+'<small>'+sUnit+'</small></div>'+
+            '<div class="d"><span>环比 '+deltaStr(p.sales.mom,'%',1)+'</span><span>同比 '+deltaStr(p.sales.yoy,'%',1)+'</span></div>'+
+          '</div>'+
+          '<div class="pcell mg">'+
+            '<div class="k">毛利额</div>'+
+            '<div class="v">'+pBig.slice(0,-1)+'<small>'+pUnit+'</small></div>'+
+            '<div class="d"><span>环比 '+deltaStr(p.profit.mom,'%',1)+'</span><span>同比 '+deltaStr(p.profit.yoy,'%',1)+'</span></div>'+
+          '</div>'+
+          '<div class="pcell ml">'+
+            '<div class="k">毛利率</div>'+
+            '<div class="v">'+p.margin.val.toFixed(1)+'<small>%</small></div>'+
+            '<div class="d"><span>环比 '+deltaStr(p.margin.mom,'pt',1)+'</span><span>同比 '+deltaStr(p.margin.yoy,'pt',1)+'</span></div>'+
+          '</div>'+
+        '</div>'+
+        targetHtml+
+      '</div>';
+    }
+    document.getElementById('periodList').innerHTML=html;
+  }
+
+  /* ===== 今日 / 昨日至今 ===== */
+  var DAY = {
+    today:{val:530.0, yoy:-3.47, mom:1.86},
+    ytd:  {val:498.6, yoy:-1.80, mom:2.40}
+  };
+  function renderDay(){
+    var tBig=fmt(DAY.today.val), tUnit=tBig.slice(-1)==='亿'?'亿':'万';
+    document.getElementById('todaySales').innerHTML=tBig.slice(0,-1)+'<small>'+tUnit+'</small>';
+    deltaHTML('todayMom', DAY.today.mom, '%', 2);
+    deltaHTML('todayYoy', DAY.today.yoy, '%', 2);
+    var yBig=fmt(DAY.ytd.val), yUnit=yBig.slice(-1)==='亿'?'亿':'万';
+    document.getElementById('ytdSales').innerHTML=yBig.slice(0,-1)+'<small>'+yUnit+'</small>';
+    deltaHTML('ytdMom', DAY.ytd.mom, '%', 2);
+    deltaHTML('ytdYoy', DAY.ytd.yoy, '%', 2);
+  }
+
+  /* ===== 分类明细 ===== */
+  var curC='all';
+  function renderCat(){
+    var c=CATS[curC];
+    var catSales = MONTH.sales * c.f;
+    var catMg = (curC==='all') ? MONTH.mgAll : c.mg;
+    var catProfit = catSales * catMg / 100;
+
+    document.getElementById('cdName').textContent = c.name;
+
+    var sBig=fmt(catSales), sUnit=sBig.slice(-1)==='亿'?'亿':'万';
+    document.getElementById('cdSales').innerHTML=sBig.slice(0,-1)+'<small>'+sUnit+'</small>';
+    var pBig=fmt(catProfit), pUnit=pBig.slice(-1)==='亿'?'亿':'万';
+    document.getElementById('cdProfit').innerHTML=pBig.slice(0,-1)+'<small>'+pUnit+'</small>';
+    document.getElementById('cdMargin').innerHTML=catMg.toFixed(1)+'<small>%</small>';
+
+    var cdYoy = MONTH.yoy + c.dy;
+    var cdMom = MONTH.mom + c.dm*0.4;
+    deltaHTML('cdSalesMom', cdMom, '%', 2);
+    deltaHTML('cdSalesYoy', cdYoy, '%', 2);
+    deltaHTML('cdProfitMom', cdMom+0.8, '%', 2);
+    deltaHTML('cdProfitYoy', cdYoy+1.4, '%', 2);
+    deltaHTML('cdMarginMom', +(MONTH.marginMom+c.dm*0.05).toFixed(2), 'pt', 2);
+    deltaHTML('cdMarginYoy', +(MONTH.marginYoy+c.dy*0.08).toFixed(2), 'pt', 2);
+  }
+
+  /* ===== 趋势图 ===== */
+  var TREND = {
+    year:   {labels:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月'],
+             sales:[16720,18080,20200,21120,24400,25680,28720,29680,25920,25440,15920],
+             profit:[2107,2281,2550,2668,3083,3235,3620,3744,3268,3207,2040]},
+    quarter:{labels:['9月','10月','11月'],
+             sales:[25920,25440,15920],
+             profit:[3268,3207,2040]},
+    month:  {labels:['第1周','第2周','第3周','第4周','第5周'],
+             sales:[3170,3350,3620,3830,1950],
+             profit:[406,429,464,490,249]},
+    week:   {labels:['11-19','11-20','11-21','11-22','11-23','11-24','11-25'],
+             sales:[481,456,540,602,566,626,530],
+             profit:[61.6,58.4,69.2,77.1,72.5,80.2,67.9]},
+    day:    {labels:['09时','10时','11时','12时','13时','14时','15时','16时'],
+             sales:[86.2,164.4,238.6,286.2,205.8,318.4,366.2,256.6],
+             profit:[11.0,21.0,30.5,36.6,26.3,40.7,46.8,32.8]}
+  };
+  var TREND_TITLE = {year:'年度销售趋势', quarter:'季度销售趋势', month:'月度销售趋势', week:'本周销售趋势', day:'今日分时销售趋势'};
+
+  var curT='month';
+  var chart;
+  function renderChart(){
+    var t=TREND[curT];
+    var c=CATS[curC];
+
+    var f = (curC==='all') ? 1 : c.f;
+    var sales = t.sales.map(function(v){ return +(v*f).toFixed(1); });
+    var mg = (curC==='all') ? MONTH.mgAll : c.mg;
+    var profit = sales.map(function(v){ return +(v*mg/100).toFixed(2); });
+
+    document.getElementById('trendTitle').textContent = TREND_TITLE[curT] + (curC==='all' ? '' : ' · '+c.name);
+
+    if(chart) chart.destroy();
+    chart=new Chart(document.getElementById('c_trend'),{
+      type:'line',
+      data:{
+        labels:t.labels,
+        datasets:[
+          {label:'销售额',data:sales,borderColor:'#1E55A4',backgroundColor:'rgba(30,85,164,.08)',fill:true,tension:.3,pointRadius:3,pointBackgroundColor:'#1E55A4',yAxisID:'y'},
+          {label:'毛利额',data:profit,borderColor:'#D97706',backgroundColor:'rgba(217,119,6,.06)',fill:false,tension:.3,pointRadius:3,pointBackgroundColor:'#D97706',yAxisID:'y1',borderDash:[4,3]}
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:function(c2){return c2.dataset.label+': '+c2.raw+' 万';}}}},
+        scales:{
+          y:{title:{display:true,text:'销售额(万)',font:{size:10}},beginAtZero:true},
+          y1:{position:'right',title:{display:true,text:'毛利额(万)',font:{size:10}},beginAtZero:true,grid:{drawOnChartArea:false}}
+        }
+      }
+    });
+  }
+
+  /* ===== 集团汇总与门店列表（按组织架构分组） ===== */
+  /* 门店组织：拱北店=拱北进境+拱北出境；大桥店=珠港进境+珠港出境+珠澳进境+珠澳出境；横琴店=横琴进境+横琴出境；青茂店=青茂进境+青茂出境 */
+  var ORG = {
+    year: [
+      {grp:'拱北店', sales:8426.5, profit:1078.2, margin:12.79, yoy:12.4, mom:5.2,
+       stores:[
+         {name:'拱北进境店', sales:5863.2, profit:752.4, margin:12.83, yoy:10.8, mom:4.6},
+         {name:'拱北出境店', sales:2563.3, profit:325.8, margin:12.71, yoy:16.2, mom:6.4}]},
+      {grp:'大桥店', sales:1810.6, profit:224.7, margin:12.41, yoy:-3.8, mom:-1.2,
+       stores:[
+         {name:'珠港进境店', sales:686.4, profit:86.2, margin:12.56, yoy:-2.6, mom:0.8},
+         {name:'珠港出境店', sales:218.3, profit:26.9, margin:12.32, yoy:-8.4, mom:-3.2},
+         {name:'珠澳进境店', sales:692.5, profit:87.8, margin:12.68, yoy:-1.8, mom:0.4},
+         {name:'珠澳出境店', sales:213.4, profit:23.8, margin:11.15, yoy:-6.2, mom:-2.6}]},
+      {grp:'横琴店', sales:1268.3, profit:163.5, margin:12.89, yoy:22.6, mom:8.8,
+       stores:[
+         {name:'横琴进境店', sales:1042.6, profit:135.3, margin:12.98, yoy:24.8, mom:9.6},
+         {name:'横琴出境店', sales:225.7, profit:28.2, margin:12.49, yoy:13.4, mom:6.1}]},
+      {grp:'青茂店', sales:106.8, profit:13.2, margin:12.36, yoy:6.8, mom:2.4,
+       stores:[
+         {name:'青茂进境店', sales:72.4, profit:9.1, margin:12.57, yoy:8.2, mom:3.1},
+         {name:'青茂出境店', sales:34.4, profit:4.1, margin:11.92, yoy:3.6, mom:1.2}]}
+    ],
+    quarter: [
+      {grp:'拱北店', sales:2001.4, profit:256.3, margin:12.80, yoy:9.6, mom:3.8,
+       stores:[
+         {name:'拱北进境店', sales:1392.8, profit:178.9, margin:12.84, yoy:8.4, mom:3.2},
+         {name:'拱北出境店', sales:608.6, profit:77.4, margin:12.72, yoy:12.6, mom:5.1}]},
+      {grp:'大桥店', sales:429.8, profit:53.3, margin:12.40, yoy:-4.2, mom:-1.6,
+       stores:[
+         {name:'珠港进境店', sales:162.8, profit:20.4, margin:12.53, yoy:-3.1, mom:0.6},
+         {name:'珠港出境店', sales:51.8, profit:6.4, margin:12.35, yoy:-9.2, mom:-4.1},
+         {name:'珠澳进境店', sales:164.3, profit:20.8, margin:12.66, yoy:-2.2, mom:0.2},
+         {name:'珠澳出境店', sales:50.9, profit:5.7, margin:11.20, yoy:-6.8, mom:-3.4}]},
+      {grp:'横琴店', sales:301.2, profit:38.8, margin:12.88, yoy:20.4, mom:7.2,
+       stores:[
+         {name:'横琴进境店', sales:247.6, profit:32.1, margin:12.97, yoy:22.6, mom:8.2},
+         {name:'横琴出境店', sales:53.6, profit:6.7, margin:12.50, yoy:11.8, mom:4.8}]},
+      {grp:'青茂店', sales:25.3, profit:3.1, margin:12.25, yoy:5.6, mom:1.8,
+       stores:[
+         {name:'青茂进境店', sales:17.2, profit:2.2, margin:12.79, yoy:6.8, mom:2.6},
+         {name:'青茂出境店', sales:8.1, profit:0.9, margin:11.11, yoy:2.8, mom:0.6}]}
+    ],
+    month: [
+      {grp:'拱北店', sales:372.6, profit:47.8, margin:12.83, yoy:2.8, mom:4.6,
+       stores:[
+         {name:'拱北进境店', sales:259.4, profit:33.3, margin:12.84, yoy:1.6, mom:3.8},
+         {name:'拱北出境店', sales:113.2, profit:14.5, margin:12.81, yoy:5.8, mom:6.2}]},
+      {grp:'大桥店', sales:80.1, profit:9.9, margin:12.36, yoy:-5.6, mom:-2.4,
+       stores:[
+         {name:'珠港进境店', sales:30.3, profit:3.8, margin:12.54, yoy:-4.2, mom:-1.8},
+         {name:'珠港出境店', sales:9.6, profit:1.2, margin:12.50, yoy:-10.4, mom:-5.2},
+         {name:'珠澳进境店', sales:30.6, profit:3.9, margin:12.75, yoy:-3.4, mom:-1.6},
+         {name:'珠澳出境店', sales:9.6, profit:1.0, margin:10.42, yoy:-7.8, mom:-4.4}]},
+      {grp:'横琴店', sales:56.2, profit:7.2, margin:12.81, yoy:16.4, mom:6.8,
+       stores:[
+         {name:'横琴进境店', sales:46.2, profit:6.0, margin:12.99, yoy:18.2, mom:7.4},
+         {name:'横琴出境店', sales:10.0, profit:1.2, margin:12.00, yoy:9.6, mom:4.2}]},
+      {grp:'青茂店', sales:4.7, profit:0.6, margin:12.77, yoy:4.2, mom:1.6,
+       stores:[
+         {name:'青茂进境店', sales:3.2, profit:0.4, margin:12.50, yoy:5.6, mom:2.2},
+         {name:'青茂出境店', sales:1.5, profit:0.2, margin:13.33, yoy:1.2, mom:0.4}]}
+    ],
+    week: [
+      {grp:'拱北店', sales:141.2, profit:18.1, margin:12.82, yoy:6.4, mom:2.8,
+       stores:[
+         {name:'拱北进境店', sales:98.3, profit:12.6, margin:12.82, yoy:5.2, mom:2.4},
+         {name:'拱北出境店', sales:42.9, profit:5.5, margin:12.82, yoy:9.2, mom:3.6}]},
+      {grp:'大桥店', sales:30.4, profit:3.7, margin:12.17, yoy:-2.8, mom:-1.4,
+       stores:[
+         {name:'珠港进境店', sales:11.5, profit:1.4, margin:12.17, yoy:-1.8, mom:0.4},
+         {name:'珠港出境店', sales:3.6, profit:0.4, margin:11.11, yoy:-8.6, mom:-3.1},
+         {name:'珠澳进境店', sales:11.6, profit:1.5, margin:12.93, yoy:-1.2, mom:0.2},
+         {name:'珠澳出境店', sales:3.7, profit:0.4, margin:10.81, yoy:-5.6, mom:-2.8}]},
+      {grp:'横琴店', sales:21.3, profit:2.7, margin:12.68, yoy:12.8, mom:4.2,
+       stores:[
+         {name:'横琴进境店', sales:17.5, profit:2.3, margin:13.14, yoy:14.2, mom:4.8},
+         {name:'横琴出境店', sales:3.8, profit:0.4, margin:10.53, yoy:6.4, mom:2.1}]},
+      {grp:'青茂店', sales:1.8, profit:0.2, margin:11.11, yoy:2.6, mom:0.8,
+       stores:[
+         {name:'青茂进境店', sales:1.2, profit:0.15, margin:12.50, yoy:3.8, mom:1.1},
+         {name:'青茂出境店', sales:0.6, profit:0.05, margin:8.33, yoy:0.4, mom:0.2}]}
+    ],
+    day: [
+      {grp:'拱北店', sales:391.4, profit:50.2, margin:12.83, yoy:2.1, mom:3.6,
+       stores:[
+         {name:'拱北进境店', sales:290.9, profit:37.3, margin:12.82, yoy:1.2, mom:2.8},
+         {name:'拱北出境店', sales:100.5, profit:12.9, margin:12.84, yoy:4.6, mom:5.2}]},
+      {grp:'大桥店', sales:47.8, profit:5.9, margin:12.34, yoy:-4.8, mom:-2.1,
+       stores:[
+         {name:'珠港进境店', sales:20.1, profit:2.5, margin:12.44, yoy:-3.2, mom:-1.2},
+         {name:'珠港出境店', sales:1.3, profit:0.2, margin:15.38, yoy:-11.2, mom:-6.4},
+         {name:'珠澳进境店', sales:26.1, profit:3.3, margin:12.64, yoy:-2.6, mom:-1.4},
+         {name:'珠澳出境店', sales:0.3, profit:0.0, margin:0.00, yoy:-8.8, mom:-4.2}]},
+      {grp:'横琴店', sales:78.9, profit:10.1, margin:12.80, yoy:14.6, mom:5.8,
+       stores:[
+         {name:'横琴进境店', sales:67.3, profit:8.7, margin:12.93, yoy:16.2, mom:6.4},
+         {name:'横琴出境店', sales:11.6, profit:1.4, margin:12.07, yoy:7.8, mom:3.2}]},
+      {grp:'青茂店', sales:11.9, profit:1.5, margin:12.61, yoy:3.8, mom:1.4,
+       stores:[
+         {name:'青茂进境店', sales:3.0, profit:0.4, margin:13.33, yoy:5.2, mom:2.1},
+         {name:'青茂出境店', sales:8.9, profit:1.1, margin:12.36, yoy:3.1, mom:1.0}]}
+    ]
+  };
+  var ORG_SUB = {year:'年度累计', quarter:'本季累计', month:'本月累计', week:'本周累计', day:'今日实时'};
+
+  var curOrg='month';
+  function renderOrg(){
+    var rows=ORG[curOrg];
+    var tot={s:0,p:0};
+    var html='<tr><th>组织</th><th class="r">销售额</th><th class="r">毛利额</th><th class="r">毛利率</th><th class="c">同比</th><th class="c">环比</th></tr>';
+    /* 集团汇总行 */
+    for(var i=0;i<rows.length;i++){ tot.s+=rows[i].sales; tot.p+=rows[i].profit; }
+    var gm=(tot.p/tot.s*100).toFixed(2);
+    html+='<tr class="hl"><td><span class="rank-no top">集</span> <b>集团汇总</b></td>'+
+      '<td class="r">'+fmt(tot.s)+'</td><td class="r">'+fmt(tot.p)+'</td>'+
+      '<td class="r">'+gm+'%</td>'+
+      '<td class="c up">+6.8%</td><td class="c down">-1.2%</td></tr>';
+    /* 门店组 + 门店 */
+    for(var g=0;g<rows.length;g++){
+      var grp=rows[g];
+      html+='<tr class="grp-row"><td colspan="6"><span class="tag">'+grp.grp+'</span>'+grp.stores.length+'家门店（组内汇总）</td></tr>';
+      html+='<tr class="grp-row" style="background:#F8FAFC"><td style="padding-left:14px"><span class="tag" style="background:#64748B">'+grp.grp+'</span>小计</td>'+
+        '<td class="r">'+fmt(grp.sales)+'</td><td class="r">'+fmt(grp.profit)+'</td>'+
+        '<td class="r">'+grp.margin.toFixed(2)+'%</td>'+
+        '<td class="c '+(grp.yoy>=0?'up':'down')+'">'+(grp.yoy>=0?'+':'')+grp.yoy.toFixed(1)+'%</td>'+
+        '<td class="c '+(grp.mom>=0?'up':'down')+'">'+(grp.mom>=0?'+':'')+grp.mom.toFixed(1)+'%</td></tr>';
+      for(var s=0;s<grp.stores.length;s++){
+        var st=grp.stores[s];
+        html+='<tr class="store-row"><td>├ '+st.name+'</td>'+
+          '<td class="r">'+fmt(st.sales)+'</td><td class="r">'+fmt(st.profit)+'</td>'+
+          '<td class="r">'+st.margin.toFixed(2)+'%</td>'+
+          '<td class="c '+(st.yoy>=0?'up':'down')+'">'+(st.yoy>=0?'+':'')+st.yoy.toFixed(1)+'%</td>'+
+          '<td class="c '+(st.mom>=0?'up':'down')+'">'+(st.mom>=0?'+':'')+st.mom.toFixed(1)+'%</td></tr>';
+      }
+    }
+    document.getElementById('orgTbl').innerHTML=html;
+    document.getElementById('orgSub').textContent=ORG_SUB[curOrg];
+  }
+
+  /* 趋势图周期页签事件 */
+  var ttab=document.getElementById('trendtabs').children;
+  for(var k=0;k<ttab.length;k++){
+    ttab[k].addEventListener('click',function(){
+      for(var m=0;m<ttab.length;m++) ttab[m].classList.remove('act');
+      this.classList.add('act');
+      curT=this.getAttribute('data-t');
+      renderChart();
+    });
+  }
+
+  /* 分类页签事件 */
+  var ctabs=document.getElementById('ctabs').children;
+  for(var i=0;i<ctabs.length;i++){
+    ctabs[i].addEventListener('click',function(){
+      for(var j=0;j<ctabs.length;j++) ctabs[j].classList.remove('act');
+      this.classList.add('act');
+      curC=this.getAttribute('data-c');
+      renderCat();
+      renderChart();
+    });
+  }
+
+  /* 组织页签事件 */
+  var otabs=document.getElementById('orgTabs').children;
+  for(var o=0;o<otabs.length;o++){
+    otabs[o].addEventListener('click',function(){
+      for(var q=0;q<otabs.length;q++) otabs[q].classList.remove('act');
+      this.classList.add('act');
+      curOrg=this.getAttribute('data-t');
+      renderOrg();
+    });
+  }
+
+  renderPeriods();
+  renderDay();
+  renderCat();
+  renderChart();
+  renderOrg();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>品类分析日报</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:14px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#e9ecf1;color:#1a1a1a;line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:16px 8px}
+.app{max-width:520px;width:100%;background:#f5f6f8;min-height:100vh;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(15,35,70,.15)}
+.statusbar{background:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#333;border-bottom:.5px solid #eee}
+.head{background:linear-gradient(135deg,#12336e 0%,#1e55a4 100%);padding:12px 16px;display:flex;align-items:center;gap:12px;color:#fff}
+.head .back{width:20px;height:20px;flex:none}
+.head .tt{font-size:17px;font-weight:500;flex:1;text-align:center}
+.head .more{width:20px;height:20px;flex:none}
+.logobar{background:linear-gradient(135deg,#12336e 0%,#1e55a4 100%);padding:2px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logobar .l{display:flex;align-items:center;gap:9px}
+.logobar .logo{width:36px;height:36px;background:#E02020;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;box-shadow:0 2px 6px rgba(224,32,32,.4)}
+.logobar .nm{color:#fff;font-size:17px;font-weight:700;letter-spacing:1px;line-height:1.15}
+.logobar .en{color:rgba(255,255,255,.75);font-size:8.5px;letter-spacing:.5px;line-height:1}
+.logobar .ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logobar .sel{background:rgba(255,255,255,.95);border-radius:20px;padding:5px 10px;font-size:12px;color:#333;border:none;font-weight:500;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23666' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:22px;max-width:130px}
+.logobar .date{background:rgba(255,255,255,.95);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:5px;font-size:12px;color:#333;font-weight:500}
+.content{padding:12px 10px 24px}
+
+.ovcard{background:#fff;border-radius:16px;padding:14px 12px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.ov-head{display:flex;align-items:center;gap:8px;padding:0 2px 12px}
+.ov-head .ic{width:22px;height:22px;background:linear-gradient(135deg,#B45309,#F59E0B);border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none}
+.ov-head .t{font-size:15.5px;font-weight:700;color:#1a1a1a}
+.ov-head .help{margin-left:auto;width:17px;height:17px;border:1.5px solid #B9C4D4;border-radius:50%;color:#8296B3;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+
+/* 品类一级页签 */
+.ctabs{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.ctabs::-webkit-scrollbar{display:none}
+.ctab{flex:1;min-width:58px;text-align:center;padding:7px 0;font-size:13px;color:#4b5563;background:#fff;border:1px solid #E5E9F0;border-radius:10px;cursor:pointer;font-weight:500;transition:all .2s;white-space:nowrap}
+.ctab.act{background:#B45309;border-color:#B45309;color:#fff;font-weight:700;box-shadow:0 3px 8px rgba(180,83,9,.3)}
+
+/* 二级分类下拉 + 时间维度 */
+.subtabs{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.stab{padding:4px 12px;font-size:11.5px;color:#64748B;background:#fff;border:1px solid #E5E9F0;border-radius:999px;cursor:pointer;font-weight:500;transition:all .2s;white-space:nowrap}
+.stab.act{background:#FFF7ED;border-color:#B45309;color:#B45309;font-weight:700}
+.timetabs{display:flex;background:#F3F5F9;border-radius:8px;padding:2px;margin-bottom:12px}
+.timetab{flex:1;text-align:center;padding:6px 0;font-size:12px;color:#64748B;border-radius:6px;cursor:pointer;font-weight:500;transition:all .2s}
+.timetab.act{background:#B45309;color:#fff;font-weight:700}
+
+/* 汇总指标 */
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scard{background:linear-gradient(160deg,#FBF3E6 0%,#FFFDF9 70%);border-radius:12px;padding:11px 13px}
+.scard .k{font-size:11px;color:#8A93A3;white-space:nowrap}
+.scard .v{font-size:20px;font-weight:800;color:#B45309;line-height:1.2;margin-top:3px;letter-spacing:.2px}
+.scard .v small{font-size:11px;font-weight:600;margin-left:1px}
+.scard .d{display:flex;gap:10px;margin-top:4px;font-size:10px;color:#888;flex-wrap:wrap}
+.up{color:#E02020}
+.down{color:#00B42A}
+.flat{color:#94A3B8;font-weight:500}
+.dv{display:inline-flex;align-items:center;gap:2px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.sec{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.sec-head{display:flex;align-items:center;gap:6px;padding:12px 14px;color:#fff;background:#B45309}
+.sec-head .ic{width:15px;height:15px;flex:none}
+.sec-head .t{font-size:14px;font-weight:500}
+.sec-head .sub{margin-left:auto;font-size:10px;opacity:.85}
+.sec-body{padding:12px 14px}
+.chart{position:relative;width:100%}
+
+/* 烟标模块 */
+.quota-line{display:flex;align-items:flex-start;gap:8px;background:#FFF7ED;border:1px dashed #F0C08A;border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:12px;color:#7C4A03;line-height:1.6}
+.quota-line .qk{font-weight:700;color:#B45309;flex:none}
+.quota-line b{color:#B45309}
+.quota-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qcard{background:linear-gradient(160deg,#EFF6FF 0%,#F8FBFF 70%);border-radius:12px;padding:12px}
+.qcard.imp{background:linear-gradient(160deg,#F0FDF4 0%,#F8FFFA 70%)}
+.qcard .qt{font-size:13px;font-weight:700;color:#1E3A8A;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.qcard.imp .qt{color:#166534}
+.qcard .qt .dot{width:7px;height:7px;border-radius:50%;background:#1E55A4;flex:none}
+.qcard.imp .qt .dot{background:#16A34A}
+.qrow{display:flex;justify-content:space-between;font-size:11px;color:#64748B;line-height:2}
+.qrow b{color:#1a1a1a;font-variant-numeric:tabular-nums}
+.qrow.hl{border-top:.5px dashed #DBEAFE;margin-top:4px;padding-top:4px}
+.qcard.imp .qrow.hl{border-top-color:#DCFCE7}
+.qrow.hl b{font-size:13px;color:#B45309}
+.qbar{height:5px;background:#DBEAFE;border-radius:3px;margin-top:6px;overflow:hidden}
+.qcard.imp .qbar{background:#DCFCE7}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#E02020,#F06A6A);border-radius:3px}
+.qnote{font-size:10px;color:#94A3B8;margin-top:6px;line-height:1.7}
+
+/* 通用表格 */
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{background:#F8FAFC;color:#374151;font-weight:500;text-align:left;padding:7px 8px;border-bottom:.5px solid #E5E7EB;white-space:nowrap}
+.tbl td{padding:8px;border-bottom:.5px solid #F3F4F6;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .c{text-align:center}
+.tbl tr.hl td{background:#FFF7ED}
+.rank-no{display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF3E8;color:#B45309;font-size:11px;font-weight:700;text-align:center;line-height:18px}
+.rank-no.top{background:#B45309;color:#fff}
+.rank-no.bot{background:#94A3B8;color:#fff}
+.itemname{max-width:150px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+
+/* 页签组 */
+.subtabs{display:flex;background:#F3F5F9;border-radius:8px;padding:2px;margin-bottom:10px}
+.subtab{flex:1;text-align:center;padding:5px 0;font-size:12px;color:#64748B;border-radius:6px;cursor:pointer;font-weight:500;transition:all .2s}
+.subtab.act{background:#B45309;color:#fff;font-weight:700}
+
+/* 门店组织列表 */
+.org-tabs{display:flex;background:#F3F5F9;border-radius:8px;padding:2px;margin-bottom:10px}
+.org-tab{flex:1;text-align:center;padding:5px 0;font-size:12px;color:#64748B;border-radius:6px;cursor:pointer;font-weight:500}
+.org-tab.act{background:#1E55A4;color:#fff;font-weight:700}
+.grp-row td{background:#EFF6FF;font-weight:700;color:#1E3A8A;font-size:12px;padding:8px;border-bottom:.5px solid #DBEAFE}
+.grp-row .tag{display:inline-block;font-size:10px;background:#1E55A4;color:#fff;border-radius:4px;padding:1px 6px;margin-right:5px;vertical-align:1px}
+  .vp-gtag{display:inline-block;font-size:11px;color:#334155;font-weight:600}
+.store-row td:first-child{padding-left:20px}
+
+.lgnd{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:11px;color:#666;margin-bottom:6px}
+.lgnd span{display:flex;align-items:center;gap:4px}
+.lgnd i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.calib{background:#F7F8FA;border-radius:8px;padding:9px 12px;font-size:10.5px;color:#94A3B8;line-height:1.8;margin-top:10px}
+.calib b{color:#555}
+.foot{padding:8px 16px 20px;text-align:center;font-size:10px;color:#999}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="statusbar">
+  <span>9:41</span>
+  <span style="display:flex;gap:4px;">
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="2" y="5" width="3" height="7" rx="0.5" fill="#333"/><rect x="6" y="3" width="3" height="9" rx="0.5" fill="#333"/><rect x="10" y="1" width="3" height="11" rx="0.5" fill="#333"/><rect x="14" y="0" width="3" height="12" rx="0.5" fill="#333"/></svg>
+  </span>
+</div>
+
+<div class="head">
+  <svg class="back" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" onclick="location.href='index.html'"><path d="M15 18l-6-6 6-6"/></svg>
+  <span class="tt">品类分析日报</span>
+  <svg class="more" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+</div>
+
+<div class="logobar">
+  <div class="l">
+    <div class="logo">D</div>
+    <div>
+      <div class="nm">珠海免税</div>
+      <div class="en">ZHUHAI DUTY FREE</div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <select class="sel" id="storeSel">
+      <option>全部门店（集团汇总）</option>
+      <optgroup label="拱北店">
+        <option>拱北店（进境+出境）</option>
+        <option>├ 拱北进境店</option>
+        <option>└ 拱北出境店</option>
+      </optgroup>
+      <optgroup label="大桥店">
+        <option>大桥店（珠港+珠澳）</option>
+        <option>├ 珠港进境店</option>
+        <option>├ 珠港出境店</option>
+        <option>├ 珠澳进境店</option>
+        <option>└ 珠澳出境店</option>
+      </optgroup>
+      <optgroup label="横琴店">
+        <option>横琴店（进境+出境）</option>
+        <option>├ 横琴进境店</option>
+        <option>└ 横琴出境店</option>
+      </optgroup>
+      <optgroup label="青茂店">
+        <option>青茂店（进境+出境）</option>
+        <option>├ 青茂进境店</option>
+        <option>└ 青茂出境店</option>
+      </optgroup>
+    </select>
+    <span class="date">
+      <span>2026-11-25</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ===== 集团品类销售汇总 ===== -->
+<div class="ovcard">
+  <div class="ov-head">
+    <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+    <span class="t">集团品类销售汇总<span style="font-weight:400;font-size:12.5px">(币别：人民币)</span></span>
+    <span class="help">?</span>
+  </div>
+
+  <!-- 一级品类页签：默认全分类 -->
+  <div class="ctabs" id="ctabs">
+    <div class="ctab act" data-c="yan">烟类</div>
+    <div class="ctab" data-c="jiu">酒类</div>
+    <div class="ctab" data-c="xianghua">香化</div>
+    <div class="ctab" data-c="shipin">食品</div>
+  </div>
+
+  <!-- 二级分类小标签（右对齐，一级分类下一行） -->
+  <div class="subtabs" id="subTabs"></div>
+
+  <!-- 时间维度 -->
+  <div class="timetabs" id="timeTabs">
+    <div class="timetab" data-t="year">年</div>
+    <div class="timetab" data-t="quarter">季度</div>
+    <div class="timetab act" data-t="month">月</div>
+    <div class="timetab" data-t="week">周</div>
+    <div class="timetab" data-t="day">日</div>
+  </div>
+
+  <!-- 汇总指标：销售金额、销售量、毛利额、毛利率（均含同环比） -->
+  <div class="sumgrid">
+    <div class="scard">
+      <div class="k">销售金额</div>
+      <div class="v" id="sumSales">94.8<small>万</small></div>
+      <div class="d"><span>环比 <span class="dv" id="sumSalesMom"></span></span><span>同比 <span class="dv" id="sumSalesYoy"></span></span></div>
+    </div>
+    <div class="scard">
+      <div class="k">销售量</div>
+      <div class="v" id="sumQty">1.02<small id="qtyUnit">万条</small></div>
+      <div class="d"><span>环比 <span class="dv" id="sumQtyMom"></span></span><span>同比 <span class="dv" id="sumQtyYoy"></span></span></div>
+    </div>
+    <div class="scard">
+      <div class="k">毛利额</div>
+      <div class="v" id="sumProfit">13.5<small>万</small></div>
+      <div class="d"><span>环比 <span class="dv" id="sumProfitMom"></span></span><span>同比 <span class="dv" id="sumProfitYoy"></span></span></div>
+    </div>
+    <div class="scard">
+      <div class="k">毛利率</div>
+      <div class="v" id="sumMargin">14.2<small>%</small></div>
+      <div class="d"><span>环比 <span class="dv" id="sumMarginMom"></span></span><span>同比 <span class="dv" id="sumMarginYoy"></span></span></div>
+    </div>
+    <div class="scard">
+      <div class="k" id="penLabel">渗透率（全品类）</div>
+      <div class="v" id="sumPen" style="color:#1E55A4">58.4<small>%</small></div>
+      <div class="d"><span>环比 <span class="dv" id="sumPenMom"></span></span><span>同比 <span class="dv" id="sumPenYoy"></span></span></div>
+    </div>
+    <div class="scard">
+      <div class="k">连带率</div>
+      <div class="v" id="sumLr" style="color:#B45309">1.52<small>件/单</small></div>
+      <div class="d"><span>环比 <span class="dv" id="sumLrMom"></span></span><span>同比 <span class="dv" id="sumLrYoy"></span></span></div>
+    </div>
+  </div>
+  <div class="calib"><b>计算公式：</b>渗透率——<b>一级品类</b>为全品类口径：该品类成交单数 ÷ 全部门店成交单数 × 100%；<b>二级分类</b>为品类内口径：该二级分类成交单数 ÷ 所属一级品类成交单数 × 100%；连带率 = 该分类销售件数 ÷ 该分类成交单数（件/单，件数已剔除包装、赠品等零金额行）。</div>
+</div>
+
+<!-- ===== 烟标数量监控（烟类专属） ===== -->
+<div class="sec" id="quotaSec">
+  <div class="sec-head" style="background:#B91C1C;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    <span class="t">2026年烟标数量监控</span>
+    <span class="sub">单位：万条</span>
+  </div>
+  <div class="sec-body">
+    <div class="quota-grid" id="quotaGrid"></div>
+    <div class="qnote">口径说明：剩余烟标数量 = 总烟标数量（可用烟标）－ 2026年已用烟标数量（即2026年销售量）；烟标数量按条计（1条=10包），分国产烟与进口烟两个池子分别监控。</div>
+  </div>
+</div>
+
+<!-- ===== 量价与客群监控（酒/香化/食品专属，补位烟标模块） ===== -->
+<div class="sec" id="vpSec" style="display:none">
+  <div class="sec-head" style="background:#0D9488;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 16 4-8 4 4 5-8"/></svg>
+    <span class="t">量价与客群监控</span>
+    <span class="sub" id="vpSub">单位：元/件</span>
+  </div>
+  <div class="sec-body">
+    <div class="sumgrid" id="vpCards"></div>
+    <div id="vpDiag" style="margin-top:10px;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.7;display:flex;gap:8px;align-items:flex-start;background:#FFF7ED;border:1px solid #FED7AA;">
+      <span id="vpDiagTag" style="flex:none;font-size:11px;font-weight:700;color:#fff;background:#EA580C;border-radius:6px;padding:2px 8px;margin-top:1px">量增价减</span>
+      <span id="vpDiagTxt" style="color:#7C2D12">—</span>
+    </div>
+    <div style="overflow-x:auto;margin-top:10px;">
+      <table class="tbl" id="vpTbl"></table>
+    </div>
+    <div class="qnote">口径说明：平均单价 = 折人民币金额 ÷ 销售数量（卷烟按条、酒按瓶、香化/食品按件）；成交单数按证件号＋小票去重；客单价 = 销售额 ÷ 成交单数；连带率 = 件数 ÷ 成交单数。客群按证件类型归集：内地旅客 = 往来港澳通行证／因公往来港澳／护照，港澳居民 = 港澳居民来往内地通行证（含非中国籍），其余为其他／未识别、占比未单列。</div>
+  </div>
+</div>
+
+<!-- ===== 品类占比环形图 ===== -->
+<div class="sec">
+  <div class="sec-head" style="background:#7C3AED;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+    <span class="t" id="pieTitle">品类销售金额占比</span>
+    <span class="sub" id="pieSub">本月</span>
+  </div>
+  <div class="sec-body">
+    <div class="chart" style="height:200px;"><canvas id="c_pie" role="img" aria-label="品类销售金额占比图">品类销售金额占比</canvas></div>
+  </div>
+</div>
+
+<!-- ===== 最受欢迎品牌TOP10 ===== -->
+<div class="sec">
+  <div class="sec-head" style="background:#B45309;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+    <span class="t" id="hotTitle">最受欢迎单品 TOP10</span>
+    <span class="sub">按销售额</span>
+  </div>
+  <div class="sec-body">
+    <div style="overflow-x:auto;">
+      <table class="tbl" id="hotTbl"></table>
+    </div>
+    <div class="calib" style="margin-top:8px"><b>口径说明：</b>大仓库存 = 总仓＋保税仓当前可用结存（不含门店仓位）；可售天数 = 大仓库存 ÷ 日均销量（日均销量 = 期间销售量 ÷ 天数）。可售天数 <span style="color:#C2410C;font-weight:700">≤ 20 天</span> 标橙提示补货。</div>
+  </div>
+</div>
+
+<!-- ===== 销售额品牌排名 TOP10 / BOTTOM10 ===== -->
+<div class="sec">
+  <div class="sec-head" style="background:#0E7490;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 3-4 3 3 4-6"/></svg>
+    <span class="t" id="rankTitle">销售额品牌排名</span>
+    <span class="sub" id="rankSub">按品牌聚合</span>
+  </div>
+  <div class="sec-body">
+    <div class="subtabs" id="rankTabs">
+      <div class="subtab act" data-r="top">销售额排名前十</div>
+      <div class="subtab" data-r="bottom">销售额排名后十</div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="tbl" id="rankTbl"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 单品升降速 TOP10 ===== -->
+<div class="sec">
+  <div class="sec-head" style="background:#1E55A4;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span class="t" id="rfTitle">单品销售额升降速 TOP10</span>
+    <span class="sub" id="rfSub">本月口径</span>
+  </div>
+  <div class="sec-body">
+    <div class="subtabs" id="rfTabs">
+      <div class="subtab act" data-rf="yup">同比上升最快</div>
+      <div class="subtab" data-rf="ydown">同比下降最快</div>
+      <div class="subtab" data-rf="mup">环比上升最快</div>
+      <div class="subtab" data-rf="mdown">环比下降最快</div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="tbl" id="rfTbl"></table>
+    </div>
+    <div class="calib"><b>口径说明：</b>同比上升/下降最快＝对比上年同期销售额涨跌幅最大的单品；环比上升/下降最快＝对比上一周期涨跌幅最大的单品；仅在售且销售额达到统计门槛（期间销售额≥1万元）的单品参与排名。</div>
+  </div>
+</div>
+
+<!-- ===== 集团汇总与门店列表（品类口径） ===== -->
+<div class="sec">
+  <div class="sec-head" style="background:#334155;">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l5-4 5 4v14"/></svg>
+    <span class="t" id="orgTitle">品类销售 · 集团汇总与门店列表</span>
+    <span class="sub" id="orgSub">本月口径</span>
+  </div>
+  <div class="sec-body">
+    <div class="org-tabs" id="orgTabs">
+      <div class="org-tab" data-t="year">年</div>
+      <div class="org-tab" data-t="quarter">季度</div>
+      <div class="org-tab act" data-t="month">月</div>
+      <div class="org-tab" data-t="week">周</div>
+      <div class="org-tab" data-t="day">日</div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="tbl" id="orgTbl"></table>
+    </div>
+    <div class="calib"><b>门店组织口径：</b>拱北店（拱北进境店＋拱北出境店）、大桥店（珠港进境店＋珠港出境店＋珠澳进境店＋珠澳出境店）、横琴店（横琴进境店＋横琴出境店）、青茂店（青茂进境店＋青茂出境店）；表格先列集团汇总，再按门店组与门店列示当前所选品类数据。</div>
+  </div>
+</div>
+
+<div class="foot">───── ©2026 珠海免税 · 数据可视化 ─────<br>数据更新时间：2026-11-25 · 单品品牌数据来源：Doris 交易商品明细（dwd_sale_trade_item_d）</div>
+
+</div>
+</div>
+
+<script>
+(function(){
+  Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,sans-serif';
+  Chart.defaults.font.size=11;
+  Chart.defaults.color='#64748B';
+
+  /* ================= 基础数据 ================= */
+
+  /* 集团总盘（全品类，销售额：万元；销售量：万件，与门店经营日报同口径） */
+  var TOTAL = {
+    year:    {sales:128600, qty:489.3},
+    quarter: {sales:36850,  qty:140.0},
+    month:   {sales:15920,  qty:60.5},
+    week:    {sales:3712,   qty:14.1},
+    day:     {sales:530.0,  qty:2.01}
+  };
+
+  /* 品类定义：share=销售额占比；margin=毛利率(%)；unit=销售量单位；
+     pen=一级品类在全品类中的渗透率(%)（品类成交单数÷全部门店成交单数）；lr=品类整体连带率(件/单)
+     subs: pen=该二级分类在所属品类内的成交渗透率(%)（成交单数÷品类成交单数），lr=二级分类连带率(件/单) */
+  var CATS = {
+    all:      {name:'全分类', share:1,    margin:12.8, unit:'万件', yoy:1.8,  mom:4.2,  subs:[]},
+    yan:      {name:'烟类',   share:0.35, margin:14.2, unit:'万条', yoy:3.0,  mom:5.0,  dy:1.2, dm:0.8, lr:1.52, pen:58.4,
+               subs:[{k:'all',  n:'全部烟类', f:1,    margin:14.2},
+                     {k:'jk',   n:'进口烟',   f:0.30, margin:12.8, pen:26.8, lr:1.63},
+                     {k:'gc',   n:'国产烟',   f:0.55, margin:15.6, pen:62.4, lr:1.47},
+                     {k:'xj',   n:'雪茄',     f:0.15, margin:18.4, pen:10.8, lr:1.06}]},
+    jiu:      {name:'酒类',   share:0.25, margin:10.6, unit:'万瓶', yoy:-0.3, mom:2.6,  dy:-2.1, dm:-1.5, lr:1.10, pen:9.6,
+               subs:[{k:'all',  n:'全部酒类', f:1,    margin:10.6},
+                     {k:'jk',   n:'进口酒',   f:0.78, margin:9.8,  pen:71.6, lr:1.12},
+                     {k:'gc',   n:'国产酒',   f:0.22, margin:16.2, pen:28.4, lr:1.05}]},
+    xianghua: {name:'香化',   share:0.28, margin:11.8, unit:'万件', yoy:5.2,  mom:6.4,  dy:3.4,  dm:2.2, lr:1.12, pen:16.2,
+               subs:[{k:'all',  n:'全部香化', f:1,    margin:11.8},
+                     {k:'hf',   n:'护肤品',   f:0.45, margin:11.2, pen:47.2, lr:1.18},
+                     {k:'cz',   n:'彩妆品',   f:0.30, margin:12.6, pen:33.0, lr:1.05},
+                     {k:'xs',   n:'香水',     f:0.25, margin:13.4, pen:19.8, lr:1.03}]},
+    shipin:   {name:'食品',   share:0.12, margin:9.6,  unit:'万件', yoy:-1.8, mom:1.2,  dy:-3.6, dm:-2.1, lr:1.24, pen:27.5,
+               subs:[{k:'all',  n:'全部食品', f:1,    margin:9.6},
+                     {k:'bj',   n:'保健品',   f:0.40, margin:14.8, pen:36.4, lr:1.03},
+                     {k:'fbj',  n:'非保健品', f:0.60, margin:6.8,  pen:63.6, lr:1.36}]}
+  };
+
+  /* 各品类销售量占总销售量比例（件数口径） */
+  var QTY_SHARE = {yan:0.38, jiu:0.014, xianghua:0.18, shipin:0.42};
+
+  /* ================= 最受欢迎单品 TOP10（月度销售额：万元，来源于 Doris 交易明细 dwd_sale_trade_item_d） ================= */
+  var TOPS = {
+    yan: [
+      ['中华牌硬盒香烟', 427.2, 66.6],
+      ['荷花牌软包香烟', 423.4, 65.4],
+      ['芙蓉王牌香烟', 307.4, 47.7],
+      ['中华牌细支硬盒香烟', 279.0, 44.8],
+      ['贵烟牌跨越细支装陈皮爆珠香烟', 274.4, 43.8],
+      ['芙蓉王牌细支硬盒香烟', 194.3, 30.2],
+      ['白沙牌和天下细支硬盒香烟', 180.2, 27.6],
+      ['南京牌炫赫门细支香烟', 172.2, 26.8],
+      ['荷花牌细支香烟', 168.4, 26.1],
+      ['芙蓉王牌硬盒蓝色香烟', 123.8, 19.2]
+    ],
+    jiu: [
+      ['贵州茅台牌53度飞天(新装)白酒 0.5L', 1680.0, 320.6],
+      ['马爹利名士干邑白兰地酒0.7L', 420.0, 71.4],
+      ['马爹利牌蓝带干邑白兰地酒0.7L', 360.0, 61.2],
+      ['轩尼诗牌VSOP干邑白兰地酒0.7L', 300.0, 51.0],
+      ['马爹利牌XO干邑白兰地酒0.7L', 250.0, 42.5],
+      ['轩尼诗牌XO干邑白兰地酒0.7L', 230.0, 39.1],
+      ['人头马牌特级CLUB干邑白兰地酒0.7L', 210.0, 35.7],
+      ['五粮液牌52度白酒 0.5L', 160.0, 30.4],
+      ['人头马牌天醇XO白兰地酒0.7L', 120.0, 20.4],
+      ['麦卡伦牌臻彩系列12年单一麦芽威士忌0.7L', 95.0, 16.2]
+    ],
+    xianghua: [
+      ['雅诗兰黛小棕瓶精华 100ml', 486.0, 54.6],
+      ['兰蔻小黑瓶肌底液 100ml', 428.0, 47.8],
+      ['SK-II神仙水 230ml', 362.0, 40.6],
+      ['海蓝之谜精华面霜 60ml', 305.0, 34.0],
+      ['香奈儿邂逅柔情淡香水 100ml', 268.0, 35.8],
+      ['迪奥烈艳蓝金唇膏 3.5g', 236.0, 29.5],
+      ['资生堂红妍肌活精华露 50ml', 208.0, 23.3],
+      ['娇兰帝皇蜂姿复原蜜 50ml', 178.0, 19.8],
+      ['YSL自由之水淡香精 90ml', 152.0, 20.1],
+      ['阿玛尼权力粉底液 30ml', 138.0, 17.3]
+    ],
+    shipin: [
+      ['Swisse斯维诗钙维生素D片 150粒', 256.0, 38.4],
+      ['汤臣倍健蛋白粉 450g', 226.0, 33.9],
+      ['费列罗榛果威化糖果礼盒 48粒', 202.0, 28.3],
+      ['Jellycat经典宾尼兔子玩偶', 188.0, 56.4],
+      ['善存复合维生素片 100粒', 158.0, 23.7],
+      ['Swisse血橙胶原蛋白口服液 7×50ml', 142.0, 21.3],
+      ['德运全脂奶粉 1kg', 128.0, 16.6],
+      ['KIRKLAND柯可蓝混合坚果 1.13kg', 112.0, 15.7],
+      ['白兰氏冰糖燕窝 6×70ml', 98.0, 17.6],
+      ['阿尔卑斯奶糖年货礼盒 500g', 78.0, 11.7]
+    ]
+  };
+
+  /* 烟类二级分类专属单品（选择进口烟/国产烟/雪茄时） */
+  var SMOKE_TOPS = {
+    jk: [
+      ['银辉牌硬盒香烟', 262.5, 32.8],
+      ['五叶神牌硬盒金色香烟', 160.0, 20.8],
+      ['红双喜牌如意中支香烟', 150.6, 18.8],
+      ['红双喜牌吉祥龙凤罐装香烟', 143.7, 17.9],
+      ['双喜牌硬盒经典香烟', 134.5, 16.8],
+      ['七星牌1毫克硬盒香烟', 130.5, 16.9],
+      ['万宝路牌香烟', 127.6, 15.3],
+      ['五叶神牌硬盒红色香烟', 116.0, 14.8],
+      ['万宝路牌白金香烟', 112.7, 13.8],
+      ['七星牌超特醇香烟', 111.9, 13.8]
+    ],
+    gc: [
+      ['中华牌硬盒香烟', 345.0, 55.2],
+      ['荷花牌软包香烟', 342.0, 54.7],
+      ['芙蓉王牌香烟', 248.0, 39.7],
+      ['中华牌细支硬盒香烟', 226.0, 36.2],
+      ['贵烟牌跨越细支装陈皮爆珠香烟', 222.0, 35.5],
+      ['芙蓉王牌细支硬盒香烟', 157.0, 25.1],
+      ['白沙牌和天下细支硬盒香烟', 146.0, 23.4],
+      ['南京牌炫赫门细支香烟', 140.0, 22.4],
+      ['荷花牌细支香烟', 136.0, 21.8],
+      ['玉溪牌清香世家细支香烟', 98.0, 15.7]
+    ],
+    xj: [
+      ['高希霸牌世纪三雪茄烟 5支装', 160.0, 32.0],
+      ['蒙特牌1935系列马耳他雪茄烟 20支', 132.0, 26.4],
+      ['帕特加牌喜维亚五号雪茄烟 25支', 108.0, 21.6],
+      ['罗密欧牌短丘吉尔雪茄烟 10支', 92.0, 18.4],
+      ['千里达牌创建雪茄烟 24支装', 80.0, 16.0],
+      ['优民牌皇家罗布图雪茄烟 10支装', 68.0, 13.6],
+      ['蒙特牌特级二号雪茄烟 25支装', 62.0, 12.4],
+      ['蒙得利牌逍遥一号铝管雪茄烟 3支', 50.0, 10.0],
+      ['威格罗牌春秋雪茄烟 4支装', 32.0, 6.4],
+      ['高希霸牌短号龙年限量款雪茄烟 88支', 20.0, 4.5]
+    ]
+  };
+
+  /* ================= 品牌销售额排名 TOP10 / BOTTOM10（月度：万元） ================= */
+  var BRAND_TOP = {
+    yan: [['中华',924.0,'+9.8'],['荷花',678.0,'+14.2'],['芙蓉王',511.0,'+5.6'],['双喜/红双喜',312.0,'+7.4'],['五叶神',256.0,'+11.8'],['银辉',238.0,'-4.2'],['贵烟',228.0,'+22.4'],['万宝路',203.0,'+2.6'],['七星',196.0,'+8.1'],['南京',182.0,'+16.8']],
+    jiu: [['贵州茅台',1750.0,'+6.2'],['马爹利',1380.0,'+3.4'],['轩尼诗',720.0,'-2.8'],['人头马',480.0,'+1.9'],['五粮液',310.0,'+8.6'],['麦卡伦',210.0,'+12.4'],['芝华士',95.0,'-6.8'],['杰克丹尼',82.0,'+4.2'],['格兰菲迪',74.0,'+9.6'],['尊尼获加',66.0,'-3.6']],
+    xianghua: [['雅诗兰黛',1580.0,'+8.6'],['兰蔻',1360.0,'+6.2'],['香奈儿',980.0,'+11.4'],['SK-II',860.0,'-4.6'],['迪奥',740.0,'+5.8'],['海蓝之谜',680.0,'+9.2'],['资生堂',520.0,'+2.4'],['娇兰',420.0,'+13.8'],['YSL',380.0,'+7.6'],['阿玛尼',340.0,'-2.2']],
+    shipin: [['Swisse斯维诗',620.0,'+10.2'],['汤臣倍健',380.0,'+5.8'],['费列罗',330.0,'+3.6'],['Jellycat',280.0,'+28.6'],['善存',190.0,'+2.1'],['德运',150.0,'-5.6'],['KIRKLAND',130.0,'+6.8'],['白兰氏',110.0,'+9.4'],['阿尔卑斯',85.0,'+1.8'],['盼盼',62.0,'-8.2']]
+  };
+  var BRAND_BOTTOM = {
+    yan: [['佳士达',14.7,'-16.2'],['大都会',12.6,'-11.8'],['王者之峰',10.9,'-22.6'],['彼亚塞',9.8,'-9.4'],['金沙利',8.4,'-18.2'],['多米尼加大联盟',7.4,'-14.6'],['AMR奥瑞山谷',6.3,'-26.8'],['云烟',5.6,'-12.4'],['利群',4.9,'-8.9'],['黄金叶',3.9,'-19.6']],
+    jiu: [['尊尼获加红牌',2.4,'-14.2'],['绝对伏特加',2.0,'-10.6'],['杰克丹尼Cola',1.7,'-20.4'],['百加得朗姆',1.4,'-8.8'],['瑞典Absolut Citron',1.2,'-12.6'],['贝瑞斯',1.0,'-16.9'],['保乐力加',0.8,'-22.1'],['水井坊',0.6,'-9.8'],['汾酒',0.5,'-13.4'],['剑南春',0.4,'-18.6']],
+    xianghua: [['花王',1.6,'-12.2'],['碧柔',1.3,'-9.6'],['曼秀雷敦',1.0,'-15.4'],['妮维雅',0.8,'-11.2'],['多芬',0.6,'-18.6'],['凡士林',0.5,'-8.4'],['凌仕',0.4,'-21.8'],['李施德林',0.3,'-14.2'],['沙宣',0.25,'-10.8'],['伊卡璐',0.2,'-16.4']],
+    shipin: [['旺旺',0.9,'-13.6'],['奥利奥',0.7,'-9.2'],['乐天',0.55,'-17.8'],['好丽友',0.45,'-12.4'],['上好佳',0.35,'-15.9'],['徐福记',0.3,'-10.2'],['大白兔',0.25,'-19.4'],['金丝猴',0.2,'-11.6'],['喜之郎',0.15,'-14.8'],['不二家',0.1,'-20.2']]
+  };
+
+  /* ================= 单品升降速 TOP10 ================= */
+  var RISE_FALL = {
+    yan: {
+      yup:   [['贵烟牌跨越细支装陈皮爆珠香烟',48.6],['荷花牌软包香烟',36.2],['七星牌1毫克硬盒香烟',28.4],['高希霸牌短号龙年限量款雪茄烟',25.6],['南京牌炫赫门细支香烟',22.8],['万宝路牌焕变爆珠香烟',18.9],['白沙牌和天下细支硬盒香烟',16.4],['荷花牌细支香烟',12.7],['红双喜牌吉祥龙凤罐装香烟',10.2],['玉溪牌清香世家细支香烟',8.8]],
+      ydown: [['芙蓉王牌硬盒蓝色香烟',-32.6],['中华牌软盒香烟',-28.4],['银辉牌硬盒香烟',-24.1],['双喜牌硬盒经典香烟',-21.8],['利群牌软长嘴香烟',-19.6],['云烟牌印象香烟',-17.2],['蒙特牌五号雪茄烟',-15.8],['罗密欧牌福尔士雪茄烟',-12.4],['黄金叶牌天尊短支香烟',-10.6],['万宝路牌白金香烟',-9.2]],
+      mup:   [['贵烟牌跨越细支装陈皮爆珠香烟',18.6],['荷花牌细支香烟',14.2],['五叶神牌硬盒金色香烟',12.8],['南京牌炫赫门细支香烟',10.4],['七星牌超特醇香烟',8.6],['中华牌细支硬盒香烟',7.2],['红双喜牌如意中支香烟',6.4],['蒙得利牌逍遥一号铝管雪茄烟',5.8],['万宝路牌香烟',4.6],['中华牌硬盒香烟',3.8]],
+      mdown: [['银辉牌硬盒香烟',-16.4],['芙蓉王牌硬盒蓝色香烟',-12.8],['云烟牌印象香烟',-10.2],['利群牌阳光香烟',-8.6],['双喜牌硬盒经典香烟',-7.4],['蒙特牌俱乐部雪茄烟',-6.2],['黄金叶牌天尊短支香烟',-5.4],['罗密欧牌短丘吉尔雪茄烟',-4.8],['芙蓉王牌香烟',-4.2],['白沙牌和天下细支硬盒香烟',-3.6]]
+    },
+    jiu: {
+      yup:   [['贵州茅台牌53度飞天(新装)白酒 0.5L',38.2],['麦卡伦牌臻彩系列12年单一麦芽威士忌',24.6],['五粮液牌52度白酒 0.5L',21.8],['马爹利牌蓝带干邑白兰地酒',14.6],['人头马牌天醇XO白兰地酒',12.2],['轩尼诗牌XO干邑白兰地酒',9.8],['格兰菲迪12年单一麦芽威士忌',8.4],['马爹利名士干邑白兰地酒',6.8]],
+      ydown: [['芝华士12年苏格兰威士忌',-26.8],['杰克丹尼田纳西威士忌',-21.4],['绝对伏特加原味 700ml',-18.6],['尊尼获加红牌调配威士忌',-16.2],['百加得白朗姆酒',-14.8],['水井坊井台装 500ml',-12.6],['汾酒青花20 500ml',-10.4],['剑南春水晶装 500ml',-8.8]],
+      mup:   [['贵州茅台牌53度飞天(新装)白酒 0.5L',12.6],['麦卡伦牌臻彩系列12年',9.8],['人头马牌特级CLUB干邑白兰地酒',7.4],['五粮液牌52度白酒',6.2],['马爹利牌XO干邑白兰地酒',5.6],['轩尼诗牌VSOP干邑白兰地酒',4.8],['芝华士12年苏格兰威士忌',3.2],['尊尼获加黑牌',2.6]],
+      mdown: [['绝对伏特加原味 700ml',-14.6],['杰克丹尼田纳西威士忌',-11.8],['芝华士12年苏格兰威士忌',-9.4],['百加得白朗姆酒',-7.6],['水井坊井台装 500ml',-6.4],['尊尼获加红牌调配威士忌',-5.2],['汾酒青花20 500ml',-4.6],['剑南春水晶装 500ml',-3.8]]
+    },
+    xianghua: {
+      yup:   [['娇兰帝皇蜂姿复原蜜 50ml',32.6],['SK-II神仙水 230ml',26.4],['雅诗兰黛小棕瓶精华 100ml',19.8],['兰蔻小黑瓶肌底液 100ml',16.2],['香奈儿邂逅柔情淡香水 100ml',13.6],['YSL自由之水淡香精 90ml',11.8],['迪奥烈艳蓝金唇膏 3.5g',9.4],['海蓝之谜精华面霜 60ml',7.6]],
+      ydown: [['资生堂红妍肌活精华露 50ml',-24.6],['阿玛尼权力粉底液 30ml',-21.8],['SK-II前男友面膜 10片',-18.2],['兰蔻粉水 400ml',-15.6],['植村秀砍刀眉笔',-13.4],['NARS腮红 Orgasm',-11.2],['雅诗兰黛DW粉底液',-9.8],['纪梵希四色散粉',-8.2]],
+      mup:   [['SK-II神仙水 230ml',14.2],['娇兰帝皇蜂姿复原蜜 50ml',11.6],['香奈儿邂逅柔情淡香水 100ml',9.8],['雅诗兰黛小棕瓶精华 100ml',8.4],['迪奥烈艳蓝金唇膏 3.5g',6.6],['兰蔻小黑瓶肌底液 100ml',5.8],['海蓝之谜精华面霜 60ml',4.2],['YSL自由之水淡香精 90ml',3.6]],
+      mdown: [['兰蔻粉水 400ml',-16.8],['资生堂红妍肌活精华露 50ml',-13.2],['阿玛尼权力粉底液 30ml',-11.4],['NARS腮红 Orgasm',-9.6],['植村秀砍刀眉笔',-7.8],['SK-II前男友面膜 10片',-6.4],['纪梵希四色散粉',-5.2],['雅诗兰黛DW粉底液',-4.4]]
+    },
+    shipin: {
+      yup:   [['Jellycat经典宾尼兔子玩偶',46.8],['Swisse斯维诗钙维生素D片 150粒',28.4],['白兰氏冰糖燕窝 6×70ml',22.6],['费列罗榛果威化糖果礼盒 48粒',18.2],['汤臣倍健蛋白粉 450g',14.6],['德运全脂奶粉 1kg',11.2],['善存复合维生素片 100粒',8.8],['KIRKLAND柯可蓝混合坚果 1.13kg',6.4]],
+      ydown: [['阿尔卑斯奶糖年货礼盒 500g',-28.6],['旺旺雪饼84g家庭装',-24.2],['奥利奥夹心饼干97g',-20.8],['乐天玛加丽巧克力派',-17.4],['好丽友派12枚装',-15.2],['上好佳鲜虾片',-12.6],['徐福记沙琪玛',-10.4],['大白兔奶糖 454g',-8.6]],
+      mup:   [['Jellycat经典宾尼兔子玩偶',16.8],['Swisse血橙胶原蛋白口服液',12.4],['白兰氏冰糖燕窝 6×70ml',9.6],['Swisse斯维诗钙维生素D片',7.8],['费列罗榛果威化糖果礼盒',6.2],['汤臣倍健蛋白粉 450g',4.8],['德运全脂奶粉 1kg',3.6],['善存复合维生素片 100粒',2.8]],
+      mdown: [['阿尔卑斯奶糖年货礼盒 500g',-14.2],['旺旺雪饼84g家庭装',-11.6],['奥利奥夹心饼干97g',-9.8],['乐天玛加丽巧克力派',-8.2],['好丽友派12枚装',-6.6],['上好佳鲜虾片',-5.4],['徐福记沙琪玛',-4.2],['大白兔奶糖 454g',-3.6]]
+    }
+  };
+  /* 全分类 = 烟类为主混合 */
+  RISE_FALL.all = {
+    yup:   [['贵州茅台牌53度飞天(新装)白酒 0.5L',38.2],['贵烟牌跨越细支装陈皮爆珠香烟',48.6],['Jellycat经典宾尼兔子玩偶',46.8],['荷花牌软包香烟',36.2],['娇兰帝皇蜂姿复原蜜 50ml',32.6],['SK-II神仙水 230ml',26.4],['高希霸牌短号龙年限量款雪茄烟',25.6],['雅诗兰黛小棕瓶精华 100ml',19.8],['南京牌炫赫门细支香烟',22.8],['五粮液牌52度白酒 0.5L',21.8]],
+    ydown: [['芙蓉王牌硬盒蓝色香烟',-32.6],['中华牌软盒香烟',-28.4],['阿尔卑斯奶糖年货礼盒 500g',-28.6],['资生堂红妍肌活精华露 50ml',-24.6],['银辉牌硬盒香烟',-24.1],['旺旺雪饼84g家庭装',-24.2],['芝华士12年苏格兰威士忌',-26.8],['双喜牌硬盒经典香烟',-21.8],['阿玛尼权力粉底液 30ml',-21.8],['利群牌软长嘴香烟',-19.6]],
+    mup:   [['贵烟牌跨越细支装陈皮爆珠香烟',18.6],['SK-II神仙水 230ml',14.2],['荷花牌细支香烟',14.2],['贵州茅台牌53度飞天(新装)白酒',12.6],['Jellycat经典宾尼兔子玩偶',16.8],['五叶神牌硬盒金色香烟',12.8],['娇兰帝皇蜂姿复原蜜 50ml',11.6],['南京牌炫赫门细支香烟',10.4],['香奈儿邂逅柔情淡香水 100ml',9.8],['麦卡伦牌臻彩系列12年',9.8]],
+    mdown: [['兰蔻粉水 400ml',-16.8],['银辉牌硬盒香烟',-16.4],['阿尔卑斯奶糖年货礼盒 500g',-14.2],['绝对伏特加原味 700ml',-14.6],['芙蓉王牌硬盒蓝色香烟',-12.8],['资生堂红妍肌活精华露 50ml',-13.2],['云烟牌印象香烟',-10.2],['旺旺雪饼84g家庭装',-11.6],['杰克丹尼田纳西威士忌',-11.8],['利群牌阳光香烟',-8.6]]
+  };
+
+  /* ================= 烟标数据（2026年，万条；已用=2026年销售量） ================= */
+  var QUOTA = {
+    gc: {name:'国产烟', y2025:130, approve:282, total:412, used:156.8},
+    jk: {name:'进口烟', y2025:160, approve:476, total:636, used:98.6}
+  };
+
+  /* ================= 门店组织 ================= */
+  var STORES = [
+    {grp:'拱北店', name:'拱北进境店', w:0.5489},
+    {grp:'拱北店', name:'拱北出境店', w:0.1896},
+    {grp:'大桥店', name:'珠港进境店', w:0.0379},
+    {grp:'大桥店', name:'珠港出境店', w:0.0025},
+    {grp:'大桥店', name:'珠澳进境店', w:0.0492},
+    {grp:'大桥店', name:'珠澳出境店', w:0.0006},
+    {grp:'横琴店', name:'横琴进境店', w:0.1270},
+    {grp:'横琴店', name:'横琴出境店', w:0.0222},
+    {grp:'青茂店', name:'青茂进境店', w:0.0057},
+    {grp:'青茂店', name:'青茂出境店', w:0.0168}
+  ];
+  var GRPS = ['拱北店','大桥店','横琴店','青茂店'];
+  var ORG_SUB = {year:'年度累计', quarter:'本季累计', month:'本月累计', week:'本周累计', day:'今日实时'};
+
+  /* 各品类平均单价（万元/件、万元/条、万元/瓶），用于由销售额推导销售量 */
+  var PRICE = {all:0.018, yan:0.015, jiu:0.047, xianghua:0.040, shipin:0.0075};
+
+  /* 销售量格式化：qtyWan 为万(条/瓶/件) */
+  function qtyFmt(qtyWan, unit){
+    if(qtyWan>=1) return qtyWan.toFixed(2)+'万'+unit;
+    return (qtyWan*10000).toFixed(0)+unit;
+  }
+
+  /* ================= 状态 ================= */
+  var curCat='yan', curSub='all', curTime='month', curRank='top', curRF='yup', curOrgT='month';
+
+  /* ================= 工具 ================= */
+  function fmt(v){
+    if(v>=10000) return (v/10000).toFixed(2)+'亿';
+    var s = v>=100 ? v.toFixed(1) : v.toFixed(2);
+    var parts=s.split('.');
+    parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    return parts.join('.')+'万';
+  }
+  function arrowSVG(up){
+    var c = up ? '#E02020' : '#00B42A';
+    return up
+      ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="3"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>'
+      : '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="3"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>';
+  }
+  function deltaHTML(id,val,unit,digits){
+    var el=document.getElementById(id);
+    if(val===null||val===undefined){el.className='dv flat';el.textContent='—';return;}
+    var up=val>=0;
+    el.className='dv '+(up?'up':'down');
+    el.innerHTML=(up?'+':'-')+Math.abs(val).toFixed(digits)+unit+arrowSVG(up);
+  }
+  /* 伪随机（稳定）：seed→[-1,1] */
+  function prand(seed){
+    var x=Math.sin(seed*127.1+311.7)*43758.5453;
+    return (x-Math.floor(x))*2-1;
+  }
+
+  /* ================= 当前选中品类/二级 → 指标 ================= */
+  function getMetrics(){
+    var cat = CATS[curCat];
+    var subF = 1, subMargin = null, subName = '', subObj = null;
+    if(curSub!=='all'){
+      var s = cat.subs.filter(function(x){return x.k===curSub;})[0];
+      if(s){ subF = s.f; subMargin = s.margin; subName = s.n; subObj = s; }
+    }
+    var t = TOTAL[curTime];
+    var sales = t.sales * cat.share * subF;
+    var margin = (subMargin!==null) ? subMargin : cat.margin;
+    var profit = sales * margin / 100;
+    /* 销售量：单品类按QTY_SHARE，二级再按subF */
+    var qtyAll = t.qty * QTY_SHARE[curCat] / (QTY_SHARE.yan+QTY_SHARE.jiu+QTY_SHARE.xianghua+QTY_SHARE.shipin);
+    var qty = qtyAll * subF;
+    var yoy = cat.yoy + prand(curTime.length*7+curCat.length*3+curSub.length*11)*2.2;
+    var mom = cat.mom + prand(curTime.length*13+curCat.length*5+curSub.length*17)*2.0;
+    /* 渗透率双口径：一级品类=全品类（品类成交单数÷全部门店成交单数）；二级分类=品类内（÷品类成交单数） */
+    var seed = curCat.length*9 + curSub.length*15 + curTime.length*6;
+    var pen, penYoy, penMom;
+    if(subObj){
+      pen = subObj.pen + prand(seed)*1.8;
+    }else{
+      pen = cat.pen + prand(seed)*1.8;
+    }
+    penYoy = prand(seed+3)*2.4;   /* pt */
+    penMom = prand(seed+7)*1.6;   /* pt */
+    /* 连带率 */
+    var lrVal = (subObj ? subObj.lr : cat.lr) + prand(seed+11)*0.05;
+    var lrYoy = prand(seed+13)*2.8;     /* % */
+    var lrMom = prand(seed+17)*2.0;     /* % */
+    return {
+      sales:sales, qty:qty, profit:profit, margin:margin,
+      salesYoy:yoy, salesMom:mom,
+      qtyYoy:yoy+0.8, qtyMom:mom+0.4,
+      profitYoy:yoy+1.2, profitMom:mom+0.6,
+      marginYoy:cat.dy*0.3, marginMom:cat.dm*0.2,
+      pen:pen, penYoy:penYoy, penMom:penMom, penScope:(subObj?'品类内':'全品类'),
+      lr:lrVal, lrYoy:lrYoy, lrMom:lrMom,
+      cat:cat, subName:subName
+    };
+  }
+
+  /* ================= 渲染：汇总卡 ================= */
+  function renderSummary(){
+    var m = getMetrics();
+    var catName = (curCat==='all') ? '全分类' : CATS[curCat].name + (m.subName?('·'+m.subName):'');
+
+    var sBig=fmt(m.sales), sUnit=sBig.slice(-1)==='亿'?'亿':'万';
+    document.getElementById('sumSales').innerHTML=sBig.slice(0,-1)+'<small>'+sUnit+'</small>';
+    var pBig=fmt(m.profit), pUnit=pBig.slice(-1)==='亿'?'亿':'万';
+    document.getElementById('sumProfit').innerHTML=pBig.slice(0,-1)+'<small>'+pUnit+'</small>';
+    document.getElementById('sumMargin').innerHTML=m.margin.toFixed(1)+'<small>%</small>';
+    var qShow = m.qty>=1 ? m.qty.toFixed(2) : (m.qty*10000).toFixed(0);
+    var qUnit = m.qty>=1 ? m.cat.unit : m.cat.unit.replace('万','');
+    document.getElementById('sumQty').innerHTML=qShow+'<small id="qtyUnit">'+qUnit+'</small>';
+
+    deltaHTML('sumSalesMom', m.salesMom, '%', 1);
+    deltaHTML('sumSalesYoy', m.salesYoy, '%', 1);
+    deltaHTML('sumQtyMom', m.qtyMom, '%', 1);
+    deltaHTML('sumQtyYoy', m.qtyYoy, '%', 1);
+    deltaHTML('sumProfitMom', m.profitMom, '%', 1);
+    deltaHTML('sumProfitYoy', m.profitYoy, '%', 1);
+    deltaHTML('sumMarginMom', m.marginMom, 'pt', 1);
+    deltaHTML('sumMarginYoy', m.marginYoy, 'pt', 1);
+
+    /* 渗透率双口径：一级=全品类，二级=品类内；连带率恒显 */
+    document.getElementById('penLabel').textContent='渗透率（'+m.penScope+'）';
+    document.getElementById('sumPen').innerHTML=m.pen.toFixed(1)+'<small>%</small>';
+    deltaHTML('sumPenMom', m.penMom, 'pt', 1);
+    deltaHTML('sumPenYoy', m.penYoy, 'pt', 1);
+    document.getElementById('sumLr').innerHTML=m.lr.toFixed(2)+'<small>件/单</small>';
+    deltaHTML('sumLrMom', m.lrMom, '%', 1);
+    deltaHTML('sumLrYoy', m.lrYoy, '%', 1);
+
+    /* 烟标模块显隐：烟类 / 全分类 时显示；非烟类显示量价与客群监控（周报同款指标补位） */
+    var isYan = (curCat==='yan'||curCat==='all');
+    document.getElementById('quotaSec').style.display = isYan ? '' : 'none';
+    document.getElementById('vpSec').style.display = isYan ? 'none' : '';
+    if(isYan){ renderQuota(); } else { renderVP(); }
+  }
+
+  /* ================= 渲染：量价与客群监控（非烟类） ================= */
+  var VP_PRIOR = {jiu:[0.72,0.24], xianghua:[0.66,0.30], shipin:[0.77,0.20]}; /* 内地/港澳销售额占比先验 */
+  function renderVP(){
+    var m=getMetrics();
+    var unit = ({jiu:'瓶',xianghua:'件',shipin:'件'})[curCat] || '件';
+    document.getElementById('vpSub').textContent = '单位：元/'+unit+' · '+(CATS[curCat].name)+(m.subName?('·'+m.subName):'');
+    var seed = strSeed(curCat+curSub+curTime);
+
+    /* 量价四指标（与顶部销售额/销售量/连带率口径自洽） */
+    var avgPrice = m.sales/m.qty;                          /* 平均单价 元/件 */
+    var priceYoy = +(prand(seed)*7-2.5).toFixed(1);        /* 均价同比 % */
+    var prevPrice = avgPrice/(1+priceYoy/100);             /* 同期均价 */
+    var priceMom = +(prand(seed+3)*4-1.5).toFixed(1);
+    var orders = m.qty/m.lr;                               /* 成交单数 万单 */
+    var ordersYoy = +(((1+m.qtyYoy/100)/(1+m.lrYoy/100)-1)*100).toFixed(1);
+    var ordersMom = +(((1+m.qtyMom/100)/(1+m.lrMom/100)-1)*100).toFixed(1);
+    var upPrice = m.sales/orders;                          /* 笔单价 元/单 */
+    var upYoy = +(((1+priceYoy/100)*(1+m.lrYoy/100)-1)*100).toFixed(1);
+    var upMom = +(((1+priceMom/100)*(1+m.lrMom/100)-1)*100).toFixed(1);
+
+    document.getElementById('vpCards').innerHTML =
+      '<div class="scard"><div class="k">平均单价</div><div class="v">'+(avgPrice>=100?avgPrice.toFixed(0):avgPrice.toFixed(1))+'<small>元/'+unit+'</small></div>'+
+        '<div class="d"><span>环比 <span class="dv" id="vpPm"></span></span><span>同比 <span class="dv" id="vpPy"></span></span></div></div>'+
+      '<div class="scard"><div class="k">同期均价</div><div class="v">'+(prevPrice>=100?prevPrice.toFixed(0):prevPrice.toFixed(1))+'<small>元/'+unit+'</small></div>'+
+        '<div class="d"><span>价差 <span class="dv" style="color:'+(avgPrice>=prevPrice?'#16A34A':'#DC2626')+'">'+(avgPrice>=prevPrice?'+':'')+(avgPrice-prevPrice).toFixed(1)+'元</span></span></div></div>'+
+      '<div class="scard"><div class="k">成交单数</div><div class="v">'+orders.toFixed(1)+'<small>万单</small></div>'+
+        '<div class="d"><span>环比 <span class="dv" id="vpOm"></span></span><span>同比 <span class="dv" id="vpOy"></span></span></div></div>'+
+      '<div class="scard"><div class="k">笔单价</div><div class="v">'+(upPrice>=100?upPrice.toFixed(0):upPrice.toFixed(1))+'<small>元/单</small></div>'+
+        '<div class="d"><span>环比 <span class="dv" id="vpUm"></span></span><span>同比 <span class="dv" id="vpUy"></span></span></div></div>';
+    deltaHTML('vpPm', priceMom, '%', 1);
+    deltaHTML('vpPy', priceYoy, '%', 1);
+    deltaHTML('vpOm', ordersMom, '%', 1);
+    deltaHTML('vpOy', ordersYoy, '%', 1);
+    deltaHTML('vpUm', upMom, '%', 1);
+    deltaHTML('vpUy', upYoy, '%', 1);
+
+    /* 量价诊断（同比口径四象限） */
+    var qy=m.qtyYoy, tag, color, bg, txt;
+    if(qy>=0 && priceYoy>=0){ tag='量价齐升'; color='#fff'; bg='#16A34A'; txt='均价与销量同步上行，价格未拖累需求；可顺势加大高单价单品陈列与推广，观察涨价的持续性。'; }
+    else if(qy>=0 && priceYoy<0){ tag='量增价减'; color='#fff'; bg='#EA580C'; txt='销量在涨、均价下移——多为低单价单品放量或促销拉量所致（单数涨、笔单下移）。需关注毛利结构，防止单品依赖加深。'; }
+    else if(qy<0 && priceYoy>=0){ tag='价升量缩'; color='#fff'; bg='#2563EB'; txt='均价抬升但销量下滑，属「卖得贵、卖得少」——高单价单品占比提高，需确认是结构切换还是客群流失。'; }
+    else{ tag='量价齐跌'; color='#fff'; bg='#DC2626'; txt='销量与均价同步下行，缺口最大，建议排查断货、竞品分流与客群变化三个方向，优先复盘TOP单品。'; }
+    var diag=document.getElementById('vpDiag');
+    diag.style.background = bg==='#EA580C' ? '#FFF7ED' : (bg==='#DC2626' ? '#FEF2F2' : (bg==='#16A34A' ? '#F0FDF4' : '#EFF6FF'));
+    diag.style.borderColor = bg==='#EA580C' ? '#FED7AA' : (bg==='#DC2626' ? '#FECACA' : (bg==='#16A34A' ? '#BBF7D0' : '#BFDBFE'));
+    var tagEl=document.getElementById('vpDiagTag');
+    tagEl.textContent=tag; tagEl.style.background=bg;
+    document.getElementById('vpDiagTxt').textContent=CATS[curCat].name+(m.subName?('·'+m.subName):'')+'：'+txt;
+
+    /* 客群结构表（内地旅客/港澳居民） */
+    var prior=VP_PRIOR[curCat]||[0.7,0.25];
+    var sIn=Math.min(0.92,Math.max(0.55,prior[0]+prand(seed+11)*0.04));
+    var sHk=Math.min(0.42,Math.max(0.10,prior[1]+prand(seed+17)*0.04));
+    var html='<tr><th>客群</th><th class="r">销售额</th><th class="r">占比</th><th class="c">占比同比</th><th class="r">交易笔数</th><th class="r">客单价</th><th class="r">连带率</th><th class="r">增减额</th></tr>';
+    [['内地旅客',sIn],['港澳居民',sHk]].forEach(function(g,gi){
+      var gs=seed+31+gi*47;
+      var salesG=m.sales*g[1];
+      var ppYoy=+(prand(gs)*3-1.2).toFixed(1);
+      var orderShare=Math.min(0.95,Math.max(0.05,g[1]+prand(gs+5)*0.05));
+      var ordersG=orders*orderShare;
+      var upG=salesG/ordersG;
+      var lrG=+(m.lr*(1+prand(gs+9)*0.15)).toFixed(2);
+      var yoyG=+(prand(gs+13)*8-3).toFixed(1);
+      var deltaAmt=salesG-salesG/(1+yoyG/100);
+      html+='<tr><td><span class="vp-gtag">'+g[0]+'</span></td>'+
+        '<td class="r">'+salesG.toFixed(1)+'万</td>'+
+        '<td class="r">'+(g[1]*100).toFixed(1)+'%</td>'+
+        '<td class="c" style="color:'+(ppYoy>=0?'#16A34A':'#DC2626')+'">'+(ppYoy>=0?'+':'')+ppYoy+'pp</td>'+
+        '<td class="r">'+ordersG.toFixed(1)+'万笔</td>'+
+        '<td class="r">'+upG.toFixed(0)+'元</td>'+
+        '<td class="r">'+lrG.toFixed(2)+'</td>'+
+        '<td class="r" style="color:'+(deltaAmt>=0?'#16A34A':'#DC2626')+'">'+(deltaAmt>=0?'+':'−')+Math.abs(deltaAmt).toFixed(1)+'万</td></tr>';
+    });
+    document.getElementById('vpTbl').innerHTML=html;
+  }
+
+  /* ================= 渲染：烟标 ================= */
+  function renderQuota(){
+    var html='';
+    [QUOTA.gc, QUOTA.jk].forEach(function(q,i){
+      var rest = q.total - q.used;
+      var usedRate = q.used / q.total * 100;
+      html+=
+      '<div class="qcard'+(i===1?' imp':'')+'">'+
+        '<div class="qt"><span class="dot"></span>'+q.name+'</div>'+
+        '<div class="qrow"><span>2025年结余</span><b>'+q.y2025.toFixed(1)+' 万条</b></div>'+
+        '<div class="qrow"><span>2026年审批烟标数量</span><b>'+q.approve.toFixed(0)+' 万条</b></div>'+
+        '<div class="qrow"><span>总烟标数量（2026年可用）</span><b>'+q.total.toFixed(0)+' 万条</b></div>'+
+        '<div class="qrow"><span>2026年已用（销售量）</span><b>'+q.used.toFixed(1)+' 万条</b></div>'+
+        '<div class="qrow hl"><span>剩余烟标数量</span><b>'+rest.toFixed(1)+' 万条</b></div>'+
+        '<div class="qbar"><i style="width:'+usedRate.toFixed(1)+'%"></i></div>'+
+        '<div class="qnote">已用进度 '+usedRate.toFixed(1)+'%</div>'+
+      '</div>';
+    });
+    document.getElementById('quotaGrid').innerHTML=html;
+  }
+
+  /* ================= 渲染：占比环形图 ================= */
+  var pieChart=null;
+  var PIE_COLORS=['#1E55A4','#B45309','#7C3AED','#0D9488'];
+  function renderPie(){
+    var labels=[], data=[];
+    if(curCat==='all'){
+      ['yan','jiu','xianghua','shipin'].forEach(function(k){
+        labels.push(CATS[k].name);
+        data.push(+(TOTAL[curTime].sales*CATS[k].share).toFixed(1));
+      });
+      document.getElementById('pieTitle').textContent='四大品类销售金额占比';
+    }else{
+      var cat=CATS[curCat];
+      cat.subs.filter(function(s){return s.k!=='all';}).forEach(function(s,i){
+        labels.push(s.n);
+        data.push(+(TOTAL[curTime].sales*cat.share*s.f).toFixed(1));
+      });
+      document.getElementById('pieTitle').textContent=cat.name+'二级分类销售金额占比';
+    }
+    document.getElementById('pieSub').textContent={year:'年度',quarter:'本季',month:'本月',week:'本周',day:'今日'}[curTime];
+    if(pieChart) pieChart.destroy();
+    pieChart=new Chart(document.getElementById('c_pie'),{
+      type:'doughnut',
+      data:{labels:labels,datasets:[{data:data,backgroundColor:PIE_COLORS,borderWidth:2,borderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
+        plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:10}},
+        tooltip:{callbacks:{label:function(c){var tot=c.dataset.data.reduce(function(a,b){return a+b;},0);return c.label+': '+c.raw+'万 ('+(c.raw/tot*100).toFixed(1)+'%)';}}}}}
+    });
+  }
+
+  /* ================= 渲染：最受欢迎单品TOP10 ================= */
+  /* 库存推算参数：PERWAN=各品类每万元销售额对应的销售件数（烟:条/万，酒:瓶/万） */
+  var HOT_UNIT  = {all:'件', yan:'条', jiu:'瓶', xianghua:'件', shipin:'件'};
+  var HOT_PERWAN = {all:25, yan:33, jiu:11, xianghua:22, shipin:55};
+  function strSeed(s){
+    var x=7;
+    for(var i=0;i<s.length;i++){ x=(x*131+s.charCodeAt(i))%99991; }
+    return x;
+  }
+  function fmtStock(v,unit){
+    return v>=10000 ? (v/10000).toFixed(1)+'万'+unit : v.toLocaleString()+unit;
+  }
+  function renderHot(){
+    var m=getMetrics();
+    var list;
+    if(curCat==='yan' && curSub!=='all'){
+      list = SMOKE_TOPS[curSub];
+    }else if(curCat==='all'){
+      /* 全分类混合榜单（月度口径，万元） */
+      list = [
+        ['贵州茅台牌53度飞天(新装)白酒 0.5L', 1680.0, 320.6],
+        ['雅诗兰黛小棕瓶精华 100ml', 486.0, 54.6],
+        ['兰蔻小黑瓶肌底液 100ml', 428.0, 47.8],
+        ['中华牌硬盒香烟', 427.2, 66.6],
+        ['荷花牌软包香烟', 423.4, 65.4],
+        ['SK-II神仙水 230ml', 362.0, 40.6],
+        ['芙蓉王牌香烟', 307.4, 47.7],
+        ['海蓝之谜精华面霜 60ml', 305.0, 34.0],
+        ['中华牌细支硬盒香烟', 279.0, 44.8],
+        ['贵烟牌跨越细支装陈皮爆珠香烟', 274.4, 43.8]
+      ];
+    }else{
+      list = TOPS[curCat];
+      /* 二级分类（非烟类）：按二级占比缩放 */
+      if(curSub!=='all'){
+        var s=CATS[curCat].subs.filter(function(x){return x.k===curSub;})[0];
+        if(s){
+          list = list.map(function(r){return [r[0], +(r[1]*s.f).toFixed(2), +(r[2]*s.f).toFixed(2)];});
+        }
+      }
+    }
+    var base = (curCat==='all') ? TOTAL[curTime].sales : m.sales;
+    document.getElementById('hotTitle').textContent =
+      (curCat==='all'?'全分类':CATS[curCat].name+(m.subName?('·'+m.subName):''))+' 最受欢迎单品 TOP10';
+
+    var unit = HOT_UNIT[curCat], perWan = HOT_PERWAN[curCat];
+    var periodDays = {year:365, quarter:90, month:30, week:7, day:1}[curTime];
+    var html='<tr><th>排名</th><th>单品</th><th class="r">销售额</th><th class="r">利润额</th><th class="r">销售占比</th><th class="r">可售天数</th><th class="r">大仓库存</th></tr>';
+    list.forEach(function(r,i){
+      var share=(r[1]/base*100);
+      /* 库存推算：日均销量=期间销售额×件均系数÷天数；大仓库存=日均销量×可售天数（按单品名确定性生成，可售天数18~56天） */
+      var dailyQty = r[1]*perWan/periodDays;
+      var days = Math.round(18 + (prand(strSeed(r[0]))+1)*0.5*38);
+      var stock = Math.round(dailyQty*days);
+      var daysCls = days<=20 ? ' style="color:#C2410C;font-weight:700"' : '';
+      html+='<tr'+(i<3?' class="hl"':'')+'><td><span class="rank-no'+(i<3?' top':'')+'">'+(i+1)+'</span></td>'+
+        '<td><span class="itemname" title="'+r[0]+'">'+r[0]+'</span></td>'+
+        '<td class="r">'+r[1].toFixed(2)+'万</td>'+
+        '<td class="r">'+r[2].toFixed(2)+'万</td>'+
+        '<td class="r">'+share.toFixed(1)+'%</td>'+
+        '<td class="r"'+daysCls+'>'+days+'天</td>'+
+        '<td class="r">'+fmtStock(stock,unit)+'</td></tr>';
+    });
+    document.getElementById('hotTbl').innerHTML=html;
+  }
+
+  /* ================= 渲染：品牌排名 TOP/BOTTOM ================= */
+  function renderRank(){
+    var isTop = curRank==='top';
+    var list = (curCat==='all' ? BRAND_TOP.yan : (BRAND_TOP[curCat]||BRAND_TOP.yan));
+    var botList = (curCat==='all' ? BRAND_BOTTOM.yan : (BRAND_BOTTOM[curCat]||BRAND_BOTTOM.yan));
+    var rows = isTop ? list : botList;
+    document.getElementById('rankTitle').textContent =
+      (curCat==='all'?'全分类':CATS[curCat].name)+'品牌销售额排名（'+(isTop?'前十':'后十')+'）';
+
+    var html='<tr><th>排名</th><th>品牌</th><th class="r">销售额</th><th class="c">同比</th></tr>';
+    rows.forEach(function(r,i){
+      var up = r[2].indexOf('+')===0;
+      html+='<tr'+(isTop&&i<3?' class="hl"':'')+'><td><span class="rank-no'+(isTop&&i<3?' top':(isTop?'':' bot'))+'">'+(i+1)+'</span></td>'+
+        '<td>'+r[0]+'</td>'+
+        '<td class="r">'+(isTop?r[1].toFixed(1):r[1].toFixed(2))+'万</td>'+
+        '<td class="c '+(up?'up':'down')+'">'+r[2]+'%'+arrowSVG(up)+'</td></tr>';
+    });
+    document.getElementById('rankTbl').innerHTML=html;
+  }
+
+  /* ================= 渲染：单品升降速 ================= */
+  function renderRF(){
+    var src = RISE_FALL[curCat==='all'?'all':curCat] || RISE_FALL.all;
+    var list = src[curRF];
+    var isUp = (curRF==='yup'||curRF==='mup');
+    document.getElementById('rfTitle').textContent =
+      (curCat==='all'?'全分类':CATS[curCat].name)+'单品销售额'+(isUp?'上升':'下降')+'最快 TOP10';
+    document.getElementById('rfSub').textContent = (curRF.indexOf('y')===0?'同比口径':'环比口径')+' · '+{year:'年',quarter:'季',month:'月',week:'周',day:'日'}[curTime];
+
+    var html='<tr><th>排名</th><th>单品</th><th class="c">'+(curRF.indexOf('y')===0?'同比':'环比')+'涨跌幅</th></tr>';
+    list.forEach(function(r,i){
+      html+='<tr'+(i<3?' class="hl"':'')+'><td><span class="rank-no'+(i<3?' top':'')+'">'+(i+1)+'</span></td>'+
+        '<td><span class="itemname" title="'+r[0]+'">'+r[0]+'</span></td>'+
+        '<td class="c '+(isUp?'up':'down')+'">'+(isUp?'+':'')+r[1].toFixed(1)+'%'+arrowSVG(isUp)+'</td></tr>';
+    });
+    document.getElementById('rfTbl').innerHTML=html;
+  }
+
+  /* ================= 渲染：门店列表（品类口径） ================= */
+  function renderOrg(){
+    var m=getMetrics();
+    var catLabel=(curCat==='all'?'全分类':CATS[curCat].name+(m.subName?('·'+m.subName):''));
+    document.getElementById('orgTitle').textContent='品类销售 · 集团汇总与门店列表（'+catLabel+'）';
+    document.getElementById('orgSub').textContent=ORG_SUB[curOrgT];
+
+    var seedBase = {year:1,quarter:2,month:3,week:4,day:5}[curOrgT]*97 + curCat.length*31 + curSub.length*17;
+
+    /* 计算门店数据 */
+    var grpMap={};
+    GRPS.forEach(function(g){grpMap[g]={sales:0,qty:0,stores:[]};});
+    var totS=0, totQ=0;
+    STORES.forEach(function(s,i){
+      var sales = TOTAL[curOrgT].sales * CATS[curCat].share * (curCat!=='all'&&curSub!=='all'? (CATS[curCat].subs.filter(function(x){return x.k===curSub;})[0]||{f:1}).f : 1) * s.w;
+      var qty = sales / PRICE[curCat==='all'?'all':curCat] / 10000; /* 万(条/瓶/件) */
+      var yoy = +(CATS[curCat==='all'?'all':curCat].yoy*0.6 + prand(seedBase+i*3)*6).toFixed(1);
+      var mom = +(CATS[curCat==='all'?'all':curCat].mom*0.6 + prand(seedBase+i*5)*5).toFixed(1);
+      grpMap[s.grp].sales+=sales; grpMap[s.grp].qty+=qty;
+      grpMap[s.grp].stores.push({name:s.name,sales:sales,qty:qty,yoy:yoy,mom:mom});
+      totS+=sales; totQ+=qty;
+    });
+
+    var qUnit=CATS[curCat==='all'?'all':curCat].unit.replace('万','');
+    var html='<tr><th>组织</th><th class="r">销售金额</th><th class="r">销售量</th><th class="c">同比</th><th class="c">环比</th></tr>';
+    /* 集团汇总 */
+    html+='<tr class="hl"><td><span class="rank-no top">集</span> <b>集团汇总</b></td>'+
+      '<td class="r">'+fmt(totS)+'</td>'+
+      '<td class="r">'+qtyFmt(totQ,qUnit)+'</td>'+
+      '<td class="c up">+2.4%</td><td class="c down">-1.6%</td></tr>';
+    GRPS.forEach(function(g){
+      var grp=grpMap[g];
+      var gyoy=+(CATS[curCat==='all'?'all':curCat].yoy*0.7+prand(seedBase+g.length*7)*4).toFixed(1);
+      var gmom=+(CATS[curCat==='all'?'all':curCat].mom*0.7+prand(seedBase+g.length*9)*3).toFixed(1);
+      html+='<tr class="grp-row"><td colspan="5"><span class="tag">'+g+'</span>'+grp.stores.length+'家门店（组内汇总）</td></tr>';
+      html+='<tr class="grp-row" style="background:#F8FAFC"><td style="padding-left:14px"><span class="tag" style="background:#64748B">'+g+'</span>小计</td>'+
+        '<td class="r">'+fmt(grp.sales)+'</td>'+
+        '<td class="r">'+qtyFmt(grp.qty,qUnit)+'</td>'+
+        '<td class="c '+(gyoy>=0?'up':'down')+'">'+(gyoy>=0?'+':'')+gyoy+'%</td>'+
+        '<td class="c '+(gmom>=0?'up':'down')+'">'+(gmom>=0?'+':'')+gmom+'%</td></tr>';
+      grp.stores.forEach(function(st){
+        html+='<tr class="store-row"><td>├ '+st.name+'</td>'+
+          '<td class="r">'+fmt(st.sales)+'</td>'+
+          '<td class="r">'+qtyFmt(st.qty,qUnit)+'</td>'+
+          '<td class="c '+(st.yoy>=0?'up':'down')+'">'+(st.yoy>=0?'+':'')+st.yoy+'%</td>'+
+          '<td class="c '+(st.mom>=0?'up':'down')+'">'+(st.mom>=0?'+':'')+st.mom+'%</td></tr>';
+      });
+    });
+    document.getElementById('orgTbl').innerHTML=html;
+  }
+
+  /* ================= 二级分类小标签（右对齐，随一级分类联动） ================= */
+  function renderSubTabs(){
+    var cat=CATS[curCat];
+    var box=document.getElementById('subTabs');
+    var html='<span class="stab'+(curSub==='all'?' act':'')+'" data-s="all">全部</span>';
+    cat.subs.filter(function(s){return s.k!=='all';}).forEach(function(s){
+      html+='<span class="stab'+(curSub===s.k?' act':'')+'" data-s="'+s.k+'">'+s.n+'</span>';
+    });
+    box.innerHTML=html;
+    var stabs=box.children;
+    for(var i=0;i<stabs.length;i++){
+      stabs[i].addEventListener('click',function(){
+        curSub=this.getAttribute('data-s')||'all';
+        renderAll();
+      });
+    }
+  }
+
+  function renderAll(){
+    renderSubTabs();
+    renderSummary();
+    renderPie();
+    renderHot();
+    renderRank();
+    renderRF();
+    renderOrg();
+  }
+
+  /* ================= 事件 ================= */
+  var ctabs=document.getElementById('ctabs').children;
+  for(var i=0;i<ctabs.length;i++){
+    ctabs[i].addEventListener('click',function(){
+      for(var j=0;j<ctabs.length;j++) ctabs[j].classList.remove('act');
+      this.classList.add('act');
+      curCat=this.getAttribute('data-c');
+      curSub='all';
+      renderAll();
+    });
+  }
+  var ttabs=document.getElementById('timeTabs').children;
+  for(var t=0;t<ttabs.length;t++){
+    ttabs[t].addEventListener('click',function(){
+      for(var q=0;q<ttabs.length;q++) ttabs[q].classList.remove('act');
+      this.classList.add('act');
+      curTime=this.getAttribute('data-t');
+      curOrgT=curTime;
+      var otabs=document.getElementById('orgTabs').children;
+      for(var q2=0;q2<otabs.length;q2++) otabs[q2].classList.toggle('act', otabs[q2].getAttribute('data-t')===curTime);
+      renderAll();
+    });
+  }
+  var rtabs=document.getElementById('rankTabs').children;
+  for(var r=0;r<rtabs.length;r++){
+    rtabs[r].addEventListener('click',function(){
+      for(var q=0;q<rtabs.length;q++) rtabs[q].classList.remove('act');
+      this.classList.add('act');
+      curRank=this.getAttribute('data-r');
+      renderRank();
+    });
+  }
+  var ftabs=document.getElementById('rfTabs').children;
+  for(var f=0;f<ftabs.length;f++){
+    ftabs[f].addEventListener('click',function(){
+      for(var q=0;q<ftabs.length;q++) ftabs[q].classList.remove('act');
+      this.classList.add('act');
+      curRF=this.getAttribute('data-rf');
+      renderRF();
+    });
+  }
+  var otabs=document.getElementById('orgTabs').children;
+  for(var o=0;o<otabs.length;o++){
+    otabs[o].addEventListener('click',function(){
+      for(var q=0;q<otabs.length;q++) otabs[q].classList.remove('act');
+      this.classList.add('act');
+      curOrgT=this.getAttribute('data-t');
+      renderOrg();
+    });
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
