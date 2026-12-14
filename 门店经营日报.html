@@ -118,6 +118,48 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 
 .calib{background:#F7F8FA;border-radius:8px;padding:9px 12px;font-size:10.5px;color:#94A3B8;line-height:1.8;margin-top:10px}
 .calib b{color:#555}
+/* ===== AI 智能解读 ===== */
+.ai-sec-head{background:linear-gradient(90deg,#4338CA,#7C3AED 55%,#2563EB)}
+.ai-digest{background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border:1px solid #E0E7FF;border-radius:10px;padding:10px 12px;font-size:11.5px;color:#312E81;line-height:1.75;margin-bottom:12px}
+.ai-digest b{color:#4338CA}
+.ai-card{border-radius:10px;border:1px solid #E5E7EB;margin-bottom:10px;overflow:hidden;background:#fff}
+.ai-card.lv-red{border-left:3px solid #C8102E}
+.ai-card.lv-orange{border-left:3px solid #EA580C}
+.ai-card.lv-amber{border-left:3px solid #D97706}
+.ai-ch{display:flex;align-items:center;gap:6px;padding:9px 12px;cursor:pointer;background:#FAFAFF}
+.ai-badge{font-size:9px;font-weight:600;color:#fff;background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:4px;padding:2px 5px;letter-spacing:.5px;flex:none}
+.ai-mn{font-size:12.5px;font-weight:600;color:#1E293B}
+.ai-sub{font-size:10px;color:#94A3B8;flex:none}
+.ai-lv{font-size:9.5px;color:#fff;border-radius:8px;padding:2px 7px;flex:none}
+.lv-red .ai-lv{background:#C8102E}.lv-orange .ai-lv{background:#EA580C}.lv-amber .ai-lv{background:#D97706}
+.ai-chg{margin-left:auto;font-size:11.5px;font-weight:700}
+.ai-arrow{color:#94A3B8;transition:transform .2s;font-size:10px;flex:none}
+.ai-bd{padding:2px 12px 11px}
+.ai-line{font-size:11.5px;color:#334155;line-height:1.7;margin:8px 0 6px}
+.ai-line b{color:#C8102E}
+.ai-attr-t{font-size:10.5px;color:#64748B;margin:8px 0 5px}
+.ai-arow{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#475569;margin-bottom:4px}
+.ai-arow .an{width:64px;flex:none;text-align:right}
+.ai-arow .ab{flex:1;height:7px;background:#FEE2E2;border-radius:3.5px;overflow:hidden}
+.ai-arow .ab>div{height:100%;background:#DC2626;border-radius:3.5px}
+.ai-arow .ab.up{background:#DCFCE7}
+.ai-arow .ab.up>div{background:#16A34A}
+.ai-arow .av{width:46px;flex:none;font-weight:600;color:#DC2626;font-variant-numeric:tabular-nums}
+.ai-arow .av.up{color:#16A34A}
+.ai-arow .at2{width:44px;flex:none;font-size:9px;color:#94A3B8;text-align:right}
+.ai-ft{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ai-fchip{font-size:9.5px;color:#7C2D12;background:#FFF7ED;border:1px solid #FED7AA;border-radius:4px;padding:2px 6px;line-height:1.5}
+.ai-fchip.hl{color:#7F1D1D;background:#FEF2F2;border-color:#FECACA;font-weight:500}
+.ai-fchip.pos{color:#14532D;background:#F0FDF4;border-color:#BBF7D0}
+.ai-acts{margin-top:9px;background:#F0F7FF;border:1px solid #DBEAFE;border-radius:8px;padding:8px 10px}
+.ai-acts .at{font-size:10.5px;color:#1D4ED8;font-weight:600;margin-bottom:4px}
+.ai-act{display:flex;gap:6px;font-size:10.5px;color:#334155;line-height:1.6;margin-bottom:3px}
+.ai-act i{font-style:normal;flex:none;width:14px;height:14px;border-radius:50%;background:#2563EB;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.ai-act b{color:#1D4ED8}
+.ai-note{font-size:9.5px;color:#94A3B8;line-height:1.6;margin-top:9px}
+.ai-inline{display:flex;align-items:flex-start;gap:6px;margin-top:8px;background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border:1px solid #E0E7FF;border-radius:8px;padding:7px 10px;font-size:10.5px;color:#3730A3;line-height:1.6}
+.ai-inline .ab-sm{font-size:8.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:3px;padding:1px 4px;flex:none;margin-top:2px}
+.ai-inline a{color:#4338CA;font-weight:600;white-space:nowrap}
 .foot{padding:8px 16px 20px;text-align:center;font-size:10px;color:#999}
 </style>
 </head>
@@ -208,6 +250,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
       </div>
     </div>
   </div>
+  <div class="ai-inline">
+    <span class="ab-sm">AI</span>
+    <span>今日销售额 同比 -3.5%：大桥口岸客流 -9.8% 与上周会员日大促高基数为主因，剔除一次性因素后同比约 -0.8%。<a href="#aiSec">查看归因 →</a></span>
+  </div>
 
   <div class="ctabs" id="ctabs">
     <div class="ctab act" data-c="all">全部</div>
@@ -239,6 +285,150 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
         <div class="d">环比 <span class="dv" id="cdMarginMom"></span> 同比 <span class="dv" id="cdMarginYoy"></span></div>
       </div>
     </div>
+  </div>
+  <div class="ai-inline">
+    <span class="ab-sm">AI</span>
+    <span>酒类销售额 同比 -2.1%、食品 -3.6%：酒类高单价成交减少为主因；香化 +3.4% 形成部分对冲。<a href="#aiSec">查看归因 →</a></span>
+  </div>
+</div>
+
+<!-- ===== AI 智能解读 ===== -->
+<div class="sec" id="aiSec">
+  <div class="sec-head ai-sec-head">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+    <span class="t">AI 智能解读</span>
+    <span class="sub">AI 生成 · 09:00 更新</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="ai-digest">
+      <b>今日简报：</b>销售额 530.0万（同比 <b style="color:#DC2626">-3.5%</b>）、客流 3.42万人（同比 <b style="color:#DC2626">-6.2%</b>）、客单价 155元（环比 <b style="color:#DC2626">-2.6%</b>）、本月毛利额 2,040万（同比 <b style="color:#DC2626">-0.7%</b>）。大桥口岸客流下降与上周大促高基数为主因，属一次性因素，剔除后今日销售额同比约 -0.8%。已生成恢复动作 3 项，预计周末档期拉动日销回到 560万 以上。
+    </div>
+
+    <!-- 销售额 · 关注 -->
+    <div class="ai-card lv-orange">
+      <div class="ai-ch">
+        <span class="ai-badge">AI</span>
+        <span class="ai-mn">销售额（今日）</span>
+        <span class="ai-sub">环比 +1.9%</span>
+        <span class="ai-chg down">同比 -3.5%</span>
+        <span class="ai-lv">关注</span>
+        <span class="ai-arrow">▼</span>
+      </div>
+      <div class="ai-bd">
+        <div class="ai-line">今日销售额 <b>530.0万</b>，同比下降 3.5%（去年同期 549.0万），缺口 <b>19.0万</b>；环比 +1.9%，未跌破昨日水位。</div>
+        <div class="ai-attr-t">同比变动归因拆解（加总 = -3.5pp）</div>
+        <div class="ai-arow"><span class="an">客流减少</span><div class="ab"><div style="width:100%"></div></div><span class="av">-3.7pp</span><span class="at2">贡献&gt;100%</span></div>
+        <div class="ai-arow"><span class="an">转化率下降</span><div class="ab"><div style="width:38%"></div></div><span class="av">-1.4pp</span><span class="at2">贡献38%</span></div>
+        <div class="ai-arow"><span class="an">客单价上升</span><div class="ab up"><div style="width:43%"></div></div><span class="av up">+1.6pp</span><span class="at2">对冲43%</span></div>
+        <div class="ai-ft">
+          <span class="ai-fchip hl">港珠澳大桥口岸进出客流 -9.8% · 预估 -2.9pp</span>
+          <span class="ai-fchip hl">上周会员日大促高基数 · 预估 -1.8pp</span>
+          <span class="ai-fchip">转化率 21.4%（近30日均值 22.6%）· -1.4pp</span>
+          <span class="ai-fchip pos">客单价上升 · 对冲 +1.6pp</span>
+        </div>
+        <div class="ai-acts">
+          <div class="at">AI 建议（预估收益为模型估算）</div>
+          <div class="ai-act"><i>1</i><span>大桥店周末档期「酒类第二件半价」线上预热触达，目标转化率回升至 <b>22.5%</b></span></div>
+          <div class="ai-act"><i>2</i><span>复制横琴进境店「口岸快闪 + 套盒组合」经验（本周同比 +18.2%）至大桥四店</span></div>
+          <div class="ai-act"><i>3</i><span>对近30日未到店高价值客群（1.8万人）推送 50元无门槛券，目标到店 <b>6%</b></span></div>
+        </div>
+        <div class="ai-note">依据近30日同星期均值 + 口岸通关数据 + 促销日历归因 · 置信度 81%</div>
+      </div>
+    </div>
+
+    <!-- 客流 · 预警 -->
+    <div class="ai-card lv-red">
+      <div class="ai-ch">
+        <span class="ai-badge">AI</span>
+        <span class="ai-mn">客流（今日）</span>
+        <span class="ai-sub">环比 -2.4%</span>
+        <span class="ai-chg down">同比 -6.2%</span>
+        <span class="ai-lv">预警</span>
+        <span class="ai-arrow">▼</span>
+      </div>
+      <div class="ai-bd">
+        <div class="ai-line">今日客流 <b>3.42万人</b>，同比下降 6.2%（去年同期 3.65万人），环比 -2.4%。</div>
+        <div class="ai-attr-t">同比变动归因拆解（加总 = -6.2pp）</div>
+        <div class="ai-arow"><span class="an">大桥口岸</span><div class="ab"><div style="width:42%"></div></div><span class="av">-2.6pp</span><span class="at2">贡献42%</span></div>
+        <div class="ai-arow"><span class="an">拱北口岸</span><div class="ab"><div style="width:47%"></div></div><span class="av">-2.9pp</span><span class="at2">贡献47%</span></div>
+        <div class="ai-arow"><span class="an">青茂口岸</span><div class="ab"><div style="width:16%"></div></div><span class="av">-1.0pp</span><span class="at2">贡献16%</span></div>
+        <div class="ai-arow"><span class="an">横琴口岸</span><div class="ab up"><div style="width:5%"></div></div><span class="av up">+0.3pp</span><span class="at2">对冲5%</span></div>
+        <div class="ai-ft">
+          <span class="ai-fchip hl">大桥口岸进出人数 -9.8%</span>
+          <span class="ai-fchip hl">工作日 + 雨雾天气部分航线停航</span>
+          <span class="ai-fchip">拱北口岸进出人数 -4.2%</span>
+          <span class="ai-fchip pos">横琴口岸 +2.1% · 对冲</span>
+        </div>
+        <div class="ai-acts">
+          <div class="at">AI 建议</div>
+          <div class="ai-act"><i>1</i><span>与船务公司联动推送「复航礼包」券包，目标核销 <b>8%</b></span></div>
+          <div class="ai-act"><i>2</i><span>大桥店夜场延长 1 小时（试运行 2 周），预估日客流 <b>+2.0%</b></span></div>
+          <div class="ai-act"><i>3</i><span>口岸广告位补投大桥动线，目标周客流回补 <b>4%</b></span></div>
+        </div>
+        <div class="ai-note">依据口岸通关客流 + 天气事件归因 · 置信度 84%</div>
+      </div>
+    </div>
+
+    <!-- 毛利额 · 关注 -->
+    <div class="ai-card lv-orange">
+      <div class="ai-ch">
+        <span class="ai-badge">AI</span>
+        <span class="ai-mn">毛利额（本月）</span>
+        <span class="ai-sub">毛利率同比 -0.2pt</span>
+        <span class="ai-chg down">同比 -0.7%</span>
+        <span class="ai-lv">关注</span>
+        <span class="ai-arrow">▼</span>
+      </div>
+      <div class="ai-bd">
+        <div class="ai-line">本月毛利额 <b>2,040万</b>，同比减少 14万（去年同期 2,054万）；毛利率 12.81%，同比 -0.2pt、环比 +0.9pt。</div>
+        <div class="ai-attr-t">同比变动归因拆解（加总 = -0.7pp）</div>
+        <div class="ai-arow"><span class="an">销售规模</span><div class="ab"><div style="width:54%"></div></div><span class="av">-2.1pp</span><span class="at2">贡献54%</span></div>
+        <div class="ai-arow"><span class="an">毛利率变动</span><div class="ab"><div style="width:5%"></div></div><span class="av">-0.2pp</span><span class="at2">贡献5%</span></div>
+        <div class="ai-arow"><span class="an">品类结构</span><div class="ab up"><div style="width:41%"></div></div><span class="av up">+1.6pp</span><span class="at2">对冲41%</span></div>
+        <div class="ai-ft">
+          <span class="ai-fchip hl">酒类销售额同比 -2.1%（高单价成交减少）</span>
+          <span class="ai-fchip">毛利率同比 -0.2pt（促销折扣加深）</span>
+          <span class="ai-fchip pos">香化同比 +3.4% · 结构对冲 +1.6pp</span>
+        </div>
+        <div class="ai-acts">
+          <div class="at">AI 建议</div>
+          <div class="ai-act"><i>1</i><span>香化套盒金额占比提升至 <b>18%</b>（当前 15.9%），预估毛利率 <b>+0.3pt</b></span></div>
+          <div class="ai-act"><i>2</i><span>控制酒类单店折扣深度，月内回收毛利 <b>+18万</b></span></div>
+        </div>
+        <div class="ai-note">依据品类毛利结构 + 促销日历归因 · 置信度 79%</div>
+      </div>
+    </div>
+
+    <!-- 客单价 · 提示 -->
+    <div class="ai-card lv-amber">
+      <div class="ai-ch">
+        <span class="ai-badge">AI</span>
+        <span class="ai-mn">客单价（今日）</span>
+        <span class="ai-sub">同比 +2.9%</span>
+        <span class="ai-chg down">环比 -2.6%</span>
+        <span class="ai-lv">提示</span>
+        <span class="ai-arrow">▼</span>
+      </div>
+      <div class="ai-bd">
+        <div class="ai-line">今日客单价 <b>155 元</b>，环比 -2.6%（昨日 159 元）；同比 +2.9%，仍在近30日均值（153 元）上方。</div>
+        <div class="ai-attr-t">环比变动归因拆解（加总 = -2.6pp）</div>
+        <div class="ai-arow"><span class="an">件单价下降</span><div class="ab"><div style="width:65%"></div></div><span class="av">-1.7pp</span><span class="at2">贡献65%</span></div>
+        <div class="ai-arow"><span class="an">连带件数减少</span><div class="ab"><div style="width:35%"></div></div><span class="av">-0.9pp</span><span class="at2">贡献35%</span></div>
+        <div class="ai-ft">
+          <span class="ai-fchip hl">茅台高单价成交 -4 单</span>
+          <span class="ai-fchip">食品小额订单占比 +1.8pp</span>
+        </div>
+        <div class="ai-acts">
+          <div class="at">AI 建议</div>
+          <div class="ai-act"><i>1</i><span>恢复「满 999 减 80」酒水券投放，目标使用率回升至 <b>6%</b> 以上</span></div>
+          <div class="ai-act"><i>2</i><span>收银台推荐位更换烟酒组合装，目标连带 <b>+0.1 件/单</b></span></div>
+        </div>
+        <div class="ai-note">依据订单明细价格带归因 · 置信度 77%</div>
+      </div>
+    </div>
+
+    <div class="sub" style="font-size:10px;color:#94A3B8;line-height:1.7;">本模块结论由 AI 基于当日数据与近 30 日历史（口径：ERP 门店交易明细 + 口岸通关客流 + 促销日历）自动生成，置信度 77–84%，仅供决策参考；建议动作收益为模型估算值。</div>
   </div>
 </div>
 
@@ -282,6 +472,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
     </div>
     <div style="overflow-x:auto;">
       <table class="tbl" id="orgTbl"></table>
+    </div>
+    <div class="ai-inline">
+      <span class="ab-sm">AI</span>
+      <span>大桥店组 本月同比 -5.6%，其中珠港出境店 -10.4%、珠澳出境店 -7.8%：口岸客流下降贡献约 -6pp；横琴店组同比 +16.4% 可复制其档期打法。<a href="#aiSec">查看归因 →</a></span>
     </div>
     <div class="calib"><b>统计口径：</b>① 页面自上而下先展示集团汇总，再按门店组织架构列示：拱北店（拱北进境+拱北出境）、大桥店（珠港进境+珠港出境+珠澳进境+珠澳出境）、横琴店（横琴进境+横琴出境）、青茂店（青茂进境+青茂出境）；② 币别人民币；③ 销售额为订单实付口径（已剔除退款）；④ 毛利额 = 销售额 - 销售成本，毛利率 = 毛利额 ÷ 销售额；⑤ 同比对比上年同期、环比对比上一周期。</div>
   </div>
@@ -680,6 +874,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
   renderCat();
   renderChart();
   renderOrg();
+
+  /* AI 解读卡片 展开/收起 */
+  document.querySelectorAll('.ai-ch').forEach(function(h){
+    h.addEventListener('click',function(){
+      var card=h.parentElement,bd=card.querySelector('.ai-bd'),ar=card.querySelector('.ai-arrow');
+      var open=bd.style.display!=='none';
+      bd.style.display=open?'none':'block';
+      ar.style.transform=open?'rotate(-90deg)':'';
+    });
+  });
 })();
 </script>
 </body>
