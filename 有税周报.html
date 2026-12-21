@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>珠海免税 · 有税日报 · 周报动态</title>
+<style>
+:root{
+  --brand1:#1a3a6b;--brand2:#2563b0;--deep:#004B87;
+  --red:#C8102E;--gold:#D4AF37;--green:#16A34A;--orange:#B45309;--teal:#0D9488;--purple:#7C3AED;
+  --bg:#F5F6F8;--card:#fff;--line:#E5E8EF;--ink:#1F2937;--ink2:#6B7280;--ink3:#9CA3AF;
+  --r:12px;--sh:0 2px 10px rgba(26,58,107,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#333B4D;}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:20px;}
+
+.statusbar{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,#1a3a6b 0%,#2563b0 100%);}
+.navbar{background:linear-gradient(135deg,#1a3a6b 0%,#2563b0 100%);color:#fff;padding:10px 14px 14px;position:sticky;top:0;z-index:30;}
+.nav-row{display:flex;align-items:center;justify-content:space-between;}
+.nav-back{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;}
+.nav-title{font-size:17px;font-weight:700;letter-spacing:.5px;}
+.nav-right{font-size:12px;background:rgba(255,255,255,.14);border-radius:14px;padding:5px 10px;}
+.logo-row{display:flex;align-items:center;gap:8px;margin-top:12px;}
+.logo{width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#1a3a6b;}
+.logo-name{font-size:13px;font-weight:600;opacity:.92;}
+.week-picker{margin-top:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;font-size:13px;}
+.week-picker b{font-size:14px;}
+.week-picker .chev{font-size:11px;opacity:.8;}
+
+.content{padding:12px 12px 0;}
+.sec{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:12px;overflow:hidden;}
+.sec-head{padding:11px 14px;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;}
+.sec-head .tag{font-size:10px;font-weight:500;background:rgba(255,255,255,.2);padding:3px 8px;border-radius:10px;}
+.sec-body{padding:12px 14px 14px;}
+.h-blue{background:linear-gradient(90deg,#1E40AF,#2563b0);}
+.h-teal{background:linear-gradient(90deg,#0D9488,#14b8a6);}
+.h-orange{background:linear-gradient(90deg,#B45309,#d97706);}
+.h-purple{background:linear-gradient(90deg,#6D28D9,#8b5cf6);}
+.h-red{background:linear-gradient(90deg,#C8102E,#e0435c);}
+.h-gray{background:linear-gradient(90deg,#475569,#64748b);}
+.h-green{background:linear-gradient(90deg,#15803D,#22c55e);}
+
+/* 周报概览 */
+.ov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.ov-cell{background:#FDF3F5;border-radius:10px;padding:10px 4px;text-align:center;}
+.ov-cell .v{font-size:22px;font-weight:800;color:var(--red);line-height:1.2;}
+.ov-cell .v small{font-size:11px;font-weight:600;}
+.ov-cell .k{font-size:9.5px;color:#8C4B57;margin-top:3px;line-height:1.35;}
+.ov-cell.warn .v{color:var(--orange);}
+.ov-cell.warn{background:#FFF7ED;border-color:#F5C98A;}
+.report-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:11.5px;color:var(--ink2);}
+.report-bar b{color:var(--green);}
+.pbar{height:6px;background:#EEF1F5;border-radius:3px;overflow:hidden;}
+.pbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),#4ADE80);}
+
+/* 项目周报卡片 */
+.prj-card{border:1px solid var(--line);border-radius:11px;padding:12px 13px;margin-bottom:10px;cursor:pointer;transition:.15s;background:#fff;}
+.prj-card:active{background:#F6F9FD;}
+.prj-card:last-child{margin-bottom:0;}
+.prj-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.prj-name{font-size:14.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:7px;}
+.prj-dot{width:8px;height:8px;border-radius:50%;}
+.prj-idx{font-size:10px;color:var(--ink3);background:#F1F4F9;border-radius:8px;padding:2px 8px;}
+.sum-line{font-size:12.5px;font-weight:700;color:var(--red);line-height:1.75;}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.chip{font-size:10px;padding:3px 8px;border-radius:9px;background:#F1F4F9;color:var(--ink2);}
+.chip b{color:var(--deep);}
+.chip.hl{background:#FDF0F2;color:var(--red);}
+.chip.hl b{color:var(--red);}
+.prj-arrow{font-size:11px;color:var(--ink3);}
+
+/* 详情页 */
+.detail{display:none;}
+.detail.show{display:block;}
+.list-view.hide{display:none;}
+.d-head{background:linear-gradient(135deg,#1a3a6b,#2563b0);border-radius:12px;color:#fff;padding:14px;margin-bottom:12px;}
+.d-head .nm{font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:space-between;}
+.d-head .nm span.back{font-size:12px;font-weight:600;background:rgba(255,255,255,.16);padding:5px 12px;border-radius:14px;cursor:pointer;}
+.d-head .meta{font-size:11px;opacity:.85;margin-top:6px;}
+.sum-box{background:#FDF3F5;border:1px solid #F3C9D1;border-radius:10px;padding:11px 13px;margin-bottom:12px;}
+.sum-box .lb{font-size:10.5px;color:#8C4B57;margin-bottom:4px;font-weight:600;}
+.sum-box .txt{font-size:13.5px;font-weight:800;color:var(--red);line-height:1.8;}
+.blk{margin-bottom:6px;}
+.blk:last-child{margin-bottom:0;}
+.blk-title{font-size:12.5px;font-weight:800;color:var(--deep);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.blk-title::before{content:'';width:3px;height:12px;background:var(--brand2);border-radius:2px;display:inline-block;}
+.blk p{font-size:12px;color:var(--ink);line-height:1.85;}
+.blk p b{color:var(--deep);}
+.blk p .rd{color:var(--red);font-weight:700;}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0 4px;}
+.mini{background:#F6F9FD;border-radius:9px;padding:8px 4px;text-align:center;}
+.mini .v{font-size:16px;font-weight:800;color:var(--deep);}
+.mini .k{font-size:9.5px;color:var(--ink2);margin-top:2px;}
+
+.footer{padding:14px 0 6px;text-align:center;font-size:10.5px;color:var(--ink3);}
+
+/* 填报入口横幅 */
+.fill-entry{display:flex;align-items:center;gap:10px;margin-top:12px;background:linear-gradient(135deg,#FDF3F5,#FFF0F3);border:1px solid #F3C9D1;border-radius:10px;padding:11px 13px;text-decoration:none;}
+.fill-entry .fe-ic{flex:0 0 34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#C8102E,#e0435c);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.fill-entry .fe-txt{flex:1;display:flex;flex-direction:column;gap:2px;}
+.fill-entry .fe-txt b{font-size:13px;color:var(--red);}
+.fill-entry .fe-txt i{font-style:normal;font-size:10px;color:#8C4B57;}
+.fill-entry .fe-go{font-size:11.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#C8102E,#e0435c);border-radius:13px;padding:6px 10px;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="statusbar"><span>9:41</span><span>●●●●● 📶 🔋</span></div>
+  <div class="navbar">
+    <div class="nav-row">
+      <div class="nav-back" onclick="showList()">‹</div>
+      <div class="nav-title">有税日报 · 周报动态</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a class="nav-right" href="有税周报填报.html" style="text-decoration:none;color:#fff;font-weight:700;background:linear-gradient(135deg,#C8102E,#e0435c);border:none;">✎ 填报</a>
+        <div class="nav-right">第70期</div>
+      </div>
+    </div>
+    <div class="logo-row">
+      <div class="logo">珠免</div>
+      <div class="logo-name">珠海免税 · 商业公司</div>
+    </div>
+    <div class="week-picker">
+      <span>统计周期</span>
+      <b>2026年12月第3周（12.07–12.13）</b>
+      <span class="chev">▾ 切换</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== 列表视图 ===== -->
+    <div class="list-view" id="listView">
+
+      <!-- 本周总览 -->
+      <div class="sec">
+        <div class="sec-head h-blue">本周重点事项总览<span class="tag">动态表单自动汇总</span></div>
+        <div class="sec-body">
+          <div class="report-bar"><span>周报报送进度：<b>4 / 4</b> 个项目已提交</span><span>报送时间 12.16</span></div>
+          <div class="pbar"><i></i></div>
+          <div class="ov-grid" style="margin-top:12px;">
+            <div class="ov-cell"><div class="v">3<small> 家</small></div><div class="k">商务立项/合同签约中</div></div>
+            <div class="ov-cell"><div class="v">1<small> 家</small></div><div class="k">双签完成商户</div></div>
+            <div class="ov-cell"><div class="v">3<small> 家</small></div><div class="k">新开业商户</div></div>
+            <div class="ov-cell warn"><div class="v">15<small> 家</small></div><div class="k">掉铺风险商户</div></div>
+          </div>
+          <a class="fill-entry" href="有税周报填报.html">
+            <span class="fe-ic">✎</span>
+            <span class="fe-txt"><b>周报动态填报</b><i>按统一模板填报本周重点事项/动态 · 各项目待办</i></span>
+            <span class="fe-go">去填报 ›</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 各项目周报列表 -->
+      <div class="sec">
+        <div class="sec-head h-red">各项目周报<span class="tag">点击查看详情</span></div>
+        <div class="sec-body" id="prjList"></div>
+      </div>
+
+      <!-- 安全生产（同期快报固定栏目） -->
+      <div class="sec">
+        <div class="sec-head h-green">安全生产关键动态<span class="tag">本期</span></div>
+        <div class="sec-body">
+          <div class="mini-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="mini"><div class="v">7</div><div class="k">安全检查（次）</div></div>
+            <div class="mini"><div class="v">10</div><div class="k">排查隐患（项）</div></div>
+            <div class="mini"><div class="v">100%</div><div class="k">隐患整改完成率</div></div>
+          </div>
+          <div class="blk"><p>12月9日联合平台招营部到免税商场开展2026年第四季度品质专项巡查；12月11日珠免商业在扬名广场召开2026年11月安全生产消防管理和应急工作会议。开展教育培训7场次，参训37人次。</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 详情视图 ===== -->
+    <div class="detail" id="detailView">
+      <div class="d-head">
+        <div class="nm"><span id="dName">—</span><span class="back" onclick="showList()">‹ 返回列表</span></div>
+        <div class="meta" id="dMeta"></div>
+      </div>
+      <div class="sum-box">
+        <div class="lb">本周红字摘要</div>
+        <div class="txt" id="dSum"></div>
+      </div>
+      <div id="dBody"></div>
+    </div>
+
+    <div class="footer">©2026 珠海免税 · 数据可视化<br>数据来源：商业公司每周快报（第70期） · 周报动态表单汇总</div>
+  </div>
+</div>
+
+<script>
+// 各项目周报数据（由动态表单汇总生成，此处为第70期真实样例）
+var DATA=[
+{name:'三亚湾壹号',idx:'01',dot:'#2563b0',
+ sum:'本周商务立项/合同签约中【1】家；双签完成商户【1】家；新开业商户【2】家；掉铺风险商户【2】家。',
+ chips:[['新签约','1'],['洽谈中','5'],['装修中','4'],['收缴率','99.79%']],
+ body:[
+  {t:'【招商动态】',c:'①本周新增拓展意向品牌<b>16家</b>；已完成实地踏勘品牌<b>8家</b>；进入商务洽谈阶段品牌<b>5家</b>：首尔的店（B1-23，26.61㎡）、飞叔生炸（B1-23，26.61㎡）、岚图汽车（GD-L1-9，89.13㎡）、椰语堂（L1-8-1，85.94㎡）、ccilu（L2-13-1，55.65㎡）。②本周新签约品牌<b>1家</b>：多经品牌 navigare（60㎡），长租和快闪品牌暂无新签；租赁合同审批品牌<b>1家</b>：全棉时代（续签 L2-9-1、L2-10，196.13㎡）；暂无商务立项品牌。'},
+  {t:'【商户管理】',c:'①本周无新进场收铺；②装修中商户<b>4家</b>（零团团233.66㎡、余美娟134.65㎡、老银匠18.89㎡、LINLEE林里15㎡，合计402.11㎡）；③新开业商户<b>2家</b>（零团团233.66㎡、LINLEE林里15㎡，合计248.66㎡）；④预计下周开业<b>4家</b>（长租1家：老银匠18.89㎡；多经3家：MICARTSY 40㎡、navigare 60㎡、FILA 80㎡）；⑤经营预警商户暂无；<span class="rd">掉铺风险商户：2家</span>（帽牌货冒菜101.21㎡、正谈炸鸡85.94㎡，合计187.15㎡）；⑥配合招调商户<b>3家</b>（JEEP、巴米士、复刻堡，合计374.64㎡）；⑦本周无撤场商户。'},
+  {t:'【费用收缴】',c:'①2026年1-11月项目应收<b>【5385】万元</b>（含保证金），实收<b>【5373.52】万元</b>，累计收缴率<b>【99.79】%</b>；②截至12月13日，12月应收总数【543】万元（含保证金），实收总数【150】万元；<span class="rd">12月欠费商户【145】家，合计【393】万元，催交中</span>。'},
+  {t:'【市场推广】',c:'①本周暂无重点推广事项/活动；②本周会员总数【133,570】，净增2,006；社群好友【1,402】，企微总好友【2,763】（本周+18）；公众号粉丝【41,650】（本周+302）、视频号【5,647】、小红书【17,319】；③新媒体内容/视频号发布<b>【8】篇</b>，合计阅读量<b>【74,912】</b>；④本周会员消费占比：<b>4.61%</b>。'}
+ ]},
+{name:'海岸小镇',idx:'02',dot:'#0D9488',
+ sum:'本周商务立项/合同签约中【1】家；双签完成商户【0】家；新开业商户【0】家；掉铺风险商户【4】家。',
+ chips:[['洽谈品牌','37'],['经营预警','9'],['掉铺风险','4'],['收缴率','90.24%']],
+ body:[
+  {t:'【招商动态】',c:'①本周新增洽谈品牌<b>37家</b>；已完成实地踏勘品牌<b>1家</b>（餐饮业态，品牌待定）；暂无进入商务洽谈品牌。②本周暂无新签约、商务立项品牌；租赁合同审批品牌<b>1家</b>：第九味（12栋007，53.81㎡）。③储备情况：重点在谈意向品牌<b>7家</b>（主理人酒庄、浪人科技办公、家政服务、体匠体适能、八马茶业、海岸茶府、纯真香薰调整铺位）。'},
+  {t:'【商户管理】',c:'①本周完成新进场收铺<b>1家</b>（腾讯云222.67㎡）；②本周暂无装修中、新开业商户；③<span class="rd">经营预警商户：9家</span>（星妈汇、海岸茶府、八马茶业、纯真香薰、燊悦广府茶楼、汤领鲜、老昌春饼、小米、德武正，合计5,159.83㎡），<span class="rd">掉铺风险商户：4家</span>（纯真香薰405.29㎡、海岸茶府457.34㎡、八马茶业160.36㎡、德武正71.04㎡，合计1,094.03㎡；其中3家配合招调，待客家大院进场补位）；④本周撤场商户<b>1家</b>（果缤纷43.71㎡）。'},
+  {t:'【费用收缴】',c:'2026年1-11月项目应收<b>【1891.95】万元</b>，实收<b>【1707.28】万元</b>，累计收缴率<b>【90.24】%</b>。'},
+  {t:'【市场推广】',c:'①本周重点推广事项：双旦活动编制中；②本周会员总数【8,327】，净增99；公众号粉丝【93,744】、视频号【1,461】、小红书【1,453】、抖音【595】、社群会员【1,166】；③新媒体内容/视频号发布<b>【11】篇</b>，合计阅读量<b>【4,702】</b>（公众号7篇、小红书1篇、视频号3条）。'}
+ ]},
+{name:'扬名广场',idx:'03',dot:'#B45309',
+ sum:'本周商务立项/合同签约中【0】家；双签完成商户【0】家；新开业商户【1】家；掉铺风险商户【2】家。',
+ chips:[['洽谈品牌','207'],['商务洽谈','9'],['经营预警','5'],['收缴率','95.53%']],
+ body:[
+  {t:'【招商动态】',c:'①本周拓展洽谈品牌<b>207家</b>，实地踏勘<b>36家</b>，可持续意向跟进<b>164家</b>；进入商务洽谈阶段品牌<b>9家</b>：奈雪的茶（B1014，32㎡）、苹果授权店（195㎡）、OPPO（L1012B，90㎡）、BRISKRAY（L3003，210㎡）、电竞蜂（L4006，733㎡）、哈贝多童鞋（L4013，42㎡）、乐刻健身（L5002，760.71㎡）、鲜界旋转火锅（120㎡）、运动综合馆（L8002，2653㎡）。②本周暂无新签约、商务立项审批、租赁合同审批品牌。③储备：重点在谈意向品牌<b>10家</b>（干煸记、可旺客炒货、大疆、乐莎儿、森马、TTL、茵曼、盛香亭、山海库里、大喜迎）。'},
+  {t:'【商户管理】',c:'①本周无新进场收铺；已签约未进场收铺<b>3家</b>（天虹超市3155㎡、超级名创931.54㎡、翔天爱滑253.5㎡，合计4,340.04㎡）；②装修中商户<b>2家</b>（太阪町30㎡、喜大嫂馄炖65㎡）；③新开业商户<b>1家</b>（太阪町30㎡）；④下周暂无新开业；⑤经营预警商户<b>5家</b>（壹丛校园主题书店、江渔儿、富临皇宫、小荣大胜、酷乐潮玩，合计3,761㎡），<span class="rd">掉铺风险商户：2家</span>（酷乐潮玩130㎡、小荣大胜170㎡，合计300㎡）；⑥本周无撤场商户。'},
+  {t:'【费用收缴】',c:'①2026年1-11月应收<b>【4890.65】万元</b>，实收<b>【4672.22】万元</b>，累计收缴率<b>【95.53】%</b>；<span class="rd">11月欠费商户【16】家，合计【291.94】万元</span>，账单已发送，催交中；②2025年前历史欠费<b>【133.69】万元</b>、商户【15】家（洗车场、金味潮鸽皇、聚湘坊、杨梅红等走诉讼中，富临皇宫分期付款）；③本周历史欠费催缴到账<b>1家</b>，还款1.85万元。'},
+  {t:'【市场推广】',c:'①本周暂无重点推广事项/活动；②本周会员总数【367,629】，净增682；公众号粉丝【446,032】、视频号【7,170】、小红书【6,043】；③新媒体内容/视频号发布<b>【10】篇</b>，合计阅读量<b>【0.99w】</b>；④本周会员消费占比：<b>21.43%</b>。'}
+ ]},
+{name:'免税商场',idx:'04',dot:'#7C3AED',
+ sum:'本周商务立项/合同签约中【1】家；双签完成商户【0】家；新开业商户【0】家；掉铺风险商户【7】家。',
+ chips:[['洽谈品牌','56'],['预警/风险','7'],['收缴率','99.67%'],['会员消费占比','93.24%']],
+ body:[
+  {t:'【招商动态】',c:'①本周新洽谈品牌<b>56家</b>，暂无实地踏勘品牌；进入商务洽谈阶段品牌<b>1家</b>：福锣湾超市（2844㎡）。②本周暂无新签约、商务立项、租赁合同审批品牌；已完成商务立项、待发起租赁合同审批品牌<b>1家</b>：台湾美食城（1250㎡，合同条款对接中）。③储备：重点在谈意向品牌<b>4家</b>（福锣湾超市、发到家超市、雅斯超市、皓顺超市）。'},
+  {t:'【商户管理】',c:'①本周均无新进场收铺、装修中、新开业、撤场商户；②<span class="rd">经营预警商户、掉铺风险商户共7家</span>（金俊珠宝加工36.7㎡、锦江悦303㎡、玛丝菲尔248.2㎡、贵族天使921㎡、六福303㎡、顺德双皮奶137.9㎡、霸王茶姬167㎡，合计2,116.68㎡）。'},
+  {t:'【费用收缴】',c:'①2026年1-11月应收<b>【2694.67】万元</b>，实收<b>【2685.73】万元</b>，累计收缴率<b>【99.67】%</b>；②截至12月13日，12月应收总数【172.68】万元，实收总数【147.59】万元；③<span class="rd">12月欠费商户【12】家，合计【25.09】万元</span>（华为数码、锦江悦、贵族天使、碧蒂欧、纯真香薰等）；④本周无历史欠费催缴到账。'},
+  {t:'【市场推广】',c:'①12.7-12.13周年庆返场（航展）期间：920团1000券购买率100%（300张）、<b>核销率89.67%</b>；1800团2000券购买率90.83%（436张）、<b>核销率95.41%</b>；数码1900团2000券购买率48.67%（146张）、<b>核销率98.63%</b>；券总费用13.37万元。②本周会员总数【172,625】，净增408；③新媒体内容/视频号发布<b>【5】篇</b>，合计阅读量<b>【395,839】</b>。'},
+  {t:'【会员消费】',c:'本周统一收银销售额<b>222.04万元</b>，会员消费占比<b>93.24%</b>。'}
+ ]}
+];
+
+// 渲染项目列表（红字汇总）
+var list=document.getElementById('prjList');
+DATA.forEach(function(p,i){
+  var d=document.createElement('div');d.className='prj-card';
+  d.innerHTML=
+   '<div class="prj-top"><div class="prj-name"><span class="prj-dot" style="background:'+p.dot+'"></span>'+p.name+'</div>'+
+   '<div style="display:flex;align-items:center;gap:8px;"><span class="prj-idx">NO.'+p.idx+'</span><span class="prj-arrow">›</span></div></div>'+
+   '<div class="sum-line">'+p.sum+'</div>'+
+   '<div class="chips">'+p.chips.map(function(c){return '<span class="chip'+(c[0]==='掉铺风险'?' hl':'')+'">'+c[0]+' <b>'+c[1]+'</b></span>';}).join('')+'</div>';
+  d.onclick=function(){showDetail(i);};
+  list.appendChild(d);
+});
+
+function showDetail(i){
+  var p=DATA[i];
+  document.getElementById('dName').textContent=p.name;
+  document.getElementById('dMeta').textContent='第70期 · 统计周期 2026.12.07–12.13 · 已提交';
+  document.getElementById('dSum').textContent=p.sum;
+  document.getElementById('dBody').innerHTML=p.body.map(function(b){
+    return '<div class="sec"><div class="sec-body"><div class="blk"><div class="blk-title">'+b.t.replace(/[【】]/g,'')+'</div><p>'+b.c+'</p></div></div></div>';
+  }).join('');
+  document.getElementById('listView').classList.add('hide');
+  document.getElementById('detailView').classList.add('show');
+  window.scrollTo(0,0);
+}
+function showList(){
+  document.getElementById('detailView').classList.remove('show');
+  document.getElementById('listView').classList.remove('hide');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>

@@ -61,6 +61,44 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .mt .v{font-size:13px;margin-top:2px}
 .mt .v b{font-size:16px;font-weight:600}
 .mt .ex{font-size:10px;color:#94A3B8;margin-top:2px}
+/* ===== AI 智能解读 ===== */
+.ai-sec-head{background:linear-gradient(90deg,#4338CA,#7C3AED 55%,#2563EB)}
+.ai-digest{background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border:1px solid #E0E7FF;border-radius:10px;padding:10px 12px;font-size:11.5px;color:#312E81;line-height:1.75;margin-bottom:12px}
+.ai-digest b{color:#4338CA}
+.ai-card{border-radius:10px;border:1px solid #E5E7EB;margin-bottom:10px;overflow:hidden;background:#fff}
+.ai-card.lv-red{border-left:3px solid #C8102E}
+.ai-card.lv-orange{border-left:3px solid #EA580C}
+.ai-card.lv-amber{border-left:3px solid #D97706}
+.ai-ch{display:flex;align-items:center;gap:6px;padding:9px 12px;cursor:pointer;background:#FAFAFF}
+.ai-badge{font-size:9px;font-weight:600;color:#fff;background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:4px;padding:2px 5px;letter-spacing:.5px;flex:none}
+.ai-mn{font-size:12.5px;font-weight:600;color:#1E293B}
+.ai-sub{font-size:10px;color:#94A3B8;flex:none}
+.ai-lv{font-size:9.5px;color:#fff;border-radius:8px;padding:2px 7px;flex:none}
+.lv-red .ai-lv{background:#C8102E}.lv-orange .ai-lv{background:#EA580C}.lv-amber .ai-lv{background:#D97706}
+.ai-chg{margin-left:auto;font-size:11.5px;font-weight:600}
+.ai-arrow{color:#94A3B8;transition:transform .2s;font-size:10px;flex:none}
+.ai-bd{padding:2px 12px 11px}
+.ai-line{font-size:11.5px;color:#334155;line-height:1.7;margin:8px 0 6px}
+.ai-line b{color:#C8102E}
+.ai-attr-t{font-size:10.5px;color:#64748B;margin:8px 0 5px}
+.ai-arow{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#475569;margin-bottom:4px}
+.ai-arow .an{width:64px;flex:none;text-align:right}
+.ai-arow .ab{flex:1;height:7px;background:#FEE2E2;border-radius:3.5px;overflow:hidden}
+.ai-arow .ab>div{height:100%;background:#DC2626;border-radius:3.5px}
+.ai-arow .av{width:46px;flex:none;font-weight:600;color:#DC2626;font-variant-numeric:tabular-nums}
+.ai-arow .at2{width:40px;flex:none;font-size:9px;color:#94A3B8;text-align:right}
+.ai-ft{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ai-fchip{font-size:9.5px;color:#7C2D12;background:#FFF7ED;border:1px solid #FED7AA;border-radius:4px;padding:2px 6px;line-height:1.5}
+.ai-fchip.hl{color:#7F1D1D;background:#FEF2F2;border-color:#FECACA;font-weight:500}
+.ai-acts{margin-top:9px;background:#F0F7FF;border:1px solid #DBEAFE;border-radius:8px;padding:8px 10px}
+.ai-acts .at{font-size:10.5px;color:#1D4ED8;font-weight:600;margin-bottom:4px}
+.ai-act{display:flex;gap:6px;font-size:10.5px;color:#334155;line-height:1.6;margin-bottom:3px}
+.ai-act i{font-style:normal;flex:none;width:14px;height:14px;border-radius:50%;background:#2563EB;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.ai-act b{color:#1D4ED8}
+.ai-note{font-size:9.5px;color:#94A3B8;line-height:1.6;margin-top:9px}
+.ai-inline{display:flex;align-items:flex-start;gap:6px;margin-top:8px;background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border:1px solid #E0E7FF;border-radius:8px;padding:7px 10px;font-size:10.5px;color:#3730A3;line-height:1.6}
+.ai-inline .ab-sm{font-size:8.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:3px;padding:1px 4px;flex:none;margin-top:2px}
+.ai-inline a{color:#4338CA;font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -120,6 +158,147 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
         <div class="dlt"><span class="k">同比</span><span class="up">+45.2%</span><span class="k">环比</span><span class="down">-33%</span></div>
       </div>
     </div>
+    <div class="ai-inline">
+      <span class="ab-sm">AI</span>
+      <span>企微会员消费总额 环比 -33%：上周会员日集中成交形成高基数，剔除活动口径后 7 日移动平均 +5.2%。<a href="#aiSec">查看归因 →</a></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 【AI】智能解读 ============ -->
+<div class="sec" id="aiSec">
+  <div class="sec-head ai-sec-head">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+    <span class="t">AI 智能解读</span>
+    <span style="margin-left:auto;font-size:10px;background:rgba(255,255,255,.2);border-radius:8px;padding:2px 8px;">AI 生成 · 08:00 更新</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="ai-digest">
+      <b>今日简报：</b>销售额 189.4万（环比 <b style="color:#DC2626">-12.5%</b>）、毛利额 41.7万（同比 <b style="color:#DC2626">-8.6%</b>）、客单价 272元（环比 <b style="color:#DC2626">-4.8%</b>）、客流 6,968人（环比 <b style="color:#DC2626">-8.1%</b>）四项核心指标同步回落。归因显示：台风停航与会员日大促后回落为一次性因素，合计约 -6.5pp；剔除后销售额环比约 -6.0%，仍低于近30日均值 4.2%。已生成恢复动作 3 项，预计 7 日内销售额回到 205万 以上。
+    </div>
+
+    <!-- 销售额 · 预警 -->
+    <div class="ai-card lv-red">
+      <div class="ai-ch">
+        <span class="ai-badge">AI</span>
+        <span class="ai-mn">销售额（会员全渠道）</span>
+        <span class="ai-sub">同比 +3.2%</span>
+        <span class="ai-chg down">环比 -12.5%</span>
+        <span class="ai-lv">预警</span>
+        <span class="ai-arrow">▼</span>
+      </div>
+      <div class="ai-bd">
+        <div class="ai-line">今日会员销售额 <b>189.4万</b>，环比下降 12.5%（上周一 216.5万），缺口 <b>27.1万</b>；同比 +3.2%，未跌破去年同期水位。</div>
+        <div class="ai-attr-t">环比变动归因拆解（加总 = -12.5pp，含交叉项）</div>
+        <div class="ai-arow"><span class="an">客流减少</span><div class="ab"><div style="width:62%"></div></div><span class="av">-7.7pp</span><span class="at2">贡献62%</span></div>
+        <div class="ai-arow"><span class="an">客单价下降</span><div class="ab"><div style="width:35%"></div></div><span class="av">-4.4pp</span><span class="at2">贡献35%</span></div>
+        <div class="ai-arow"><span class="an">交叉修正</span><div class="ab"><div style="width:3%"></div></div><span class="av">-0.4pp</span><span class="at2">贡献3%</span></div>
+        <div class="ai-ft">
+          <span class="ai-fchip hl">台风停航 · 口岸客流 -11.4%</span>
+          <span class="ai-fchip hl">会员日大促后回落 · 预估 -3.1pp</span>
+          <span class="ai-fchip">高单价酒类订单减少 · -2.2pp</span>
+          <span class="ai-fchip">工作日周期性回落 · -1.6pp</span>
+        </div>
+        <div class="ai-acts">
+          <div class="at">AI 建议（预估收益为模型估算）</div>
+          <div class="ai-act"><i>1</i><span>对 30–90 天未复购会员（2.1万人）定向推送 50元烟酒品类券，目标领取 30%、使用 8%，预估 7 日拉动 GMV <b>+1.5pp</b></span></div>
+          <div class="ai-act"><i>2</i><span>复航后 48 小时内企微触达口岸商圈客群，目标客流回补至 <b>7,300 人</b></span></div>
+          <div class="ai-act"><i>3</i><span>周五–周日拱北/横琴店加推「烟+酒」满赠组合，目标客单价回升至 <b>285 元</b></span></div>
+        </div>
+        <div class="ai-note">依据近30日同星期均值 + 活动日历 + 天气事件归因 · 置信度 82%</div>
+      </div>
+    </div>
+
+    <!-- 毛利额 · 关注 -->
+    <div class="ai-card lv-orange">
+      <div class="ai-ch">
+        <span class="ai-badge">AI</span>
+        <span class="ai-mn">毛利额</span>
+        <span class="ai-sub">环比 -5.4%</span>
+        <span class="ai-chg down">同比 -8.6%</span>
+        <span class="ai-lv">关注</span>
+        <span class="ai-arrow">▼</span>
+      </div>
+      <div class="ai-bd">
+        <div class="ai-line">今日毛利额 <b>41.7万</b>，同比减少 3.9万（去年同日 45.6万）；环比 -5.4%，毛利率 22.0%，环比 -0.8pp。</div>
+        <div class="ai-attr-t">同比变动归因拆解（加总 = -8.6pp）</div>
+        <div class="ai-arow"><span class="an">销售规模</span><div class="ab"><div style="width:71%"></div></div><span class="av">-6.1pp</span><span class="at2">贡献71%</span></div>
+        <div class="ai-arow"><span class="an">毛利率变动</span><div class="ab"><div style="width:29%"></div></div><span class="av">-2.5pp</span><span class="at2">贡献29%</span></div>
+        <div class="ai-ft">
+          <span class="ai-fchip hl">会员日券叠加折扣加深 · 毛利率 -0.8pp</span>
+          <span class="ai-fchip">高毛利香化金额占比 -1.9pp</span>
+          <span class="ai-fchip">低毛利烟类占比 +2.3pp</span>
+        </div>
+        <div class="ai-acts">
+          <div class="at">AI 建议</div>
+          <div class="ai-act"><i>1</i><span>控制会员日券叠加深度（当前叠加使用占券核销 34%），预估可回收毛利率 <b>+0.6pp</b></span></div>
+          <div class="ai-act"><i>2</i><span>对购买烟类订单的客群推送香化小样换购，目标香化金额占比回升至 <b>12%</b></span></div>
+        </div>
+        <div class="ai-note">依据品类毛利结构 + 券核销明细归因 · 置信度 80%</div>
+      </div>
+    </div>
+
+    <!-- 客单价 · 提示 -->
+    <div class="ai-card lv-amber">
+      <div class="ai-ch">
+        <span class="ai-badge">AI</span>
+        <span class="ai-mn">客单价（会员）</span>
+        <span class="ai-sub">同比 +1.9%</span>
+        <span class="ai-chg down">环比 -4.8%</span>
+        <span class="ai-lv">提示</span>
+        <span class="ai-arrow">▼</span>
+      </div>
+      <div class="ai-bd">
+        <div class="ai-line">今日会员客单价 <b>272 元</b>，环比下降 4.8%（上周一 286 元）；同比 +1.9%，仍在近90日均值（268 元）上方。</div>
+        <div class="ai-attr-t">环比变动归因拆解（加总 = -4.8pp）</div>
+        <div class="ai-arow"><span class="an">件单价下降</span><div class="ab"><div style="width:60%"></div></div><span class="av">-2.9pp</span><span class="at2">贡献60%</span></div>
+        <div class="ai-arow"><span class="an">连带件数减少</span><div class="ab"><div style="width:40%"></div></div><span class="av">-1.9pp</span><span class="at2">贡献40%</span></div>
+        <div class="ai-ft">
+          <span class="ai-fchip hl">茅台高单价成交 -6 单</span>
+          <span class="ai-fchip">食品小额订单占比 +3.4pp</span>
+          <span class="ai-fchip">「满699减60」券使用率降至 5.2%</span>
+        </div>
+        <div class="ai-acts">
+          <div class="at">AI 建议</div>
+          <div class="ai-act"><i>1</i><span>恢复「满 699 减 60」券投放并前置至进店前企微触达，目标使用率回升至 <b>8%</b> 以上</span></div>
+          <div class="ai-act"><i>2</i><span>对食品小额订单客群推送酒水搭配券，目标连带件数 <b>+0.15 件/单</b></span></div>
+        </div>
+        <div class="ai-note">依据订单明细价格带 + 券使用数据归因 · 置信度 78%</div>
+      </div>
+    </div>
+
+    <!-- 客流 · 预警 -->
+    <div class="ai-card lv-red">
+      <div class="ai-ch">
+        <span class="ai-badge">AI</span>
+        <span class="ai-mn">客流（消费会员数）</span>
+        <span class="ai-sub">同比 -2.3%</span>
+        <span class="ai-chg down">环比 -8.1%</span>
+        <span class="ai-lv">预警</span>
+        <span class="ai-arrow">▼</span>
+      </div>
+      <div class="ai-bd">
+        <div class="ai-line">今日消费会员 <b>6,968 人</b>，环比下降 8.1%（上周一 7,578 人），同比 -2.3%（去年同期 7,132 人）。</div>
+        <div class="ai-attr-t">环比变动归因拆解（加总 = -8.1pp）</div>
+        <div class="ai-arow"><span class="an">老客回流减少</span><div class="ab"><div style="width:64%"></div></div><span class="av">-5.2pp</span><span class="at2">贡献64%</span></div>
+        <div class="ai-arow"><span class="an">新客首购减少</span><div class="ab"><div style="width:36%"></div></div><span class="av">-2.9pp</span><span class="at2">贡献36%</span></div>
+        <div class="ai-ft">
+          <span class="ai-fchip hl">台风停航 · 口岸进出人数 -11.4%</span>
+          <span class="ai-fchip hl">30天未购会员回流率 61%（近30日均值 73%）</span>
+          <span class="ai-fchip">上月拉新批次进入首购转化窗口尾期</span>
+        </div>
+        <div class="ai-acts">
+          <div class="at">AI 建议</div>
+          <div class="ai-act"><i>1</i><span>对回流率低于 65% 的沉睡批次（约 1.2 万人）发 3 日限时券，目标召回 <b>9%</b></span></div>
+          <div class="ai-act"><i>2</i><span>与口岸 OTA/船票渠道联动投放复航恢复期广告，预估新增客流 <b>+3.0%</b></span></div>
+          <div class="ai-act"><i>3</i><span>拉新 7 日内推送首单立减，缩短首购转化窗口，目标首购转化 <b>+1.8pp</b></span></div>
+        </div>
+        <div class="ai-note">依据到店客流批次 + 口岸通关数据归因 · 置信度 85%</div>
+      </div>
+    </div>
+
+    <div class="sub" style="margin-top:2px;">本模块结论由 AI 基于当日数据与近 30 日历史（口径：CRM 会员交易明细 + 活动日历 + 天气/口岸事件）自动生成，置信度 78–85%，仅供决策参考；建议动作收益为模型估算值。</div>
   </div>
 </div>
 
@@ -247,6 +426,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
         <div class="dlt"><span class="k">同比</span><span class="up">+7.8%</span><span class="k">环比</span><span class="up">+2.3%</span></div>
       </div>
     </div>
+    <div class="ai-inline">
+      <span class="ab-sm">AI</span>
+      <span>90天会员复购率 环比 -1.2pp：其中 6 月注册批次进入静默期贡献 -0.9pp，其余批次基本持平。<a href="#aiSec">查看归因 →</a></span>
+    </div>
   </div>
 </div>
 
@@ -288,6 +471,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
         <div class="vl" style="color:#6D28D9;font-size:17px;">63.8%</div>
         <div class="dlt" style="font-size:10px;"><span class="k">整体（昨日）</span></div>
       </div>
+    </div>
+    <div class="ai-inline">
+      <span class="ab-sm">AI</span>
+      <span>今天企微拉新 同比 -27%：去年同期投放活动形成高基数（去年 214 人 vs 今年 156 人），7 日滚动趋势未偏离。<a href="#aiSec">查看归因 →</a></span>
     </div>
     <div class="sub">拉新≥100人门店转化率：最高 <b>横琴出境店 78.0%</b>，最低 <b>珠免三亚岛民免税店 1.3%</b>（拉新 152 人）。</div>
   </div>
@@ -352,6 +539,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
         <div class="vl" style="color:#D97706;font-size:19px;">¥1,085</div>
         <div class="dlt" style="font-size:10px;"><span class="k">同比</span><span class="up">+15.3%</span><span class="k">环比</span><span class="up">+2.7%</span></div>
       </div>
+    </div>
+    <div class="ai-inline">
+      <span class="ab-sm">AI</span>
+      <span>门店会员客单 环比 -1.5%：食品小额订单占比 +3.4pp 为主要贡献，剔除后门店客单环比 +0.9%。<a href="#aiSec">查看归因 →</a></span>
     </div>
     <div style="font-size:12px;color:#374151;font-weight:500;margin:12px 0 6px;">消费会员 & 客单价趋势</div>
     <div class="chart" style="height:220px;"><canvas id="c_monthly" role="img" aria-label="月度消费会员趋势柱状图">消费会员趋势</canvas></div>
@@ -794,6 +985,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
     var a2={labels:['奢侈品','美妆','酒类','钟表','食品'],datasets:[{data:[38,30,22,12,8],backgroundColor:'#DC2626',borderRadius:4}]};
     new Chart(document.getElementById(id),{type:'bar',data:idx===0?a1:a2,
       options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{max:55,ticks:{callback:function(v){return v+'%'}}}}}});
+  });
+
+  // AI 解读卡片 展开/收起
+  document.querySelectorAll('.ai-ch').forEach(function(h){
+    h.addEventListener('click',function(){
+      var card=h.parentElement,bd=card.querySelector('.ai-bd'),ar=card.querySelector('.ai-arrow');
+      var open=bd.style.display!=='none';
+      bd.style.display=open?'none':'block';
+      ar.style.transform=open?'rotate(-90deg)':'';
+    });
   });
 })();
 </script>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>珠海免税 · 有税周报动态填报</title>
+<style>
+:root{
+  --brand1:#1a3a6b;--brand2:#2563b0;--deep:#004B87;
+  --red:#C8102E;--gold:#D4AF37;--green:#16A34A;--orange:#B45309;--teal:#0D9488;--purple:#7C3AED;
+  --bg:#F5F6F8;--card:#fff;--line:#E5E8EF;--ink:#1F2937;--ink2:#6B7280;--ink3:#9CA3AF;
+  --r:12px;--sh:0 2px 10px rgba(26,58,107,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#333B4D;}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:86px;}
+
+/* 顶部 */
+.statusbar{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,#1a3a6b 0%,#2563b0 100%);}
+.navbar{background:linear-gradient(135deg,#1a3a6b 0%,#2563b0 100%);color:#fff;padding:10px 14px 14px;position:sticky;top:0;z-index:30;}
+.nav-row{display:flex;align-items:center;justify-content:space-between;}
+.nav-back{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.nav-title{font-size:17px;font-weight:700;letter-spacing:.5px;}
+.nav-right{font-size:12px;background:rgba(255,255,255,.14);border-radius:14px;padding:5px 10px;}
+.logo-row{display:flex;align-items:center;gap:8px;margin-top:12px;}
+.logo{width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#1a3a6b;}
+.logo-name{font-size:13px;font-weight:600;opacity:.92;}
+.week-picker{margin-top:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;font-size:13px;}
+.week-picker b{font-size:14px;}
+.week-picker .chev{font-size:11px;opacity:.8;}
+
+.content{padding:12px 12px 0;}
+
+/* 卡片 */
+.sec{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:12px;overflow:hidden;}
+.sec-head{padding:11px 14px;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;}
+.sec-head .tag{font-size:10px;font-weight:500;background:rgba(255,255,255,.2);padding:3px 8px;border-radius:10px;}
+.sec-body{padding:12px 14px 14px;}
+.h-blue{background:linear-gradient(90deg,#1E40AF,#2563b0);}
+.h-teal{background:linear-gradient(90deg,#0D9488,#14b8a6);}
+.h-orange{background:linear-gradient(90deg,#B45309,#d97706);}
+.h-purple{background:linear-gradient(90deg,#6D28D9,#8b5cf6);}
+.h-red{background:linear-gradient(90deg,#C8102E,#e0435c);}
+.h-gray{background:linear-gradient(90deg,#475569,#64748b);}
+
+/* 填报进度 */
+.prog-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:2px 0 4px;}
+.prog-chip{flex:0 0 auto;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer;background:#fff;min-width:104px;}
+.prog-chip .nm{font-weight:700;color:var(--ink);font-size:12.5px;}
+.prog-chip .st{margin-top:4px;font-size:10.5px;display:inline-flex;align-items:center;gap:4px;}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+.st-done{color:var(--green);}.st-done .dot{background:var(--green);}
+.st-draft{color:var(--orange);}.st-draft .dot{background:var(--orange);}
+.st-none{color:var(--ink3);}.st-none .dot{background:#CBD5E1;}
+.prog-chip.active{border-color:var(--brand2);background:#EAF2FC;}
+.prog-chip.active .nm{color:var(--brand2);}
+.prog-bar{height:6px;background:#EEF1F5;border-radius:3px;margin-top:10px;overflow:hidden;}
+.prog-bar i{display:block;height:100%;width:75%;background:linear-gradient(90deg,var(--brand2),var(--teal));border-radius:3px;}
+.prog-txt{font-size:11px;color:var(--ink2);margin-top:6px;}
+
+/* 表单控件 */
+.f-row{margin-bottom:12px;}
+.f-row:last-child{margin-bottom:0;}
+.f-label{font-size:12.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.f-label .req{color:var(--red);font-weight:700;}
+.f-label .unit{font-size:10.5px;color:var(--ink3);font-weight:400;}
+.f-hint{font-size:10.5px;color:var(--ink3);margin-top:4px;line-height:1.5;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.inp{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13px;color:var(--ink);background:#FAFBFC;outline:none;font-family:inherit;}
+.inp:focus{border-color:var(--brand2);background:#fff;}
+.inp::placeholder{color:#B6BDC9;}
+.inp-area{min-height:64px;resize:none;line-height:1.55;}
+.num-wrap{position:relative;}
+.num-wrap .suf{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10.5px;color:var(--ink3);}
+.num-wrap .inp{padding-right:34px;}
+
+/* 汇总四格 */
+.sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.sum-cell{background:#FDF3F5;border:1.5px solid #F3C9D1;border-radius:9px;padding:8px 4px;text-align:center;}
+.sum-cell .lb{font-size:9.5px;color:#8C4B57;line-height:1.35;min-height:26px;display:flex;align-items:center;justify-content:center;}
+.sum-cell .inp{border:none;background:transparent;text-align:center;font-size:20px;font-weight:800;color:var(--red);padding:2px 0;}
+.sum-cell .inp:focus{background:#fff;border-radius:6px;}
+.sum-cell .jt{font-size:9px;color:#B07985;}
+
+/* 红字汇总预览 */
+.sum-preview{background:#FFF7F8;border:1px dashed #E8A9B4;border-radius:9px;padding:10px 12px;margin-top:10px;}
+.sum-preview .lb{font-size:10.5px;color:var(--ink2);margin-bottom:4px;}
+.sum-preview .txt{font-size:13px;font-weight:700;color:var(--red);line-height:1.7;}
+
+/* 明细条目（动态增删） */
+.item-list{display:flex;flex-direction:column;gap:6px;}
+.item{display:flex;gap:6px;align-items:center;}
+.item .inp{flex:1;}
+.item .del{flex:0 0 26px;height:30px;border-radius:7px;background:#FEECEC;color:var(--red);border:none;font-size:13px;cursor:pointer;}
+.add-btn{margin-top:6px;width:100%;border:1.5px dashed #B9C6DA;background:#F6F9FD;color:var(--deep);border-radius:9px;padding:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.add-btn:active{background:#EAF2FC;}
+
+/* 模块折叠 */
+.mod-toggle{display:flex;align-items:center;justify-content:space-between;padding:9px 2px 2px;cursor:pointer;}
+.mod-toggle .t{font-size:12px;font-weight:700;color:var(--deep);display:flex;align-items:center;gap:5px;}
+.mod-toggle .arrow{font-size:10px;color:var(--ink3);transition:transform .2s;}
+.mod-toggle.open .arrow{transform:rotate(180deg);}
+
+/* 底部操作栏 */
+.footbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:40;}
+.btn{flex:1;border:none;border-radius:11px;padding:13px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn-draft{background:#EEF2F8;color:var(--deep);flex:0 0 34%;}
+.btn-submit{background:linear-gradient(135deg,#1a3a6b,#2563b0);color:#fff;}
+.btn-submit:active{opacity:.9;}
+
+/* 模板说明条 */
+.tpl-note{display:flex;gap:8px;align-items:flex-start;background:#EEF4FB;border:1px solid #CFE0F3;border-radius:10px;padding:9px 11px;margin-bottom:12px;}
+.tpl-note .ic{flex:0 0 18px;height:18px;border-radius:50%;background:var(--brand2);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.tpl-note p{font-size:11px;color:#3B5A85;line-height:1.6;}
+
+.footer{padding:14px 0 6px;text-align:center;font-size:10.5px;color:var(--ink3);}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(10px);background:rgba(15,23,42,.9);color:#fff;font-size:13px;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:.25s;z-index:99;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="statusbar"><span>9:41</span><span>●●●●● 📶 🔋</span></div>
+  <div class="navbar">
+    <div class="nav-row">
+      <div class="nav-back"><a href="有税周报.html" style="color:#fff;text-decoration:none;">‹</a></div>
+      <div class="nav-title">周报填报</div>
+      <div class="nav-right">第70期</div>
+    </div>
+    <div class="logo-row">
+      <div class="logo">珠免</div>
+      <div class="logo-name">珠海免税 · 商业公司</div>
+    </div>
+    <div class="week-picker">
+      <span>统计周期</span>
+      <b>2026年12月第3周（12.07–12.13）</b>
+      <span class="chev">▾ 切换</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="tpl-note">
+      <div class="ic">i</div>
+      <p>填报模板由总部统一配置（动态表单），各项目按同一模板填写本周重点事项/动态；提交后自动汇总生成《商业公司每周快报》并同步至<b>有税日报 · 周报动态</b>展示。</p>
+    </div>
+
+    <!-- 填报进度 -->
+    <div class="sec">
+      <div class="sec-head h-gray">填报进度<span class="tag">第70期 · 12.07-12.13</span></div>
+      <div class="sec-body">
+        <div class="prog-row" id="progRow"></div>
+        <div class="prog-bar"><i id="progFill"></i></div>
+        <div class="prog-txt" id="progTxt"></div>
+      </div>
+    </div>
+
+    <!-- 红字汇总 -->
+    <div class="sec">
+      <div class="sec-head h-red">本周汇总（红字摘要）<span class="tag">自动生成</span></div>
+      <div class="sec-body">
+        <div class="sum-grid">
+          <div class="sum-cell"><div class="lb">商务立项/合同签约中</div><input class="inp sumN" id="n1" type="number" min="0" value="1"><div class="jt">家</div></div>
+          <div class="sum-cell"><div class="lb">双签完成商户</div><input class="inp sumN" id="n2" type="number" min="0" value="1"><div class="jt">家</div></div>
+          <div class="sum-cell"><div class="lb">新开业商户</div><input class="inp sumN" id="n3" type="number" min="0" value="2"><div class="jt">家</div></div>
+          <div class="sum-cell"><div class="lb">掉铺风险商户</div><input class="inp sumN" id="n4" type="number" min="0" value="2"><div class="jt">家</div></div>
+        </div>
+        <div class="sum-preview">
+          <div class="lb">周报红字摘要预览（展示于有税日报周报列表）</div>
+          <div class="txt" id="sumText"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 招商动态 -->
+    <div class="sec">
+      <div class="sec-head h-blue">【招商动态】<span class="tag">共同模板 · 模块2</span></div>
+      <div class="sec-body">
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">新增拓展/洽谈品牌<span class="req">*</span><span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="16"></div></div>
+          <div class="f-row"><div class="f-label">完成实地踏勘品牌<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="8"></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-label">进入商务洽谈品牌明细<span class="unit">（品牌 / 铺位号 / 面积）</span></div>
+          <div class="item-list" id="bizList">
+            <div class="item"><input class="inp" value="首尔的店（B1-23，26.61㎡）"><button class="del">✕</button></div>
+            <div class="item"><input class="inp" value="飞叔生炸（B1-23，26.61㎡）"><button class="del">✕</button></div>
+            <div class="item"><input class="inp" value="岚图汽车（GD-L1-9，89.13㎡）"><button class="del">✕</button></div>
+            <div class="item"><input class="inp" value="椰语堂（L1-8-1，85.94㎡）"><button class="del">✕</button></div>
+            <div class="item"><input class="inp" value="ccilu（L2-13-1，55.65㎡）"><button class="del">✕</button></div>
+          </div>
+          <button class="add-btn" onclick="addItem('bizList','请输入 品牌（铺位，面积）')">＋ 添加商务洽谈品牌</button>
+        </div>
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">本周新签约品牌<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="1"></div></div>
+          <div class="f-row"><div class="f-label">租赁合同审批品牌<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="1"></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-label">新签约 / 审批品牌说明</div>
+          <textarea class="inp inp-area" placeholder="例：多经品牌 navigare（60㎡）；全棉时代（续签 L2-9-1、L2-10，196.13㎡）">多经品牌 navigare（60㎡）新签约；租赁合同审批：全棉时代（续签 L2-9-1、L2-10，196.13㎡）；暂无商务立项品牌。</textarea>
+        </div>
+        <div class="f-row">
+          <div class="f-label">储备情况（重点在谈意向品牌）</div>
+          <textarea class="inp inp-area" placeholder="填写重点在谈品牌及意向铺位">本周新增拓展意向品牌16家，已完成实地踏勘8家，进入商务洽谈5家。</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 商户管理 -->
+    <div class="sec">
+      <div class="sec-head h-teal">【商户管理】<span class="tag">共同模板 · 模块3</span></div>
+      <div class="sec-body">
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">新进场收铺<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="0"></div></div>
+          <div class="f-row"><div class="f-label">装修中商户<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="4"></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-label">装修中商户明细</div>
+          <textarea class="inp inp-area">零团团233.66㎡、余美娟134.65㎡、老银匠18.89㎡、LINLEE林里15㎡，合计402.11㎡。</textarea>
+        </div>
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">本周新开业<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="2"></div></div>
+          <div class="f-row"><div class="f-label">预计下周开业<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="4"></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-label">新开业 / 下周开业明细</div>
+          <textarea class="inp inp-area">本周开业：零团团233.66㎡、LINLEE林里15㎡，合计248.66㎡；下周拟开业：老银匠18.89㎡（长租）、MICARTSY 40㎡、navigare 60㎡、FILA 80㎡（多经）。</textarea>
+        </div>
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">经营预警商户<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="0"></div></div>
+          <div class="f-row"><div class="f-label">配合招调商户<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="3"></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-label">掉铺风险商户明细<span class="req">*</span></div>
+          <textarea class="inp inp-area">帽牌货冒菜101.21㎡、正谈炸鸡85.94㎡，合计187.15㎡。</textarea>
+          <div class="f-hint">与上方红字汇总「掉铺风险商户」数量保持一致。</div>
+        </div>
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">撤场商户<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="0"></div></div>
+          <div class="f-row"><div class="f-label">已签约未进场<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="0"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 费用收缴 -->
+    <div class="sec">
+      <div class="sec-head h-orange">【费用收缴】<span class="tag">共同模板 · 模块4</span></div>
+      <div class="sec-body">
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">1-11月累计应收<span class="unit">（万元，含保证金）</span></div><div class="num-wrap"><input class="inp" type="number" value="5385"></div></div>
+          <div class="f-row"><div class="f-label">1-11月累计实收<span class="unit">（万元，含保证金）</span></div><div class="num-wrap"><input class="inp" type="number" value="5373.52"></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-label">累计收缴率<span class="unit">（自动计算）</span></div>
+          <div class="inp" style="background:#FFF9EF;border-color:#F0DDB0;font-weight:800;color:var(--orange);" id="rateShow">99.79%</div>
+        </div>
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">当月欠费商户<span class="unit">（家）</span></div><div class="num-wrap"><input class="inp" type="number" value="145"></div></div>
+          <div class="f-row"><div class="f-label">当月欠费合计<span class="unit">（万元）</span></div><div class="num-wrap"><input class="inp" type="number" value="393"></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-label">欠费说明</div>
+          <textarea class="inp inp-area">截至12月13日，12月应收总数543万元（含保证金），实收150万元；欠费商户145家，合计393万元，催交中。</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 市场推广 -->
+    <div class="sec">
+      <div class="sec-head h-purple">【市场推广】<span class="tag">共同模板 · 模块5</span></div>
+      <div class="sec-body">
+        <div class="f-row">
+          <div class="f-label">本周重点推广事项/活动</div>
+          <textarea class="inp inp-area" placeholder="无则填「暂无」">本周暂无重点推广事项/活动。</textarea>
+        </div>
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">上周会员总数<span class="unit">（人）</span></div><div class="num-wrap"><input class="inp" type="number" value="133570"></div></div>
+          <div class="f-row"><div class="f-label">本周会员总数<span class="unit">（人）</span></div><div class="num-wrap"><input class="inp" type="number" value="133570"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="f-row"><div class="f-label">新媒体发布<span class="unit">（篇）</span></div><div class="num-wrap"><input class="inp" type="number" value="8"></div></div>
+          <div class="f-row"><div class="f-label">合计阅读量</div><div class="num-wrap"><input class="inp" type="number" value="74912"></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-label">本周会员消费占比<span class="unit">（%）</span></div>
+          <div class="num-wrap"><input class="inp" type="number" step="0.01" value="4.61"><span class="suf">%</span></div>
+        </div>
+        <div class="f-row">
+          <div class="f-label">其他说明（官方媒介粉丝 / 净增粉等）</div>
+          <textarea class="inp inp-area" placeholder="选填">社群好友1,402，企微好友2,763（本周+18）；公众号粉丝41,650（本周+302）。</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">©2026 珠海免税 · 周报动态填报<br>模板版本 V1.0 · 由总部统一配置</div>
+  </div>
+
+  <div class="footbar">
+    <button class="btn btn-draft" onclick="toast('已保存草稿（三亚湾壹号）')">保存草稿</button>
+    <button class="btn btn-submit" onclick="toast('提交成功，已生成第70期周报并同步至有税日报')">提交周报</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// 项目填报进度状态（示例数据）
+var projects=[
+ {name:'三亚湾壹号',st:'done',data:{n1:1,n2:1,n3:2,n4:2}},
+ {name:'海岸小镇',st:'done',data:{n1:1,n2:0,n3:0,n4:4}},
+ {name:'扬名广场',st:'done',data:{n1:0,n2:0,n3:1,n4:2}},
+ {name:'免税商场',st:'draft',data:{n1:1,n2:0,n3:0,n4:7}},
+ {name:'九州港店',st:'none',data:null}
+];
+var stMap={done:['已提交','st-done'],draft:['草稿','st-draft'],none:['未填报','st-none']};
+var curIdx=0;
+
+function renderProg(){
+  var row=document.getElementById('progRow');row.innerHTML='';
+  projects.forEach(function(p,i){
+    var s=stMap[p.st];
+    var d=document.createElement('div');
+    d.className='prog-chip'+(i===curIdx?' active':'');
+    d.innerHTML='<div class="nm">'+p.name+'</div><div class="st '+s[1]+'"><span class="dot"></span>'+s[0]+'</div>';
+    d.onclick=function(){switchProject(i);};
+    row.appendChild(d);
+  });
+  var done=projects.filter(function(p){return p.st==='done'||p.st==='draft';}).length;
+  document.getElementById('progFill').style.width=Math.round(done/projects.length*100)+'%';
+  document.getElementById('progTxt').textContent='本期应报 '+projects.length+' 个项目，已填报 '+done+' 个，待催报 '+projects.filter(function(p){return p.st==='none';}).length+' 个';
+}
+function switchProject(i){
+  // 切换前保存当前草稿（演示：仅同步汇总数字）
+  projects[curIdx].data={n1:+v('n1'),n2:+v('n2'),n3:+v('n3'),n4:+v('n4')};
+  if(projects[curIdx].st==='none')projects[curIdx].st='draft';
+  curIdx=i;
+  var d=projects[i].data||{n1:'',n2:'',n3:'',n4:''};
+  document.getElementById('n1').value=d.n1;document.getElementById('n2').value=d.n2;
+  document.getElementById('n3').value=d.n3;document.getElementById('n4').value=d.n4;
+  renderProg();renderSum();
+  toast('已切换至「'+projects[i].name+'」'+(projects[i].st==='done'?'（已提交，查看模式）':''));
+}
+function v(id){return document.getElementById(id).value||0;}
+
+// 红字汇总自动生成
+function renderSum(){
+  document.getElementById('sumText').textContent=
+    '本周商务立项/合同签约中【'+(v('n1')||'0')+'】家；双签完成商户【'+(v('n2')||'0')+'】家；新开业商户【'+(v('n3')||'0')+'】家；掉铺风险商户【'+(v('n4')||'0')+'】家。';
+}
+document.querySelectorAll('.sumN').forEach(function(el){el.addEventListener('input',renderSum);});
+
+// 动态明细条目
+function addItem(listId,ph){
+  var list=document.getElementById(listId);
+  var d=document.createElement('div');d.className='item';
+  d.innerHTML='<input class="inp" placeholder="'+ph+'"><button class="del">✕</button>';
+  d.querySelector('.del').onclick=function(){d.remove();};
+  list.appendChild(d);
+  d.querySelector('input').focus();
+}
+document.querySelectorAll('.item .del').forEach(function(b){
+  b.onclick=function(){b.parentElement.remove();};
+});
+
+// 收缴率自动计算（演示：监听应收/实收前两个输入）
+var rateInputs=document.querySelectorAll('.sec:nth-of-type(5) .grid2 input');
+function calcRate(){
+  var a=parseFloat(rateInputs[0].value),b=parseFloat(rateInputs[1].value);
+  if(a>0&&b>=0)document.getElementById('rateShow').textContent=(b/a*100).toFixed(2)+'%';
+}
+rateInputs.forEach(function(el){el.addEventListener('input',calcRate);});
+
+var toastTimer;
+function toast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2200);
+}
+renderProg();renderSum();
+</script>
+</body>
+</html>

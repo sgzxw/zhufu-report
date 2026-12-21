@@ -86,6 +86,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .calib{background:#F7F8FA;border-radius:8px;padding:9px 12px;font-size:10.5px;color:#94A3B8;line-height:1.8;margin-top:10px}
 .calib b{color:#555}
 .foot{padding:8px 16px 20px;text-align:center;font-size:10px;color:#999}
+
+/* 周报动态入口 */
+.wentry{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:11px 13px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.wentry .w-l{display:flex;align-items:center;gap:9px}
+.wentry .w-ic{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#C8102E,#e0435c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.wentry .w-t b{display:block;font-size:13px;color:#1a1a1a}
+.wentry .w-t i{font-style:normal;font-size:10px;color:#8A93A3}
+.wentry .w-btns{display:flex;gap:6px}
+.wentry .w-btn{font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:13px;text-decoration:none}
+.wentry .w-btn.fill{background:linear-gradient(135deg,#C8102E,#e0435c);color:#fff}
+.wentry .w-btn.view{background:#EAF1FB;color:#1E55A4}
 </style>
 </head>
 <body>
@@ -133,6 +144,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
   <div class="ctab act" data-c="day">日报</div>
   <div class="ctab" data-c="month">月报</div>
   <div class="ctab" data-c="year">年报</div>
+</div>
+
+<!-- 周报动态入口（填报/查看） -->
+<div class="wentry">
+  <div class="w-l">
+    <span class="w-ic">✎</span>
+    <div class="w-t"><b>周报动态 · 本周重点事项/动态</b><i>第70期（12.07–12.13）· 各项目填报与查看</i></div>
+  </div>
+  <div class="w-btns">
+    <a class="w-btn fill" href="有税周报填报.html">去填报</a>
+    <a class="w-btn view" href="有税周报.html">看周报</a>
+  </div>
 </div>
 
 <!-- 资产概览 -->
