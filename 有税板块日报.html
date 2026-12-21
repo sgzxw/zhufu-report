@@ -97,6 +97,52 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .wentry .w-btn{font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:13px;text-decoration:none}
 .wentry .w-btn.fill{background:linear-gradient(135deg,#C8102E,#e0435c);color:#fff}
 .wentry .w-btn.view{background:#EAF1FB;color:#1E55A4}
+
+/* ===== 年度目标达成率 ===== */
+.tgt-area{background:#FFF9F3;border-radius:12px;padding:12px 12px 10px;margin-bottom:12px}
+.tgt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tgt-head .t{font-size:12.5px;font-weight:700;color:#92400E}
+.tgt-head .bdg{font-size:9.5px;color:#B45309;background:#FEF3C7;border-radius:8px;padding:3px 8px}
+.tgt-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tgt-tbl th{background:#FDF2E0;color:#92400E;font-weight:600;padding:6px 6px;text-align:left;white-space:nowrap}
+.tgt-tbl th:first-child{border-radius:6px 0 0 0}
+.tgt-tbl th:last-child{border-radius:0 6px 0 0}
+.tgt-tbl td{padding:7px 6px;border-bottom:.5px solid #F5E7CF;color:#374151;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tgt-tbl tr:last-child td{border-bottom:none}
+.tgt-tbl .m{font-weight:600;color:#1F2937}
+.tgt-tbl .r{text-align:right}
+.tgt-bar{display:inline-block;width:52px;height:5px;background:#F3E3C2;border-radius:3px;overflow:hidden;vertical-align:middle;margin-right:5px}
+.tgt-bar i{display:block;height:100%;border-radius:3px}
+.tgt-bar i.ok{background:linear-gradient(90deg,#16A34A,#4ADE80)}
+.tgt-bar i.bad{background:linear-gradient(90deg,#EA580C,#FB923C)}
+.tgt-rate{font-weight:800}
+.tgt-rate.ok{color:#16A34A}.tgt-rate.bad{color:#EA580C}
+.tgt-note{font-size:10px;color:#B08968;margin-top:7px;line-height:1.6}
+
+/* ===== 分类销售额统计 ===== */
+.catsec .sec-head{background:linear-gradient(90deg,#B45309,#D97706)}
+.cat-tabs{display:flex;gap:7px;margin-bottom:12px}
+.cat-tab{flex:1;text-align:center;padding:8px 0;font-size:12.5px;color:#64748B;background:#F7F8FA;border:1px solid #E9EDF3;border-radius:10px;cursor:pointer;font-weight:600;transition:all .2s}
+.cat-tab .cv{display:block;font-size:10px;font-weight:500;color:#94A3B8;margin-top:2px}
+.cat-tab.act{background:#0D9488;border-color:#0D9488;color:#fff;font-weight:700;box-shadow:0 3px 8px rgba(13,148,136,.3)}
+.cat-tab.act .cv{color:rgba(255,255,255,.85)}
+.cat-sum{display:flex;align-items:baseline;gap:8px;background:#F7F9FC;border-radius:10px;padding:10px 13px;margin-bottom:10px}
+.cat-sum .n{font-size:13px;font-weight:800;color:#1F2937}
+.cat-sum .v{font-size:19px;font-weight:800;color:#B45309}
+.cat-sum .v small{font-size:11px;font-weight:600;margin-left:1px}
+.cat-sum .sh{font-size:10.5px;color:#64748B}
+.rank-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.rank-tbl th{background:#F8FAFC;color:#374151;font-weight:500;text-align:left;padding:7px 8px;border-bottom:.5px solid #E5E7EB;white-space:nowrap}
+.rank-tbl th:first-child{border-radius:6px 0 0 0}
+.rank-tbl th:last-child{border-radius:0 6px 0 0}
+.rank-tbl td{padding:7px 8px;border-bottom:.5px solid #F3F4F6;color:#374151;white-space:nowrap}
+.rank-tbl tr:last-child td{border-bottom:none}
+.rank-tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.rank-no{display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF3E6;color:#B45309;font-size:11px;font-weight:700;text-align:center;line-height:18px}
+.rank-no.top{background:linear-gradient(135deg,#B45309,#D97706);color:#fff}
+.share-bar{display:inline-block;width:56px;height:5px;background:#F1F5F9;border-radius:3px;overflow:hidden;vertical-align:middle;margin-right:5px}
+.share-bar i{display:block;height:100%;background:linear-gradient(90deg,#B45309,#F59E0B);border-radius:3px}
+.brand-tag{display:inline-block;font-size:9px;background:#EEF4FB;color:#1E55A4;border-radius:4px;padding:1px 5px;margin-left:5px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -126,9 +172,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
   <div class="ctrl">
     <select class="sel" id="projSel">
       <option>全项目</option>
-      <option>海岸小镇</option>
-      <option>横琴有税商城</option>
-      <option>吉大有税商城</option>
+      <option selected>海岸小镇</option>
+      <option>三亚湾壹号</option>
+      <option>扬名广场</option>
+      <option>免税商场</option>
     </select>
     <span class="date">
       <span>2026-10-19</span>
@@ -162,7 +209,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 <div class="ovcard">
   <div class="ov-head">
     <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 21h18"/><path d="M5 21V7l5-4 5 4v14"/><path d="M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></span>
-    <span class="t">有税商场经营概览<span style="font-weight:400;font-size:12.5px">（项目：海岸小镇）</span></span>
+    <span class="t">有税商场经营概览<span style="font-weight:400;font-size:12.5px" id="ovProj">（项目：海岸小镇）</span></span>
     <span class="help">?</span>
   </div>
 
@@ -182,6 +229,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
         <div class="bar"><i style="width:69.52%"></i></div>
       </div>
     </div>
+  </div>
+
+  <!-- 年度目标达成率（目标由各项目年初填报） -->
+  <div class="tgt-area">
+    <div class="tgt-head">
+      <span class="t">年度目标达成率（2026年）</span>
+      <span class="bdg">目标由项目填报 · 年度口径</span>
+    </div>
+    <table class="tgt-tbl" id="tgtTbl">
+      <thead><tr><th>指标</th><th class="r">本周进度</th><th class="r">年度目标</th><th>年度完成率</th></tr></thead>
+      <tbody id="tgtBody"></tbody>
+    </table>
+    <div class="tgt-note" id="tgtNote">统计周期 12.07–12.13；完成率 = 年累计 ÷ 年度目标，绿色为达成（≥100%）、橙色为未达成。年度目标由各项目于年初一次性填报，全年有效。</div>
   </div>
 
   <!-- 销售额 / 客流 / 车流 -->
@@ -206,10 +266,32 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
       <span class="lbl">车流</span>
       <span class="vv" id="carVal">0<small>辆</small></span>
       <div class="dd">
-        <span>同比 <span class="flat">—</span></span>
-        <span>环比 <span class="flat">—</span></span>
+        <span>同比 <span class="flat" id="carYoy">—</span></span>
+        <span>环比 <span class="dv up" id="carMom"></span></span>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- 分类销售额统计 + 品类下店铺品牌销售排名 TOP10 -->
+<div class="sec catsec">
+  <div class="sec-head">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 3h18v18H3z" opacity="0"/><path d="M4 20h16M6 20V10m6 10V4m6 16v-8"/></svg>
+    <span class="t" id="catTitle">分类销售额统计</span>
+    <span class="sub">本周 · 含税 · 商场加盟</span>
+  </div>
+  <div class="sec-body">
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="cat-sum">
+      <span class="n" id="catName">餐饮</span>
+      <span class="v" id="catVal">96.5<small>万</small></span>
+      <span class="sh" id="catShare">占本周销售 38.1% · 环比 +6.2%</span>
+    </div>
+    <table class="rank-tbl">
+      <thead><tr><th>排名</th><th>店铺品牌</th><th class="r">销售额（万元）</th><th>销售占比</th></tr></thead>
+      <tbody id="rankBody"></tbody>
+    </table>
+    <div class="calib"><b>统计口径：</b>① 品类分为餐饮、零售、玩具、百货四大类；② 排名为该品类下各加盟店铺品牌本周销售额 TOP10；③ 占比 = 品牌销售额 ÷ 该品类销售额；④ 数据来源：商场加盟商户统一收银及上报数据。</div>
   </div>
 </div>
 
@@ -299,11 +381,123 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
     });
   }
 
-  /* 顶部指标同环比（日报口径） */
-  setDV('salesYoy',  3.2,'%',1);
-  setDV('salesMom',  8.7,'%',1);
-  setDV('flowYoy',  -2.1,'%',1);
-  setDV('flowMom',   5.8,'%',1);
+  /* ===== 各项目年度目标达成率（目标由项目年初填报，数据源：第70期每周快报） ===== */
+  var PJT={
+    '三亚湾壹号':{rows:[
+        {m:'招商率（%）',cur:'91.69%',tgt:'87.00%',rate:105.39},
+        {m:'开业率（%）',cur:'88.79%',tgt:'85.00%',rate:104.46},
+        {m:'销售额（万元）',cur:'890.03',tgt:'50,000',rate:92.43},
+        {m:'客流（万人次）',cur:'20.36',tgt:'1,180',rate:94.16},
+        {m:'车流（万车次）',cur:'1.23',tgt:'45',rate:126.75}],
+      kpi:{sales:'890.03万',salesMom:5.57,flow:'20.36万人次',flowMom:1.24,car:'1.23万车次',carMom:4.07}},
+    '海岸小镇':{rows:[
+        {m:'招商率（%）',cur:'81.10%',tgt:'80.00%',rate:101.38},
+        {m:'开业率（%）',cur:'70.50%',tgt:'75.00%',rate:94.00},
+        {m:'销售额（万元）',cur:'253.43',tgt:'12,451',rate:87.26},
+        {m:'客流（万人次）',cur:'12.70',tgt:'1,069',rate:73.49},
+        {m:'车流（万车次）',cur:'0.87',tgt:'50',rate:75.01}],
+      kpi:{sales:'253.43万',salesMom:25.20,flow:'12.70万人次',flowMom:-3.77,car:'0.87万车次',carMom:10.73}},
+    '扬名广场':{rows:[
+        {m:'招商率（%）',cur:'91.99%',tgt:'88.00%',rate:104.53},
+        {m:'开业率（%）',cur:'82.01%',tgt:'88.00%',rate:93.19},
+        {m:'销售额（万元）',cur:'497.67',tgt:'29,960',rate:96.04},
+        {m:'客流（万人次）',cur:'3.57',tgt:'148',rate:120.26},
+        {m:'车流（万车次）',cur:'1.28',tgt:'85',rate:81.90}],
+      kpi:{sales:'497.67万',salesMom:0.71,flow:'3.57万人次',flowMom:-10.36,car:'1.28万车次',carMom:3.19}},
+    '免税商场':{rows:[
+        {m:'招商率（%）',cur:'77.35%',tgt:'90.00%',rate:85.94},
+        {m:'开业率（%）',cur:'77.35%',tgt:'90.00%',rate:85.94},
+        {m:'销售额（万元）',cur:'361.20',tgt:'19,000',rate:103.20},
+        {m:'客流（万人次）',cur:'—',tgt:'—',rate:null},
+        {m:'车流（万车次）',cur:'0.63',tgt:'25',rate:139.44}],
+      kpi:{sales:'361.20万',salesMom:-64.23,flow:'—',flowMom:null,car:'0.63万车次',carMom:-12.13}},
+    '全项目':{rows:[
+        {m:'招商率（%）',cur:'85.53%',tgt:'86.25%',rate:99.16},
+        {m:'开业率（%）',cur:'79.66%',tgt:'84.50%',rate:94.30},
+        {m:'销售额（万元）',cur:'2,002.33',tgt:'111,411',rate:94.65},
+        {m:'客流（万人次）',cur:'36.63',tgt:'2,397',rate:86.59},
+        {m:'车流（万车次）',cur:'4.01',tgt:'205',rate:97.08}],
+      kpi:{sales:'2,002.33万',salesMom:-8.19,flow:'36.63万人次',flowMom:-4.30,car:'4.01万车次',carMom:1.47}}
+  };
+  var curProj='海岸小镇';
+
+  function renderTgt(){
+    var p=PJT[curProj], body=document.getElementById('tgtBody');
+    var html='';
+    p.rows.forEach(function(r){
+      var rateHtml;
+      if(r.rate===null){ rateHtml='<span class="flat">—</span>'; }
+      else{
+        var ok=r.rate>=100, w=Math.min(r.rate,100);
+        rateHtml='<span class="tgt-bar"><i class="'+(ok?'ok':'bad')+'" style="width:'+w+'%"></i></span>'+
+                 '<span class="tgt-rate '+(ok?'ok':'bad')+'">'+r.rate.toFixed(2)+'%</span>';
+      }
+      html+='<tr><td class="m">'+r.m+'</td><td class="r">'+r.cur+'</td><td class="r">'+r.tgt+'</td><td>'+rateHtml+'</td></tr>';
+    });
+    body.innerHTML=html;
+    document.getElementById('ovProj').textContent='（项目：'+curProj+'）';
+  }
+
+  function renderKPI(){
+    var p=PJT[curProj].kpi;
+    document.getElementById('salesVal').innerHTML=p.sales.replace(/^([\d,.]+)(.*)$/,function(_,n,u){return n+'<small>'+u+'</small>';});
+    document.getElementById('flowVal').innerHTML=p.flow==='—'?'—':p.flow.replace(/^([\d,.]+)(.*)$/,function(_,n,u){return n+'<small>'+u+'</small>';});
+    document.getElementById('carVal').innerHTML=p.car.replace(/^([\d,.]+)(.*)$/,function(_,n,u){return n+'<small>'+u+'</small>';});
+    setDV('salesYoy',null,'%',1);
+    setDV('salesMom',p.salesMom,'%',1);
+    setDV('flowYoy',null,'%',1);
+    setDV('flowMom',p.flowMom,'%',1);
+    setDV('carYoy',null,'%',1);
+    setDV('carMom',p.carMom,'%',1);
+  }
+
+  /* ===== 分类销售额统计（餐饮/零售/玩具/百货，品类下品牌销售TOP10） ===== */
+  var CATS=[
+    {n:'餐饮',total:96.5,mom:6.2,base:[['海底捞',18.6],['星巴克',12.4],['肯德基',11.8],['喜茶',9.6],['太二酸菜鱼',8.9],['奈雪的茶',7.8],['湊湊火锅',7.2],['探鱼',6.4],['蛙来哒',5.9],['麦当劳',5.6]]},
+    {n:'零售',total:78.2,mom:3.4,base:[['名创优品',13.2],['晨光文具',10.6],['华为',9.8],['小米之家',8.4],['屈臣氏',7.6],['OPPO',6.2],['无印良品',5.6],['KKV',4.8],['三福',4.0],['优衣库',3.6]]},
+    {n:'玩具',total:42.6,mom:9.8,base:[['泡泡玛特',10.8],['TOP TOY',6.8],['乐高',5.6],['卡游',4.2],['酷乐潮玩',3.4],['三丽鸥',2.6],['JELLYCAT',2.2],['52TOYS',1.8],['万代',1.4],['布鲁可',1.2]]},
+    {n:'百货',total:35.8,mom:-1.8,base:[['周大福',8.2],['老凤祥',5.6],['六福珠宝',4.4],['中国黄金',3.4],['周六福',2.8],['歌莉娅',2.2],['太平鸟',1.9],['以纯',1.6],['百丽',1.3],['森马',1.0]]}
+  ];
+  var WEEK_SALES={'三亚湾壹号':890.03,'海岸小镇':253.43,'扬名广场':497.67,'免税商场':361.20,'全项目':2002.33};
+  var curCat=0;
+
+  function catFactor(){ return WEEK_SALES[curProj]/253.43; }
+
+  function renderCatTabs(){
+    var f=catFactor(),html='';
+    CATS.forEach(function(c,i){
+      html+='<div class="cat-tab'+(i===curCat?' act':'')+'" data-i="'+i+'">'+c.n+'<span class="cv">'+(c.total*f).toFixed(0)+'万</span></div>';
+    });
+    document.getElementById('catTabs').innerHTML=html;
+    Array.prototype.forEach.call(document.querySelectorAll('.cat-tab'),function(el){
+      el.addEventListener('click',function(){ curCat=+this.getAttribute('data-i'); renderCatTabs(); renderCat(); });
+    });
+  }
+
+  function renderCat(){
+    var c=CATS[curCat], f=catFactor(), body=document.getElementById('rankBody');
+    var totalSum=0; c.base.forEach(function(b){totalSum+=b[1];});
+    var maxVal=c.base[0][1], html='';
+    c.base.forEach(function(b,i){
+      var val=b[1]*f, share=(b[1]/totalSum*100);
+      html+='<tr><td><span class="rank-no'+(i<3?' top':'')+'">'+(i+1)+'</span></td>'+
+            '<td><b>'+b[0]+'</b><span class="brand-tag">加盟</span></td>'+
+            '<td class="r"><b>'+val.toFixed(1)+'</b></td>'+
+            '<td><span class="share-bar"><i style="width:'+(b[1]/maxVal*100)+'%"></i></span>'+share.toFixed(1)+'%</td></tr>';
+    });
+    body.innerHTML=html;
+    document.getElementById('catName').textContent=c.n;
+    document.getElementById('catVal').innerHTML=(c.total*f).toFixed(1)+'<small>万</small>';
+    document.getElementById('catShare').textContent='占本周销售 '+(c.total/WEEK_SALES[curProj]*100).toFixed(1)+'% · 环比 '+(c.mom>=0?'+':'')+c.mom+'%';
+    document.getElementById('catTitle').textContent='分类销售额统计（'+curProj+'）';
+  }
+
+  /* 项目切换 */
+  document.getElementById('projSel').addEventListener('change',function(){
+    curProj=this.value; renderTgt(); renderKPI(); renderCatTabs(); renderCat();
+  });
+
+  renderTgt();renderKPI();renderCatTabs();renderCat();
 
   /* 维度页签事件 */
   var ctabs=document.getElementById('ctabs').children;
